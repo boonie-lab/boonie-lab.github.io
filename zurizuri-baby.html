@@ -84,8 +84,6 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 .seg span{width:6.5em}
 .seg button{padding:5px 12px}
 #toPhotos{display:block;margin:10px auto 2px;background:#ffe1d6}
-#home{position:absolute;right:14px;top:14px;font-size:12px;padding:6px 10px;background:rgba(255,255,255,.9)}
-#home[hidden]{display:none}
 #err{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#fff0ee;border:2px solid #c0442f;border-radius:12px;padding:8px;font-size:12px;color:#8a2d1f;word-break:break-all}
 #err[hidden]{display:none}
 .slot .acts{display:flex;gap:8px;margin-top:6px}
@@ -151,21 +149,65 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #mResult p{font-size:13px;margin-bottom:12px;line-height:1.7}
 #mResult div{display:flex;gap:10px;justify-content:center}
 #mResult button{background:#ffd479;font-weight:bold;font-size:15px;padding:11px 16px}
+/* 写真セット */
+.setBtns{width:100%;max-width:420px;display:flex;gap:10px;flex-shrink:0}
+.setBtns button{flex:1;background:#ffe1d6;font-size:14px;font-weight:bold;padding:11px 6px}
+#set{z-index:11;padding:0;gap:0;align-items:stretch;font-size:13px;line-height:1.6}
+#set[hidden]{display:none}
+#set .sBody{max-width:430px;margin:0 auto;width:100%;flex:1 0 auto;padding:calc(env(safe-area-inset-top) + 14px) 12px 18px}
+#set h2{text-align:center;margin-bottom:8px}
+#set h3{font-size:14px;margin:16px 0 6px}
+#set p{text-align:left;margin:4px 0}
+#set button{font-weight:bold;padding:11px 18px}
+#set button:disabled{opacity:.4}
+#set button.main{background:#ffb59b}
+#set small{display:block;font-size:10px;line-height:1.4;font-weight:normal;opacity:.85;word-break:break-all}
+#set .sub{font-size:11px;opacity:.85}
+#set .warn{color:#c0442f}#set .ok{color:#237a43}
+.sBox{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.sGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;align-items:start}
+.sGrid p{grid-column:1/-1}
+.sGrid .cap{text-align:center;min-width:0}
+#set .tile{display:block;width:100%;aspect-ratio:1;padding:0;border-radius:11px;overflow:hidden;position:relative;border:3px solid transparent;box-shadow:none;background:#f3e8d8}
+.tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#set .tile.sel{border-color:#e8731c}
+.tile.sel::after{content:"✓";position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#e8731c;color:#fff;font-size:14px;line-height:22px}
+#set .tile.x.sel{border-color:#c0442f}.tile.x.sel::after{content:"×";background:#c0442f}
+#set .face{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+#set .face.new{outline:3px solid #2e9d57;outline-offset:-1px}
+#set label{display:flex;align-items:center;gap:10px;padding:6px 0}
+#set input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#e8731c}
+#set label .face,#set .sMini .face{width:42px;height:42px;flex:none}
+#set .face.none{display:flex;align-items:center;justify-content:center;background:#f3e8d8;font-size:10px;opacity:.7}
+.sSlots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center;font-size:10px;line-height:1.4}
+.sRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.sBar{position:sticky;bottom:0;z-index:2;width:100%;max-width:430px;flex-shrink:0;margin:0 auto;background:#fff;box-shadow:0 -3px 10px #0002;border-radius:16px 16px 0 0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));text-align:center}
+.sBar button{background:#f3e8d8}
+#set .sMsg{text-align:center;color:#c0442f;font-weight:bold}
+#set .shade{position:fixed;inset:0;z-index:3;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg{background:#fbf3e6;border-radius:18px;padding:16px;width:100%;max-width:340px;max-height:100%;overflow-y:auto}
+#set .dlg p{text-align:center}
+.sMini{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0 8px}
+/* ホームの家・ページの名前 */
+#house{width:min(52%,170px,26vh);flex:none;height:auto}
+#hTop h2{margin-top:-8px}
+.page p.ask{font-size:15px;font-weight:bold;margin-top:-10px}
+.pageName{font-size:19px;font-weight:bold;margin-bottom:8px}
+@media(max-height:700px){#hTop{gap:10px}#hTop .big{padding:13px}.pageName{font-size:15px;margin-bottom:4px}}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<h1>ズリズリGO！ <small>v0.18</small></h1>
+<h1>ズリズリGO！ <small>v0.20</small></h1>
 <button id="snd" aria-label="音のオン・オフ">🔊</button>
 <button id="auto">自動</button>
-<button id="reset">最初から</button>
+<button id="reset">トップへ</button>
 <button id="tune">⚙ 設定</button>
 </header>
 <div id="stage">
 <canvas id="cv"></canvas>
-<button id="home" hidden>スタートに戻す</button>
-<div id="start" class="card"><button id="toTop">← 最初の画面</button><div id="stg"><button data-s="futon">🛏 おふとん</button><button data-s="space">🚀 うちゅう</button></div><h2>だれのところへ行く？</h2>
+<div id="start" class="card"><button id="toTop">← ホームへもどる</button><div class="pageName">ゲームトップ</div><div id="stg"><button data-s="futon">🛏 おふとん</button><button data-s="space">🚀 うちゅう</button></div><h2>だれのところへ行く？</h2>
 <div class="btns" id="who"><button data-g="mama">ママ</button><button data-g="papa">パパ</button><button data-g="other" id="gOther">そのほか</button></div>
 <div id="menu"><button id="openPhotos">📷 写真・声</button><button id="openSet">⚙ 設定</button></div>
 <div id="menuNote"></div>
@@ -185,7 +227,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <p class="sPend" role="status" hidden>アプリを終了して開き直すと反映されます。</p>
 <p class="sNote"></p></div>
 <button id="toPhotos">📷 写真・声をかえる</button>
-<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.18</div><p id="updMsg" role="status"></p></div>
+<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.20</div><p id="updMsg" role="status"></p></div>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -196,17 +238,31 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 </div>
 <div id="hub">
 <div id="hTop" class="page">
-<h2>なにで あそぶ？</h2>
+<svg id="house" viewBox="0 0 160 124" aria-hidden="true">
+<ellipse cx="80" cy="115" rx="70" ry="7" fill="#f0dcc0"/>
+<rect x="104" y="20" width="15" height="30" rx="5" fill="#d9957a"/>
+<rect x="34" y="52" width="92" height="64" rx="14" fill="#fff6dc" stroke="#e0b896" stroke-width="4"/>
+<path d="M18 62 L72 17 Q80 11 88 17 L142 62" fill="none" stroke="#f08f7c" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 60 L80 22 L126 60 Z" fill="#f9a995"/>
+<path d="M80 54 C74 42 59 46 64 57 C67 63 75 67 80 71 C85 67 93 63 96 57 C101 46 86 42 80 54 Z" fill="#fff6dc"/>
+<path d="M66 116 V94 Q66 80 80 80 Q94 80 94 94 V116 Z" fill="#ffd479" stroke="#e0a84a" stroke-width="3"/>
+<circle cx="87" cy="99" r="2.6" fill="#8a6a45"/>
+<g fill="#bfe3f5" stroke="#e0b896" stroke-width="3"><circle cx="49" cy="87" r="9"/><circle cx="111" cy="87" r="9"/></g>
+<path d="M40 87H58M49 78V96M102 87H120M111 78V96" stroke="#e0b896" stroke-width="2"/>
+<g fill="#8fcf8a"><circle cx="24" cy="108" r="9"/><circle cx="15" cy="113" r="6"/><circle cx="137" cy="108" r="9"/><circle cx="146" cy="113" r="6"/></g>
+</svg>
+<h2>ホーム</h2>
+<p class="ask">なにで あそぶ？</p>
 <button class="big" id="goZuri">👶 ズリズリGO！<small>足で蹴ってたどり着こう</small></button>
 <button id="topPhotos">📷 写真・声</button>
 <button id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
-<p>v0.18</p>
+<p>v0.20</p>
 </div>
 <div id="hOmake" class="page" hidden>
-<h2>おまけ</h2>
+<h2>おまけトップ</h2>
 <button class="big" id="goMemory">🃏 神経衰弱<small>アルバムの写真でペアさがし</small></button>
 <button id="omakePhotos">📷 写真・声</button>
-<button id="omakeBack">← 最初の画面</button>
+<button id="omakeBack">← ホームへもどる</button>
 </div>
 <div id="hLevel" class="page" hidden>
 <h2>神経衰弱</h2>
@@ -216,7 +272,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <p>アルバムの写真を毎回ランダムに使います。<br>写真は「📷 写真・声」で枠の「選ぶ」から追加できます。</p>
 <p id="mMsg" role="status"></p>
 <button id="levelPhotos">📷 写真・声</button>
-<button id="levelBack">← おまけ</button>
+<button id="levelBack">← おまけトップへもどる</button>
 </div>
 <div id="mGame" hidden>
 <div id="mBar"><span id="mTime"></span><span id="mPairs"></span><button id="mQuit">やめる</button></div>
@@ -227,7 +283,8 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div id="photos" class="sheet" hidden>
 <div class="topbar"><button id="photosClose">もどる</button></div>
 <h2>写真と声をかえる</h2>
-<p>写真と声はこの端末の中だけに保存します（アルバムは24枚まで）。<br>写真がない所はイラスト、声がない時は電子音です。</p>
+<p>写真と声はこの端末の中だけに保存します（アルバムは24枚まで）。<br>写真がない所はイラスト、声がない時は電子音です。<br>セットを作って送ると、選んだ写真と声が相手に渡ります。</p>
+<div class="setBtns"><button id="setMake">📤 セットを作る</button><button id="setLoad">📥 セットを読み込む</button></div>
 <p id="msg"></p>
 <div class="slot"><div class="ico">🔊</div><div class="info"><b>泣き声（おふとん）</b><span id="vName">電子音</span><div class="acts"><button id="vPick">選ぶ</button><button id="vPlay">聞く</button><button id="vDel">消す</button></div></div></div>
 <div class="silentBox"><div class="seg"><b>消音モードでも音を出す</b><button data-v="1">オン</button><button data-v="0">オフ</button></div>
@@ -249,6 +306,8 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <input type="range" id="zoom" min="0" max="100" aria-label="拡大">
 <div class="btns"><button id="cropCancel">やめる</button><button id="cropOk">決定</button></div>
 </div>
+<div id="set" class="sheet" hidden></div>
+<input type="file" id="setFile" accept=".json,.txt,application/json,text/plain" hidden>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="vFile" accept="audio/*,.m4a,.mp3,.wav,.aac" hidden>
 <div id="err" hidden></div>
@@ -449,7 +508,7 @@ $('gname').value=data.name||'';
 $('gname').oninput=e=>{data.name=e.target.value.slice(0,8);savePhotos();updateGoalBtn()};
 updateGoalBtn();
 function unshift(){scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
-const paused=()=>!$('hub').hidden||!$('photos').hidden||!$('album').hidden||!$('crop').hidden;
+const paused=()=>!$('hub').hidden||!$('photos').hidden||!$('album').hidden||!$('crop').hidden||!$('set').hidden;
 function openPhotos(){
   $('panel').hidden=true;drag=null;holds.clear();stopCry();stopSfx();cryFor=0;$('album').hidden=true;
   $('photos').hidden=false;$('photos').scrollTop=0;$('msg').textContent='';
@@ -631,8 +690,8 @@ function reset(){
   taps=0;cries=0;hugs=0;clock=0;started=false;winT=0;drag=null;carried=false;holds.clear();spinning=false;$('result').hidden=true;
   coins=space()?newCoins():[];got=0;gate=false;opened=false;ufo=null;ufoT=7;
 }
-function play(){reset();state='play';$('start').hidden=true;$('home').hidden=false}
-function select(){reset();placeFoes();state='select';$('home').hidden=true;$('start').hidden=false;auto=false;$('auto').classList.remove('on')}
+function play(){reset();state='play';$('start').hidden=true}
+function select(){reset();placeFoes();state='select';$('start').hidden=false;auto=false;$('auto').classList.remove('on')}
 const rnd=()=>Math.random()*2-1;
 function kick(i){
   if(state!=='play'||b.cry>0||drag)return false;
@@ -803,7 +862,7 @@ function foes(){
   const sp=space(),so=soft();
   // 宇宙と泣き暴れなし：泣いている間と無敵中はすり抜ける。無敵は相手から離れるまで続く
   if(so&&(b.cry>0||b.safe>0||b.power>0))return;
-  if(b.safe>0)return; // 泣き暴れあり：「スタートに戻す」の直後だけ
+  if(b.safe>0)return; // 泣き暴れあり：無敵の時間が残っている間
   if(b.ghost){if(touching())return;b.ghost=false}
   FOES.forEach(m=>{
     if(m.dim!==undefined||(so&&b.cry>0))return;
@@ -861,7 +920,7 @@ function spaceStep(dt){
   if(!opened&&clock>=TIME)timeUp();
 }
 function timeUp(){
-  state='over';winT=0;stopSfx();sfx('timeup');auto=false;drag=null;$('auto').classList.remove('on');$('home').hidden=true;
+  state='over';winT=0;stopSfx();sfx('timeup');auto=false;drag=null;$('auto').classList.remove('on');
   const prev=best.coins||0;if(got>prev){best.coins=got;saveBest()}
   $('rTitle').textContent='時間切れ！';
   $('rText').innerHTML=`コイン ${got}/${COINS}枚${got>prev?'・自己ベスト！':`（ベスト ${prev}枚）`}<br>泣いた回数 ${cries}回・抱っこ ${hugs}回`;
@@ -871,7 +930,7 @@ function checkGoal(){
   const [hx,hy]=at(44);
   if(Math.hypot(hx-GOAL.x,hy-GOAL.y)>54)return;
   state='win';winT=0;stopSfx();sfx('goal');auto=false;$('auto').classList.remove('on');b.vx=b.vy=b.w=0;b.sleep=false;b.drowsy=0;
-  $('home').hidden=true;
+  
   const name=target==='mama'?'ママ':target==='papa'?'パパ':goalName();
   $('rTitle').textContent=name?name+'のところに着いた！':'ゴールに着いた！';
   $('rText').innerHTML=`タップ ${taps}回・タイム ${clock.toFixed(1)}秒<br>泣いた回数 ${cries}回・抱っこ ${hugs}回`;
@@ -1294,7 +1353,6 @@ function drop(e){
   drag=null;
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>cv.addEventListener(n,drop));
-$('home').onclick=()=>{if(state!=='play')return;drag=null;calm();b.x=START.x;b.y=START.y;b.a=0;b.head=b.headV=0;b.cry=0;b.sleep=false;b.drowsy=0;b.sleepT=sleepWait();b.safe=.8;b.ghost=true;carried=false};
 const KEYS={ArrowLeft:0,ArrowRight:1};
 addEventListener('keydown',e=>{if(!e.repeat&&e.key in KEYS)tap(KEYS[e.key],e.key)});
 addEventListener('keyup',e=>holds.delete(e.key));
@@ -1413,6 +1471,255 @@ document.querySelectorAll('.lv').forEach(e=>e.onclick=()=>mBegin(+e.dataset.i));
 $('mAgain').onclick=()=>mBegin(mLevel);
 $('mBack').onclick=$('mQuit').onclick=()=>{mStop();page('hLevel');drawLevels()};
 select();requestAnimationFrame(loop);
+/* ---- 写真セット（ファイルで渡す・受け取る） ---- */
+const SET_MAX_BYTES=60*1024*1024;
+const isImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(u);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const b64=buf=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>rej(r.error);r.readAsDataURL(new Blob([buf]))});
+const unb64=s=>{const t=atob(s),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a.buffer};
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return z(d.getMonth()+1)+z(d.getDate())};
+let S=null; // いま開いているセット画面の状態
+const refIdx=k=>{const f=data.ref[k];return data[k]&&f?album.findIndex(a=>a.id===f.id):-1};
+const myKeys=()=>SLOTS.map(a=>a[0]).filter(k=>data[k]||(k==='goal'&&goalName()));
+const hasMine=()=>album.length>0||!!voiceRaw||myKeys().length>0;
+// 写真は番号の集まり ids、枠はキーの集まり keys
+async function buildSet(ids,keys,withVoice,base){
+  const photos=[],at=new Map();
+  for(const i of [...ids].sort((a,b)=>a-b)){
+    const src=await getSrc(album[i].id);if(!src)throw new Error('photo');
+    at.set(i,photos.length);photos.push({src});
+  }
+  const o={app:'zurizuriBaby',kind:'set',v:1,photos,slots:{}};
+  keys.forEach(k=>{
+    const s=o.slots[k]={};
+    if(data[k]){s.img=data[k];const i=refIdx(k);if(at.has(i)){s.ref=at.get(i);if(data.ref[k].c)s.c=data.ref[k].c}}
+    if(k==='goal'&&goalName())s.name=goalName();
+  });
+  if(withVoice&&voiceRaw)o.voice={name:voiceName,data:await b64(voiceRaw)};
+  const text=JSON.stringify(o);
+  return new File([text],base+'.json',{type:'application/json'});
+}
+// ファイルの中身を確かめながら読む（おかしければ例外）
+function parseSet(text){
+  const o=JSON.parse(text);
+  if(!o||o.app!=='zurizuriBaby'||o.kind!=='set'||!Array.isArray(o.photos)||o.photos.length>MAXP)throw new Error('format');
+  if(o.v!==1)throw new Error('version');
+  const photos=o.photos.map(p=>{if(!p||!isImg(p.src))throw new Error('photo');return p.src});
+  const slots={};
+  SLOTS.forEach(([k])=>{
+    const s=o.slots&&o.slots[k];if(!s)return;const r={};
+    if(s.img!==undefined){if(!isImg(s.img))throw new Error('slot');r.img=s.img}
+    if(r.img&&Number.isInteger(s.ref)&&s.ref>=0&&s.ref<photos.length){r.ref=s.ref;const c=s.c;if(c&&[c.x,c.y,c.s].every(Number.isFinite))r.c={x:c.x,y:c.y,s:c.s}}
+    if(k==='goal'&&typeof s.name==='string'&&s.name.trim())r.name=s.name.trim().slice(0,8);
+    if(r.img||r.name)slots[k]=r;
+  });
+  let voice=null;
+  if(o.voice){if(typeof o.voice.data!=='string')throw new Error('voice');voice={name:String(o.voice.name||'もらった声').slice(0,80),raw:unb64(o.voice.data)}}
+  if(!photos.length&&!Object.keys(slots).length&&!voice)throw new Error('empty');
+  return{photos,slots,voice};
+}
+async function readSet(file){
+  if(file.size>SET_MAX_BYTES)throw new Error('big');
+  const s=parseSet(await file.text());
+  s.thumbs=[];
+  for(const u of s.photos)s.thumbs.push(squareThumb(await loadImg(u)));
+  for(const k in s.slots)if(s.slots[k].img)await loadImg(s.slots[k].img);
+  s.voiceBad=false;
+  if(s.voice&&ac)try{s.voice.buf=await decode(s.voice.raw)}catch(e){s.voice=null;s.voiceBad=true}
+  const own=new Map();
+  for(const m of album){const u=await getSrc(m.id);if(u&&!own.has(u))own.set(u,m.id)}
+  s.dup=s.photos.map(u=>own.get(u)||null); // もう持っている写真
+  return s;
+}
+// 取り込み：消すのと入れるのを1回でまとめて行う（失敗したら何も変わらない）
+async function applySet(s,{add,del,slots,voice,replace}){
+  const gone=replace?album.map(a=>a.id):[...del];
+  const ids=s.photos.map((_,i)=>replace?null:s.dup[i]),fresh=[];let t=Date.now();
+  [...add].sort((a,b)=>a-b).forEach(i=>{
+    if(ids[i])return;
+    const m={id:'p'+(t++).toString(36)+Math.random().toString(36).slice(2,7),thumb:s.thumbs[i],t};
+    ids[i]=m.id;fresh.push([m,s.photos[i]]);
+  });
+  const rest=album.filter(a=>!gone.includes(a.id));
+  if(rest.length+fresh.length>MAXP)throw new Error('full');
+  let temp=false;
+  if(db){
+    const x=db.transaction(['meta','src'],'readwrite'),M=x.objectStore('meta'),P=x.objectStore('src');
+    gone.forEach(id=>{M.delete(id);P.delete(id)});
+    fresh.forEach(([m,u])=>{M.put(m);P.put(u,m.id)});
+    await done(x);
+  }else{temp=true;fresh.forEach(([m,u])=>mem.set(m.id,u))}
+  gone.forEach(id=>mem.delete(id));
+  album=rest.concat(fresh.map(f=>f[0]));
+  Object.keys(data.ref).forEach(k=>{if(gone.includes(data.ref[k].id))delete data.ref[k]});
+  if(replace){SLOTS.forEach(([k])=>{delete data[k];delete data.ref[k]});delete data.name}
+  slots.forEach(k=>{
+    const v=s.slots[k];
+    if(v.img){data[k]=v.img;if(v.ref!==undefined&&ids[v.ref])data.ref[k]=v.c?{id:ids[v.ref],c:v.c}:{id:ids[v.ref]};else delete data.ref[k]}
+    if(v.name)data.name=v.name;
+  });
+  data.migrated=1;savePhotos();
+  if($('msg').textContent)temp=true;
+  SLOTS.forEach(([k])=>{delete imgs[k];setImg(k);thumb(k)});
+  $('gname').value=data.name||'';updateGoalBtn();
+  let voiceNg=false;
+  if(voice&&s.voice){
+    stopCry();voiceRaw=s.voice.raw;voiceName=s.voice.name;voiceBuf=s.voice.buf||null;if(!voiceBuf)decodeVoice();markVoice();
+    await sdbReady;
+    try{if(!sdb)throw 0;const x=sdb.transaction('voice','readwrite');x.objectStore('voice').put({buf:voiceRaw,name:voiceName},'cry');await done(x)}catch(e){voiceNg=true}
+  }
+  return{added:fresh.map(f=>f[0].id),removed:replace?0:gone.length,temp:temp||voiceNg};
+}
+/* 画面 */
+const pic=(u,cls='')=>`<img class="face ${cls}" src="${u}" alt="">`;
+const noFace='<span class="face none">空き</span>';
+const noSrc='<small>（元の写真なし：顔だけ。切り抜き直し不可）</small>';
+const tileBtn=(u,attr,i,on,note='')=>`<div class="cap"><button class="tile ${on?'sel':''}" ${attr}="${i}" aria-pressed="${on}"><img src="${u}" alt="写真${i+1}"></button>${note?`<small>${note}</small>`:''}</div>`;
+const slotGrid=list=>`<div class="sSlots">${SLOTS.map(([k,l])=>{const v=list(k);return `<div>${v.img?pic(v.img):noFace}<span>${esc(l)}${v.name?'<br>「'+esc(v.name)+'」':''}</span></div>`}).join('')}</div>`;
+const check=(attr,on,body)=>`<label><input type="checkbox" ${attr} ${on?'checked':''}>${body}</label>`;
+const shareBox=f=>`<div class="sBox"><b>📦 ${esc(f.name)}</b>（約${(f.size/1048576).toFixed(1)}MB）<div class="sRow"><button class="main" data-a="share">📤 送る</button><button data-a="dl">ファイルに保存</button></div></div>`;
+// 取り込み画面の枚数
+function counts(){
+  const s=S.set,room=MAXP-album.length,add=[...S.pickP].filter(i=>!s.dup[i]).length,over=add-room;
+  const keep=new Set([...S.pickP].map(i=>s.dup[i]).filter(Boolean)); // 使うので消せない
+  S.del.forEach(id=>{if(over<=0||keep.has(id))S.del.delete(id)});
+  return{room,add,over,keep,need:Math.max(0,over-S.del.size)};
+}
+function viewSet(){
+  const v=S.view,msg=S.msg?`<p class="sMsg" role="status">${S.msg}</p>`:'';
+  let h='',bar='';
+  if(v==='busy'){h=`<p role="status">${S.text}</p>`;}
+  else if(v==='make'){
+    const keys=myKeys(),any=S.sel.size||S.keys.size||(S.voice&&voiceRaw);
+    h=`<h2>渡すものを選ぶ</h2><h3>① 渡す写真</h3><div class="sGrid">${album.map((m,i)=>tileBtn(m.thumb,'data-p',i,S.sel.has(i))).join('')||'<p>アルバムに写真がありません</p>'}</div>
+<div class="sRow"><button data-a="all">全部選ぶ</button><button data-a="none">全部はずす</button></div>
+${keys.length?`<h3>② 入れる枠の設定</h3><p class="sub">枠にチェックすると、元の写真も①で選ばれます。</p><div class="sBox">${keys.map(k=>check(`data-s="${k}"`,S.keys.has(k),`${data[k]?pic(data[k]):noFace}<span>${esc(slotName(k))}${k==='goal'&&goalName()?'（呼び名「'+esc(goalName())+'」）':''}${data[k]&&refIdx(k)<0?noSrc:''}</span>`)).join('')}</div>`:''}
+<h3>③ 泣き声</h3><div class="sBox">${voiceRaw?check('data-v',S.voice,`<span>泣き声も入れる<small>${esc(voiceName)}</small></span>`):'<p>登録した声はありません</p>'}</div>`;
+    bar=`<div>写真 <b>${S.sel.size}枚</b>・枠 <b>${S.keys.size}個</b>・泣き声 <b>${S.voice?'あり':'なし'}</b></div>${msg}<div class="sRow"><button data-a="close">やめる</button><button class="main" data-a="file" ${any?'':'disabled'}>ファイルを作る</button></div>`;
+  }else if(v==='file'){
+    h=`<h2>ファイルができました</h2>${shareBox(S.file)}<p>「送る」でLINEやAirDropなどを選んで相手に渡します。<br>相手は、アプリの「📷 写真・声」→「📥 セットを読み込む」でこのファイルを選びます。</p>`;
+    bar=`${msg}<div class="sRow"><button data-a="remake">選び直す</button><button data-a="close">とじる</button></div>`;
+  }else if(v==='see'){
+    const s=S.set,mine=hasMine();
+    h=`<h2>セットの中身</h2><div class="sBox"><b>写真 ${s.photos.length}枚</b><div class="sGrid">${s.thumbs.map(u=>`<img class="face" src="${u}" alt="">`).join('')||'<p>（写真なし）</p>'}</div><h3>枠</h3>${slotGrid(k=>s.slots[k]||{})}<h3>泣き声</h3><p>${s.voice?'あり：'+esc(s.voice.name):s.voiceBad?'読み込めない形式だったので、入りません':'なし'}</p></div><p class="sub">見るだけなら「やめる」で、何も変わりません。</p>`;
+    bar=mine?`<div class="sRow"><button class="main" data-a="choose">選んで取り込む</button></div><div class="sRow"><button data-a="ask">全部入れ替える</button><button data-a="close">やめる</button></div>`
+      :`<div class="sRow"><button data-a="close">やめる</button><button class="main" data-a="asis">このまま使う</button></div>`;
+  }else if(v==='ask'){
+    h=`<h2>本当に入れ替えますか？</h2><div class="sBox"><p><b class="warn">今の写真 ${album.length}枚はアプリから消えます。</b><br>（スマホの写真アプリの元の写真は消えません）<br>枠と呼び名はセットの内容になり、セットにない枠は空になります。<br>${S.set.voice?'泣き声はセットのものに置き換わります。':'泣き声は今のままです。'}</p></div>`;
+    bar=`${msg}<div class="sRow"><button data-a="see">やめる</button><button class="main" data-a="rep">入れ替える</button></div>`;
+  }else if(v==='choose'){
+    const s=S.set,c=counts(),keys=SLOTS.map(a=>a[0]).filter(k=>s.slots[k]),any=S.pickP.size||S.pickS.size||S.pickV;
+    h=`<h2>ほしいものを選ぶ</h2><h3>① もらう写真</h3><div class="sGrid">${s.thumbs.map((u,i)=>tileBtn(u,'data-q',i,S.pickP.has(i),s.dup[i]?'持ってる':'')).join('')||'<p>（写真なし）</p>'}</div>
+<div class="sRow"><button data-a="qall">全部選ぶ</button><button data-a="qnone">全部はずす</button></div>
+${keys.length?`<h3>② 枠（チェックした所だけ、もらった内容になる）</h3><p class="sub">チェックすると、元の写真も①で選ばれます。</p><div class="sBox">${keys.map(k=>{const x=s.slots[k];return check(`data-k="${k}"`,S.pickS.has(k),`${data[k]?pic(data[k]):noFace}→ ${x.img?pic(x.img):'<span class="face none">顔なし</span>'}<span>${esc(slotName(k))}${x.name?'（呼び名「'+esc(x.name)+'」）':''}${x.img&&x.ref===undefined?noSrc:''}</span>`)}).join('')}</div>`:''}
+${s.voice?`<h3>③ 泣き声</h3><div class="sBox">${check('data-pv',S.pickV,`<span>もらった泣き声を使う${voiceRaw?'（今の声は消えます）':''}</span>`)}</div>`:s.voiceBad?'<p class="sub">泣き声は読み込めない形式でした。</p>':''}
+${c.over>0?`<h3 class="warn">④ 空きを作る：${c.need?`あと${c.need}枚消すと入ります`:'✓ 足りました'}</h3><p class="sub">消す写真にチェック。「取り込む」を押すまで消えません。<br>枠で使用中の写真を消すと、枠の顔は残りますが切り抜き直しはできなくなります。</p>
+<div class="sBox"><p>残しておきたい時は、先に保存できます。</p>${S.backup?shareBox(S.backup):'<div class="sRow"><button class="main" data-a="backup">📤 今の内容をセットに保存</button></div>'}</div>
+<div class="sGrid">${album.map((m,i)=>{if(c.keep.has(m.id))return'';const u=SLOTS.filter(([k])=>data.ref[k]&&data.ref[k].id===m.id).map(a=>a[1]);return tileBtn(m.thumb,'data-d',i,S.del.has(m.id),u.length?esc(u.join('・'))+'で使用中':'')}).join('').replace(/class="tile /g,'class="tile x ')}</div>`:''}`;
+    bar=`<div>もらう <b>${c.add}枚</b>／空き <b>${c.room}枚</b>${S.del.size?`＋消す <b>${S.del.size}枚</b>`:''}<br>${c.need?`<b class="warn">あと${c.need}枚分の空きが必要</b>`:any?'<b class="ok">✓ 入ります</b>':'ほしいものにチェックしてね'}</div>${msg}<div class="sRow"><button data-a="close">やめる</button><button class="main" data-a="take" ${any&&!c.need?'':'disabled'}>取り込む</button></div>`;
+    if(S.confirm)h+=`<div class="shade"><div class="dlg" role="dialog"><h2>${S.del.size}枚消して<br>${c.add}枚入れます</h2><p>消す写真</p><div class="sMini">${album.filter(m=>S.del.has(m.id)).map(m=>pic(m.thumb)).join('')}</div><p class="sub">スマホの写真アプリの元の写真は消えません。</p><div class="sRow"><button data-a="askno">もどる</button><button class="main" data-a="do">実行する</button></div></div></div>`;
+  }else if(v==='done'){
+    h=`<h2>読み込み後</h2><div class="sBox"><p><b class="ok">${S.text}</b>${S.res.added.length&&!S.replaced?'<br>増えた写真は緑の枠です。':''}${S.res.temp?'<br><b class="warn">保存できない部分がありました。アプリを閉じると消えるかもしれません。</b>':''}</p></div>
+<div class="sBox"><b>アルバム ${album.length}/${MAXP}枚</b><div class="sGrid">${album.map(m=>`<img class="face ${!S.replaced&&S.res.added.includes(m.id)?'new':''}" src="${m.thumb}" alt="">`).join('')}</div><h3>枠</h3>${slotGrid(k=>({img:data[k],name:k==='goal'?goalName():''}))}<h3>泣き声</h3><p>${voiceRaw?'登録した声：'+esc(voiceName):'電子音'}</p></div>`;
+    bar=`<div class="sRow"><button class="main" data-a="close">とじる</button></div>`;
+  }else{ // error
+    h=`<h2>読み込めませんでした</h2><div class="sBox"><p>${S.text}</p></div><p class="sub">今の写真や声は変わっていません。</p>`;
+    bar=`<div class="sRow"><button data-a="close">とじる</button><button class="main" data-a="pickset">別のファイルを選ぶ</button></div>`;
+  }
+  return`<div class="sBody">${h}</div>${bar?`<div class="sBar">${bar}</div>`:''}`;
+}
+function drawSet(top){
+  const e=$('set'),y=e.scrollTop;
+  e.innerHTML=viewSet();e.scrollTop=top?0:y;
+}
+function go(view,more){Object.assign(S,{view,msg:'',confirm:false},more);drawSet(true)}
+function openSet(init){stopCry();cryFor=0;S=Object.assign({msg:''},init);$('set').hidden=false;drawSet(true)}
+function closeSet(){S=null;$('set').hidden=true;$('set').textContent='';SLOTS.forEach(([k])=>thumb(k));markVoice();drawLevels();unshift()}
+$('setMake').onclick=async()=>{
+  await albumReady;await sdbReady;
+  if(!hasMine()){$('msg').textContent='まだ渡せる写真や声がありません。';$('photos').scrollTop=0;return}
+  const keys=myKeys();
+  openSet({view:'make',keys:new Set(keys),sel:new Set(keys.map(refIdx).filter(i=>i>=0)),voice:false});
+};
+const pickSetFile=()=>{$('setFile').value='';$('setFile').click()};
+$('setLoad').onclick=()=>{unlock();pickSetFile()};
+$('setFile').onchange=async()=>{
+  const f=$('setFile').files[0];if(!f)return;
+  openSet({view:'busy',text:'読み込み中…'});const mine=S;
+  try{
+    await albumReady;await sdbReady;
+    const s=await readSet(f);if(S!==mine)return;
+    go('see',{set:s});
+  }catch(e){
+    if(S!==mine)return;
+    go('error',{text:e.message==='version'?'新しい版で作られたセットです。「最新版にする」を押してから、もう一度試してね。':e.message==='big'?'ファイルが大きすぎます。':'「ズリズリGO！」の写真セットではないか、ファイルがこわれています。'});
+  }
+};
+async function runApply(opt,text){
+  const mine=S;go('busy',{text:'取り込み中…'});
+  try{
+    const res=await applySet(mine.set,opt);
+    go('done',{res,replaced:!!opt.replace,text:text(res)});
+  }catch(e){
+    go('error',{text:'保存できませんでした。端末の空き容量を確認してね。写真は変えていません。'});
+  }
+}
+async function makeFile(ids,keys,voice,base,set){
+  const mine=S;if(S.making)return;S.making=true;S.msg='作っています…';drawSet(false);
+  try{const f=await buildSet(ids,keys,voice,base);if(S===mine&&S.view===set.from){S.msg='';set.done(f)}}
+  catch(e){if(S===mine){S.msg='ファイルを作れませんでした。';drawSet(false)}}
+  mine.making=false;
+}
+// 送る：JSONを受け付けない端末では、中身は同じままテキスト形式にする
+function shareFile(f){
+  const can=x=>!!navigator.canShare&&navigator.canShare({files:[x]});
+  const x=[f,new File([f],f.name.replace(/json$/,'txt'),{type:'text/plain'})].find(can);
+  const fail=()=>{S&&(S.msg='ここでは「送る」が使えません。「ファイルに保存」してから送ってね。',drawSet(false))};
+  if(!x||!navigator.share){fail();return}
+  navigator.share({files:[x]}).catch(e=>{if(e.name!=='AbortError')fail()});
+}
+function downloadFile(f){
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+$('set').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled||!S)return;
+  const d=t.dataset,flip=(set,i)=>set.has(i)?set.delete(i):set.add(i);
+  if(d.p!==undefined){const i=+d.p;flip(S.sel,i);if(!S.sel.has(i))S.keys.forEach(k=>{if(refIdx(k)===i)S.keys.delete(k)});S.msg='';return drawSet(false)}
+  if(d.q!==undefined){const i=+d.q;flip(S.pickP,i);if(!S.pickP.has(i))S.pickS.forEach(k=>{if(S.set.slots[k].ref===i)S.pickS.delete(k)});return drawSet(false)}
+  if(d.d!==undefined){flip(S.del,album[+d.d].id);return drawSet(false)}
+  switch(d.a){
+    case 'close':return closeSet();
+    case 'all':album.forEach((_,i)=>S.sel.add(i));return drawSet(false);
+    case 'none':S.sel.clear();S.keys.forEach(k=>{if(refIdx(k)>=0)S.keys.delete(k)});return drawSet(false);
+    case 'file':return makeFile(S.sel,S.keys,S.voice,'zurizuri-set-'+stamp(),{from:'make',done:f=>go('file',{file:f})});
+    case 'remake':return go('make');
+    case 'share':return shareFile(S.view==='file'?S.file:S.backup);
+    case 'dl':return downloadFile(S.view==='file'?S.file:S.backup);
+    case 'choose':return go('choose',{pickP:new Set(),pickS:new Set(),pickV:false,del:new Set(),backup:null});
+    case 'qall':S.set.photos.forEach((_,i)=>S.pickP.add(i));return drawSet(false);
+    case 'qnone':S.pickP.clear();S.pickS.forEach(k=>{if(S.set.slots[k].ref!==undefined)S.pickS.delete(k)});return drawSet(false);
+    case 'backup':return makeFile(album.map((_,i)=>i),myKeys(),true,'zurizuri-set-mine-'+stamp(),{from:'choose',done:f=>{S.backup=f;drawSet(false)}});
+    case 'ask':return go('ask');
+    case 'see':return go('see');
+    case 'asis':case 'rep':return runApply({add:S.set.photos.map((_,i)=>i),del:[],slots:Object.keys(S.set.slots),voice:true,replace:true},()=>'セットを読み込みました。');
+    case 'take':if(S.del.size){S.confirm=true;return drawSet(false)}
+    case 'do':{
+      const slots=[...S.pickS],voice=S.pickV;
+      return runApply({add:S.pickP,del:S.del,slots,voice},r=>`${r.removed?r.removed+'枚消して、':''}写真${r.added.length}枚・枠${slots.length}個${voice?'・泣き声':''}を取り込みました。`);
+    }
+    case 'askno':S.confirm=false;return drawSet(false);
+    case 'pickset':unlock();return pickSetFile();
+  }
+});
+$('set').addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;if(!S)return;
+  if(d.s){if(t.checked){S.keys.add(d.s);const i=refIdx(d.s);if(i>=0)S.sel.add(i)}else S.keys.delete(d.s)}
+  else if(d.k){if(t.checked){S.pickS.add(d.k);const i=S.set.slots[d.k].ref;if(i!==undefined)S.pickP.add(i)}else S.pickS.delete(d.k)}
+  else if(d.v!==undefined)S.voice=t.checked;
+  else if(d.pv!==undefined)S.pickV=t.checked;
+  S.msg='';drawSet(false);
+});
 window.__baby={get memory(){return {cards:mCards,got:mGot,over:mOver,rewind(ms){mStart-=ms}}},imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock,hugs}},get foes(){return FOES},get space(){return {stage,coins,got,gate,opened,ufo,best}},get audio(){return {ac:ac&&ac.state,voice:voiceName,decoded:!!voiceBuf,playing:!!cryNode,sfx:sfxLog,on:[...sfxOn.keys()]}},update,play,setFoes,passable,placeFoes};
 })();
 </script>
