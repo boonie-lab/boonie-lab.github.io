@@ -10,13 +10,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ズリズリ赤ちゃん</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body{height:100%;overflow:hidden;background:#fbf3e6;color:#5a4334;font-family:-apple-system,"Hiragino Maru Gothic ProN",sans-serif}
-#app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:flex;gap:6px;align-items:center;padding:6px 10px}
 h1{font-size:14px;flex:1;white-space:nowrap}
 h1 small{font-weight:normal;opacity:.7}
-button{font:inherit;color:inherit;border:0;border-radius:999px;background:#fff;box-shadow:0 2px 0 #e0cdb4;padding:8px 12px;font-size:13px;touch-action:none}
+button{font:inherit;color:inherit;border:0;border-radius:999px;background:#fff;box-shadow:0 2px 0 #e0cdb4;padding:8px 12px;font-size:13px}
 button.on{background:#ffd479}
 #stage{flex:1;min-height:0;position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -58,23 +58,38 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #hands{display:flex;gap:6px;align-items:center;font-size:13px;padding-top:6px}
 #hands span{width:6.5em}
 #hands button{padding:5px 12px}
+#panel{max-height:100%;overflow-y:auto}
+#panel,#panel *,.sheet,.sheet *{touch-action:pan-y}
+#panel input[type=range],#crop canvas,#crop input{touch-action:none}
+.seg{display:flex;gap:6px;align-items:center;font-size:13px;padding-top:6px}
+.seg span{width:6.5em}
+.seg button{padding:5px 12px}
+#toPhotos{display:block;margin:10px auto 2px;background:#ffe1d6}
+#home{position:absolute;right:14px;top:14px;font-size:12px;padding:6px 10px;background:rgba(255,255,255,.9)}
+#home[hidden]{display:none}
+#err{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#fff0ee;border:2px solid #c0442f;border-radius:12px;padding:8px;font-size:12px;color:#8a2d1f;word-break:break-all}
+#err[hidden]{display:none}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<h1>ズリズリ赤ちゃん <small>v0.3</small></h1>
+<h1>ズリズリ赤ちゃん <small>v0.4</small></h1>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
 <button id="tune">調整</button>
 </header>
 <div id="stage">
 <canvas id="cv"></canvas>
-<div id="start" class="card"><h2>だれのところへ行く？</h2><p>怪獣をよけて、ズリズリたどり着こう</p><div class="btns"><button data-g="mama">ママ</button><button data-g="papa">パパ</button><button data-g="photo" id="gPhoto">写真</button></div><button id="openPhotos">📷 写真をかえる</button></div>
+<button id="home" hidden>スタートに戻す</button>
+<div id="start" class="card"><h2>だれのところへ行く？</h2><p>怪獣をよけて、ズリズリたどり着こう</p><div class="btns"><button data-g="mama">ママ</button><button data-g="papa">パパ</button><button data-g="other" id="gOther">そのほか</button></div><button id="openPhotos">📷 写真をかえる</button></div>
 <div id="result" class="card" hidden><h2 id="rTitle"></h2><p id="rText"></p><div class="btns"><button id="again">もう一回</button><button id="change">相手をえらぶ</button></div></div>
 <div id="panel" hidden>
 <div id="rows"></div>
 <div id="hands"><span>手の動き</span><button data-h="0">なし</button><button data-h="1">ゆっくり</button><button data-h="2">速い</button></div>
+<div id="fn" class="seg"><span>怪獣の数</span><button data-v="2">2体</button><button data-v="3">3体</button><button data-v="4">4体</button></div>
+<div id="fm" class="seg"><span>怪獣の動き</span><button data-v="0">止まる</button><button data-v="1">落ちる</button></div>
+<button id="toPhotos">📷 写真をかえる</button>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -98,7 +113,9 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div class="btns"><button id="cropCancel">やめる</button><button id="cropOk">決定</button></div>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
+<div id="err" hidden></div>
 <script>
+addEventListener('error',e=>{const d=document.getElementById('err');d.hidden=false;d.textContent='エラー（スクショを送ってね・タップで閉じる）：'+(e.message||'不明')+' / '+(e.lineno||'?')+'行';d.onclick=()=>{d.hidden=true}});
 (()=>{
 const W=360,H=560;
 const $=id=>document.getElementById(id);
@@ -122,16 +139,72 @@ SPEC.forEach(([k,label,min,max,d])=>{
   s.oninput=()=>{P[k]=+s.value;$('o_'+k).textContent=s.value;save()};
 });
 let hand=[0,1,2].includes(saved.hand)?saved.hand:0;
-function save(){try{localStorage.setItem('zurizuriBaby.v1.tune',JSON.stringify({...P,hand}))}catch(e){}}
-$('def').onclick=()=>{SPEC.forEach(([k,,,,d])=>{P[k]=d;$('s_'+k).value=d;$('o_'+k).textContent=d});setHand(0)};
+let foeN=[2,3,4].includes(saved.foeN)?saved.foeN:2,foeMove=saved.foeMove===1?1:0;
+function save(){try{localStorage.setItem('zurizuriBaby.v1.tune',JSON.stringify({...P,hand,foeN,foeMove}))}catch(e){}}
+$('def').onclick=()=>{SPEC.forEach(([k,,,,d])=>{P[k]=d;$('s_'+k).value=d;$('o_'+k).textContent=d});setHand(0);setFoes(2,0)};
+function markFoes(){
+  document.querySelectorAll('#fn button').forEach(e=>e.classList.toggle('on',+e.dataset.v===foeN));
+  document.querySelectorAll('#fm button').forEach(e=>e.classList.toggle('on',+e.dataset.v===foeMove));
+}
+function setFoes(n,m){
+  const changed=n!==foeN||m!==foeMove;foeN=n;foeMove=m;markFoes();save();
+  if(changed){placeFoes();if(state!=='select')play()}
+}
+document.querySelectorAll('#fn button').forEach(e=>e.onclick=()=>setFoes(+e.dataset.v,foeMove));
+document.querySelectorAll('#fm button').forEach(e=>e.onclick=()=>setFoes(foeN,+e.dataset.v));
+markFoes();
 function setHand(h){hand=h;document.querySelectorAll('#hands button').forEach(e=>e.classList.toggle('on',+e.dataset.h===h));save()}
 document.querySelectorAll('#hands button').forEach(e=>e.onclick=()=>setHand(+e.dataset.h));
 setHand(hand);
 
 const GOAL={x:W/2,y:52};
-const FOES=[{x:W/2-94,y:158,r:30,col:'#8fcf7a'},{x:W/2+94,y:158,r:30,col:'#b79ad8'}];
+let FOES=[];
+const COLS=['#8fcf7a','#b79ad8','#f3a86b','#7fbfe8'];
+const START={x:W/2,y:H-115};
+// 赤ちゃんの頭が通れる道がゴールまであるか調べる
+function passable(list){
+  const step=10,cl=28,key=(x,y)=>x+','+y,seen=new Set(),q=[[180,400]];seen.add(key(180,400));
+  while(q.length){
+    const [x,y]=q.pop();
+    if(Math.hypot(x-GOAL.x,y-GOAL.y)<=50)return true;
+    for(const [dx,dy] of [[step,0],[-step,0],[0,step],[0,-step]]){
+      const nx=x+dx,ny=y+dy;
+      if(nx<50||nx>W-50||ny<50||ny>H-50||seen.has(key(nx,ny)))continue;
+      if(list.some(m=>Math.hypot(nx-m.x,ny-m.y)<m.r+cl))continue;
+      seen.add(key(nx,ny));q.push([nx,ny]);
+    }
+  }
+  return false;
+}
+function placeFoes(){
+  const make=(i,x,y)=>({x,y,r:30,col:COLS[i],sp:24+Math.random()*14});
+  if(foeMove){
+    // 落ちる：高さをずらして、上のほうから出発
+    FOES=Array.from({length:foeN},(_,i)=>make(i,55+Math.random()*(W-110),270-i*(340/foeN)));
+    return;
+  }
+  for(let n=0;n<400;n++){
+    const list=[];
+    for(let k=0;k<200&&list.length<foeN;k++){
+      const m=make(list.length,55+Math.random()*(W-110),120+Math.random()*195);
+      if(Math.hypot(m.x-GOAL.x,m.y-GOAL.y)<100)continue;
+      if(list.some(o=>Math.hypot(o.x-m.x,o.y-m.y)<105))continue;
+      list.push(m);
+    }
+    // 真ん中の道に1体はかかるようにする
+    if(list.length===foeN&&list.some(m=>Math.abs(m.x-W/2)<110)&&passable(list)){FOES=list;return}
+  }
+  FOES=[[86,158],[274,158],[100,290],[260,290]].slice(0,foeN).map((a,i)=>make(i,...a));
+}
+function moveFoes(dt){
+  if(!foeMove||state==='win')return;
+  FOES.forEach(m=>{
+    m.y+=m.sp*dt;
+    if(m.y>H+45){m.y=-45;m.x=55+Math.random()*(W-110);m.sp=24+Math.random()*14}
+  });
+}
 const PKEY='zurizuriBaby.v1.photos';
-const SLOTS=[['smile','ニコニコ顔','ふだん・ゴール'],['normal','真顔','壁にコツンの時'],['cry','泣き顔','怪獣で泣く時（なければ涙を足す）'],['goal','ゴールの写真','「写真」を選んだ時']];
+const SLOTS=[['smile','ニコニコ顔','ふだん・ゴール'],['normal','真顔','壁にコツンの時'],['cry','泣き顔','怪獣で泣く時（なければ涙を足す）'],['mama','ママ','写真がなければイラスト'],['papa','パパ','写真がなければイラスト'],['goal','そのほか','写真がなければ旗の絵']];
 let data={},imgs={};
 try{data=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
 function setImg(k){
@@ -153,11 +226,11 @@ function thumb(k){
   else{x.fillStyle='#b9a58f';x.font='22px sans-serif';x.textAlign='center';x.fillText('なし',60,68)}
   $('del_'+k).disabled=!data[k];
 }
-function updateGoalBtn(){$('gPhoto').textContent=goalName()||'写真'}
+function updateGoalBtn(){$('gOther').textContent=goalName()||'そのほか'}
 let picking=null;
 SLOTS.forEach(([k,label,note])=>{
   const d=document.createElement('div');d.className='slot';
-  d.innerHTML=`<canvas id="th_${k}" width="120" height="120"></canvas><div class="info"><b>${label}</b>${note}${k==='goal'?'<input id="gname" maxlength="8" placeholder="呼び名（例：ばあば）">':''}</div><button id="pick_${k}">選ぶ</button><button id="del_${k}">消す</button>`;
+  d.innerHTML=`<canvas id="th_${k}" width="120" height="120"></canvas><div class="info"><b>${label}</b>${note}${k==='goal'?'<input id="gname" maxlength="8" placeholder="呼び名（8文字まで）">':''}</div><button id="pick_${k}">選ぶ</button><button id="del_${k}">消す</button>`;
   $('slots').appendChild(d);
   $('pick_'+k).onclick=()=>{picking=k;$('file').value='';$('file').click()};
   $('del_'+k).onclick=()=>{delete data[k];delete imgs[k];savePhotos();thumb(k)};
@@ -166,16 +239,21 @@ SLOTS.forEach(([k,label,note])=>{
 $('gname').value=data.name||'';
 $('gname').oninput=e=>{data.name=e.target.value.slice(0,8);savePhotos();updateGoalBtn()};
 updateGoalBtn();
-function openPhotos(note){
-  $('photos').hidden=false;$('msg').textContent=note||'';
+function unshift(){scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
+const paused=()=>!$('photos').hidden||!$('crop').hidden;
+function openPhotos(){
+  $('panel').hidden=true;drag=null;
+  $('photos').hidden=false;$('photos').scrollTop=0;$('msg').textContent='';
   SLOTS.forEach(([k])=>thumb(k));
 }
 $('openPhotos').onclick=()=>openPhotos();
-$('photosClose').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('photos').hidden=true};
+$('toPhotos').onclick=()=>openPhotos();
+$('photosClose').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('photos').hidden=true;unshift()};
 
 /* ---- 切り抜き ---- */
 const cc=$('cc'),cx=cc.getContext('2d'),R=270;
 let crop=null;const pts=new Map();
+function endCrop(){if(crop){crop.src.width=crop.src.height=0;crop=null}pts.clear();$('crop').hidden=true;unshift()}
 $('file').onchange=()=>{
   const f=$('file').files[0];if(!f)return;
   const url=URL.createObjectURL(f),im=new Image();
@@ -183,7 +261,8 @@ $('file').onchange=()=>{
     const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1600/Math.max(w,h));
     const src=document.createElement('canvas');src.width=Math.round(w*k);src.height=Math.round(h*k);
     src.getContext('2d').drawImage(im,0,0,src.width,src.height);
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(url);im.onload=im.onerror=null;im.src='';
+    if(crop)endCrop();
     const min=R*2/Math.min(src.width,src.height);
     crop={key:picking,src,min,max:min*6,s:min,x:300,y:300};
     $('zoom').value=0;$('cropTitle').textContent=SLOTS.find(a=>a[0]===picking)[1];
@@ -224,13 +303,14 @@ cc.addEventListener('pointermove',e=>{
   }
 });
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>cc.addEventListener(n,e=>pts.delete(e.pointerId)));
-$('cropCancel').onclick=()=>{$('crop').hidden=true;crop=null};
+$('cropCancel').onclick=endCrop;
 $('cropOk').onclick=()=>{
+  if(!crop)return;
   const o=document.createElement('canvas');o.width=o.height=256;
   const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);
   x.scale(256/(R*2),256/(R*2));x.translate(R-300,R-300);paint(x);
   const k=crop.key;data[k]=o.toDataURL('image/jpeg',.86);
-  $('crop').hidden=true;crop=null;savePhotos();setImg(k);
+  endCrop();savePhotos();setImg(k);o.width=o.height=0;
 };
 function circlePhoto(im,r,ring){
   ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.clip();ctx.drawImage(im,-r,-r,r*2,r*2);ctx.restore();
@@ -241,20 +321,20 @@ let target='mama',state='select',taps=0,cries=0,clock=0,started=false,winT=0;
 
 const trail=document.createElement('canvas');trail.width=W;trail.height=H;
 const tctx=trail.getContext('2d');
-let b,legs,pops,t=0,auto=false,autoT=0,autoSide=0;
+let b,legs,pops,t=0,auto=false,autoT=0,autoSide=0,drag=null,hugs=0,carried=false;
 function leg(side){return{side,phase:'idle',time:0,c:.3,from:.3,queued:false,k:null}}
 function reset(){
-  b={x:W/2,y:H-115,a:(Math.random()<.5?-1:1)*(.35+Math.random()*.5),cry:0,flap:0,vx:0,vy:0,w:0,head:0,headV:0,stretch:0,excite:0,bonk:0};
+  b={x:START.x,y:START.y,a:(Math.random()<.5?-1:1)*(.35+Math.random()*.5),cry:0,safe:0,flap:0,vx:0,vy:0,w:0,head:0,headV:0,stretch:0,excite:0,bonk:0};
   legs=[leg(-1),leg(1)];pops=[];tctx.clearRect(0,0,W,H);
-  taps=0;cries=0;clock=0;started=false;winT=0;$('result').hidden=true;
+  taps=0;cries=0;hugs=0;clock=0;started=false;winT=0;drag=null;carried=false;$('result').hidden=true;
 }
-function play(){reset();state='play';$('start').hidden=true}
-function select(){reset();state='select';$('start').hidden=false;auto=false;$('auto').classList.remove('on')}
+function play(){reset();state='play';$('start').hidden=true;$('home').hidden=false}
+function select(){reset();placeFoes();state='select';$('home').hidden=true;$('start').hidden=false;auto=false;$('auto').classList.remove('on')}
 const rnd=()=>Math.random()*2-1;
 function kick(i){
-  if(state!=='play'||b.cry>0)return;
-  const l=legs[i];taps++;started=true;
-  if(l.phase==='bend'||l.phase==='push'){if(l.queued)taps--;l.queued=true;return}
+  if(state!=='play'||b.cry>0||drag)return false;
+  const l=legs[i];taps++;started=true;carried=false;
+  if(l.phase==='bend'||l.phase==='push'){if(l.queued)taps--;l.queued=true;return true}
   const j=P.jitter/10;
   let power=(70+P.power*22)*(1+rnd()*.6*j);
   let turn=(P.turn*3.2)*(1+rnd()*.8*j);   // 度
@@ -263,7 +343,7 @@ function kick(i){
   else if(whim>1-j*.1) power*=.35;         // たまに空振り気味
   turn+=rnd()*7*j;
   l.k={power,turn:turn*Math.PI/180};
-  l.phase='bend';l.time=0;l.from=l.c;
+  l.phase='bend';l.time=0;l.from=l.c;return true;
 }
 const easeOut=x=>1-(1-x)*(1-x);
 function updateLeg(l,dt){
@@ -287,7 +367,7 @@ function updateLeg(l,dt){
   }else if(l.phase==='back'){
     const p=Math.min(1,l.time/.42);
     l.c=.3*(p*p*(3-2*p));
-    if(l.queued){l.queued=false;l.phase='idle';kick(l.side<0?0:1);taps--;return}
+    if(l.queued){l.queued=false;l.phase='idle';if(kick(l.side<0?0:1)!==false)taps--;return}
     if(p>=1)l.phase='idle';
   }else{
     l.c+=((.3+Math.max(0,Math.sin(t*1.7+l.side*1.9))**8*.18)-l.c)*Math.min(1,dt*10);
@@ -304,18 +384,21 @@ function update(dt){
   const f=friction(),decay=Math.exp(-f*dt);
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;
   b.vx*=decay;b.vy*=decay;b.w*=decay;
-  walls();
+  if(!drag)walls();
+  moveFoes(dt);
   if(state==='play'){
     if(started)clock+=dt;
-    foes();checkGoal();
+    if(!drag){foes();checkGoal()}
   }
   if(state==='win'){
     winT+=dt;b.excite=1;
     if(winT>1.1&&$('result').hidden)$('result').hidden=false;
     legs.forEach(l=>{l.phase='idle';l.c=.35+.35*Math.max(0,Math.sin(t*9+(l.side>0?Math.PI:0)))});
   }
+  if(b.cry>0&&b.cry<=dt)b.safe=.8;
+  b.safe=Math.max(0,b.safe-dt);
   b.cry=Math.max(0,b.cry-dt);
-  b.flap+=((state==='win'?1:0)-b.flap)*Math.min(1,dt*6);
+  b.flap+=((state==='win'||(drag&&drag.moved)?1:0)-b.flap)*Math.min(1,dt*6);
   // 頭は少し遅れてゆれる
   b.headV+=(-b.head*90-b.headV*9-b.w*14)*dt;
   b.head+=b.headV*dt;
@@ -323,7 +406,7 @@ function update(dt){
   b.stretch+=(pushing-b.stretch)*Math.min(1,dt*18);
   b.excite*=Math.exp(-1.2*dt);b.bonk=Math.max(0,b.bonk-dt);
   const sp=Math.hypot(b.vx,b.vy);
-  if(sp>8){
+  if(sp>8&&!drag){
     tctx.fillStyle='rgba(150,110,80,.018)';
     tctx.beginPath();tctx.ellipse(b.x,b.y,20,30,b.a,0,7);tctx.fill();
   }
@@ -350,13 +433,18 @@ function walls(){
 
 const at=d=>[b.x+Math.sin(b.a)*d,b.y-Math.cos(b.a)*d];
 function foes(){
+  // 落ちる怪獣は、泣いている間と泣きやんだ直後はすり抜ける（運ばれないように）
+  if(foeMove&&(b.cry>0||b.safe>0))return;
+  let hitNow=false;
   FOES.forEach(m=>{
+    if(foeMove&&hitNow)return;
     [[44,25],[8,24],[-30,22]].forEach(([d,r])=>{
       const [px,py]=at(d),dx=px-m.x,dy=py-m.y,dist=Math.hypot(dx,dy)||1,over=m.r+r-dist;
       if(over<=0)return;
       const nx=dx/dist,ny=dy/dist;
       b.x+=nx*over;b.y+=ny*over;
       if(b.cry<=0){
+        hitNow=true;
         b.cry=1.7;cries++;b.vx=nx*240;b.vy=ny*240;b.w*=.3;b.excite=0;
         legs.forEach(l=>{l.phase='back';l.time=0;l.queued=false});
         pops.push({x:Math.max(50,Math.min(W-50,m.x)),y:m.y-36,life:1,text:'ガオー'});
@@ -366,13 +454,14 @@ function foes(){
   walls();
 }
 function checkGoal(){
-  if(b.cry>0)return;
+  if(b.cry>0||carried)return;
   const [hx,hy]=at(44);
   if(Math.hypot(hx-GOAL.x,hy-GOAL.y)>54)return;
   state='win';winT=0;auto=false;$('auto').classList.remove('on');b.vx=b.vy=b.w=0;
+  $('home').hidden=true;
   const name=target==='mama'?'ママ':target==='papa'?'パパ':goalName();
   $('rTitle').textContent=name?name+'のところに着いた！':'ゴールに着いた！';
-  $('rText').innerHTML=`タップ ${taps}回・タイム ${clock.toFixed(1)}秒<br>泣いた回数 ${cries}回`;
+  $('rText').innerHTML=`タップ ${taps}回・タイム ${clock.toFixed(1)}秒<br>泣いた回数 ${cries}回・抱っこ ${hugs}回`;
 }
 
 /* ---- 描画 ---- */
@@ -468,11 +557,15 @@ function drawBaby(){
   ctx.restore();ctx.restore();
 }
 function drawParent(){
-  const {x,y}=GOAL,won=state==='win',mama=target==='mama',photo=target==='photo'&&imgs.goal;
+  const {x,y}=GOAL,won=state==='win',mama=target==='mama',other=target==='other',photo=imgs[other?'goal':target];
   ctx.save();ctx.translate(x,y+(won?Math.sin(t*8)*3:0));ctx.scale(.85,.85);
   oval(0,0,31,31,won?'#ffe9a8':'#fff',won?'#f0b840':'#f2b8a0');
-  if(photo){circlePhoto(imgs.goal,30,won?'#f0b840':'#f2b8a0')}
-  else{
+  if(photo){circlePhoto(photo,30,won?'#f0b840':'#f2b8a0')}
+  else if(other){
+    ctx.lineCap='round';ctx.strokeStyle='#8a5a45';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,-19);ctx.lineTo(-12,20);ctx.stroke();
+    ctx.fillStyle='#ee6f5f';ctx.beginPath();ctx.moveTo(-11,-19);ctx.quadraticCurveTo(2,-24,18,-12);ctx.quadraticCurveTo(2,-6,-11,-3);ctx.fill();
+    oval(-12,21,10,3,'#c9a184',null);
+  }else{
   if(mama)oval(0,2,24,25,'#6b4433',null);
   oval(0,3,18,19,SKIN);
   ctx.fillStyle=mama?'#6b4433':'#3f3530';
@@ -513,30 +606,74 @@ function draw(){
   ctx.drawImage(trail,0,0);
   drawParent();FOES.forEach(drawFoe);
   drawBaby();
+  if(state!=='select'){
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(18,18,82,28,14):ctx.rect(18,18,82,28);ctx.fill();
+    ctx.fillStyle='#5a4334';ctx.font='bold 15px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('⏱ '+clock.toFixed(1),28,33);ctx.textBaseline='alphabetic';
+  }
   ctx.font='bold 18px sans-serif';ctx.textAlign='center';
   pops.forEach(p=>{ctx.fillStyle=`rgba(210,90,60,${Math.min(1,p.life*2)})`;ctx.fillText(p.text||'コツン',p.x,p.y-(1-p.life)*18)});
 }
 let last=0;
 function loop(now){
   let dt=Math.min(.05,(now-last)/1000||0);last=now;
+  requestAnimationFrame(loop); // 先に予約して、途中でエラーが出ても止まらないように
+  if(paused())return;
   while(dt>0){const h=Math.min(dt,1/120);update(h);dt-=h}
-  draw();requestAnimationFrame(loop);
+  draw();
 }
 function flash(i){const e=$(i?'R':'L');e.classList.add('down');setTimeout(()=>e.classList.remove('down'),110)}
 function tap(i){kick(i);flash(i)}
 ['L','R'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();tap(i)}));
-cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();tap(e.clientX-r.left<r.width/2?0:1)});
+function toWorld(e){
+  const r=cv.getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H);
+  return[(e.clientX-r.left-(r.width-W*sc)/2)/sc,(e.clientY-r.top-(r.height-H*sc)/2)/sc];
+}
+const onBaby=(x,y)=>[[44,31],[8,28],[-30,28]].some(([d,r])=>{const [px,py]=at(d);return Math.hypot(x-px,y-py)<r});
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const [x,y]=toWorld(e);
+  if(state==='play'&&!drag&&onBaby(x,y)){
+    drag={id:e.pointerId,dx:b.x-x,dy:b.y-y,sx:x,sy:y,moved:false};
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    return;
+  }
+  const r=cv.getBoundingClientRect();tap(e.clientX-r.left<r.width/2?0:1);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const [x,y]=toWorld(e);
+  if(!drag.moved){
+    if(Math.hypot(x-drag.sx,y-drag.sy)<8)return;
+    drag.moved=true;hugs++;carried=true;calm();
+  }
+  b.x=Math.max(50,Math.min(W-50,x+drag.dx));b.y=Math.max(60,Math.min(H-60,y+drag.dy));
+});
+function calm(){ // 動きを止める
+  b.vx=b.vy=b.w=0;legs.forEach(l=>{l.phase='back';l.time=0;l.queued=false});
+}
+function drop(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.moved){b.a=0;b.head=b.headV=0;calm();walls();b.safe=0}
+  drag=null;
+}
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>cv.addEventListener(n,drop));
+$('home').onclick=()=>{if(state!=='play')return;drag=null;calm();b.x=START.x;b.y=START.y;b.a=0;b.head=b.headV=0;b.cry=0;b.safe=.8;carried=false};
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')tap(0);if(e.key==='ArrowRight')tap(1)});
 $('auto').onclick=()=>{auto=!auto;autoT=0;$('auto').classList.toggle('on',auto)};
-$('reset').onclick=select;$('again').onclick=play;$('change').onclick=select;
+$('reset').onclick=select;$('again').onclick=()=>{placeFoes();play()};$('change').onclick=select;
 document.querySelectorAll('#start [data-g]').forEach(e=>e.onclick=()=>{
-  if(e.dataset.g==='photo'&&!data.goal){openPhotos('「ゴールの写真」を選んでね');return}
   target=e.dataset.g;play()});
 $('tune').onclick=()=>{$('panel').hidden=!$('panel').hidden};
 $('close').onclick=()=>{$('panel').hidden=true};
-document.addEventListener('dblclick',e=>e.preventDefault());
-reset();requestAnimationFrame(loop);
-window.__baby={imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock}},update,play};
+// 拡大・画面ずれを防ぐ
+['dblclick','gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{
+  if(e.touches.length>1||!e.target.closest('.sheet,#panel'))e.preventDefault();
+},{passive:false});
+['resize','orientationchange','pageshow','focusout'].forEach(n=>addEventListener(n,()=>setTimeout(unshift,50)));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)unshift()});
+select();requestAnimationFrame(loop);
+window.__baby={imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock,hugs}},get foes(){return FOES},update,play,setFoes,passable,placeFoes};
 })();
 </script>
 </body>
