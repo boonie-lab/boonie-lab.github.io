@@ -126,8 +126,9 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 .big small{display:block;font-size:12px;font-weight:normal;margin-top:3px}
 .big.lv{font-size:17px;padding:12px}
 .big:disabled{opacity:.4}
-#goOmake{margin-top:26px;background:#eef6ff;border:2px dashed #7fa9d6;border-radius:16px;box-shadow:none;color:#3f6690;font-size:15px;font-weight:bold;padding:9px 26px}
-#goOmake small{display:block;font-size:10px;font-weight:normal}
+#goOmake{background:#eef6ff;border:2px dashed #7fa9d6;box-shadow:none;color:#3f6690;padding:16px}
+#hTop #topPhotos{margin-top:20px}
+#goMemory{background:#eef6ff;color:#3f6690;box-shadow:0 2px 0 #b5cde6}
 #mGame{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center}
 #mBar{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:bold;padding:10px 10px 6px}
 #mBar span{background:#fff;border-radius:999px;padding:4px 12px}
@@ -193,13 +194,13 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #hTop h2{margin-top:-8px}
 .page p.ask{font-size:15px;font-weight:bold;margin-top:-10px}
 .pageName{font-size:19px;font-weight:bold;margin-bottom:8px}
-@media(max-height:700px){#hTop{gap:10px}#hTop .big{padding:13px}.pageName{font-size:15px;margin-bottom:4px}}
+@media(max-height:700px){#hTop{gap:10px}#hTop .big{padding:13px}#hTop #goOmake{padding:11px}#hTop #topPhotos{margin-top:10px}.pageName{font-size:15px;margin-bottom:4px}}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<h1>ズリズリGO！ <small>v0.20</small></h1>
+<h1>ズリズリGO！ <small>v0.21</small></h1>
 <button id="snd" aria-label="音のオン・オフ">🔊</button>
 <button id="auto">自動</button>
 <button id="reset">トップへ</button>
@@ -227,7 +228,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <p class="sPend" role="status" hidden>アプリを終了して開き直すと反映されます。</p>
 <p class="sNote"></p></div>
 <button id="toPhotos">📷 写真・声をかえる</button>
-<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.20</div><p id="updMsg" role="status"></p></div>
+<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.21</div><p id="updMsg" role="status"></p></div>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -254,9 +255,9 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <h2>ホーム</h2>
 <p class="ask">なにで あそぶ？</p>
 <button class="big" id="goZuri">👶 ズリズリGO！<small>足で蹴ってたどり着こう</small></button>
+<button class="big" id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
 <button id="topPhotos">📷 写真・声</button>
-<button id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
-<p>v0.20</p>
+<p>v0.21</p>
 </div>
 <div id="hOmake" class="page" hidden>
 <h2>おまけトップ</h2>
