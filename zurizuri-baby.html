@@ -112,6 +112,10 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 .silentBox p.sPend{color:#c0442f;font-weight:bold;font-size:12px}
 .silentBox p.sPend[hidden]{display:none}
 #toTop{font-size:12px;padding:5px 12px;margin-bottom:8px}
+/* 上に固定するボタン */
+.sheet .topbar{position:sticky;top:calc(-1 * (env(safe-area-inset-top) + 12px));z-index:2;align-self:stretch;flex-shrink:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:calc(-1 * (env(safe-area-inset-top) + 12px)) -14px 0;padding:calc(env(safe-area-inset-top) + 10px) 8px 10px;background:#fbf3e6;box-shadow:0 2px 6px rgba(90,67,52,.15)}
+.sheet .topbar button{font-size:15px;font-weight:bold;padding:11px 18px;background:#ffd479;white-space:nowrap}
+#photos .topbar{justify-content:flex-start;padding-left:14px}
 /* 最初の画面・おまけ・神経衰弱 */
 #hub{position:fixed;inset:0;z-index:8;background:#fbf3e6;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #hub[hidden],#hub [hidden]{display:none}
@@ -124,6 +128,8 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 .big small{display:block;font-size:12px;font-weight:normal;margin-top:3px}
 .big.lv{font-size:17px;padding:12px}
 .big:disabled{opacity:.4}
+#goOmake{margin-top:26px;background:#eef6ff;border:2px dashed #7fa9d6;border-radius:16px;box-shadow:none;color:#3f6690;font-size:15px;font-weight:bold;padding:9px 26px}
+#goOmake small{display:block;font-size:10px;font-weight:normal}
 #mGame{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center}
 #mBar{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:bold;padding:10px 10px 6px}
 #mBar span{background:#fff;border-radius:999px;padding:4px 12px}
@@ -150,7 +156,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <body>
 <div id="app">
 <header>
-<h1>ズリズリ赤ちゃん <small>v0.16</small></h1>
+<h1>ズリズリGO！ <small>v0.17</small></h1>
 <button id="snd" aria-label="音のオン・オフ">🔊</button>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
@@ -179,7 +185,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <p class="sPend" role="status" hidden>アプリを終了して開き直すと反映されます。</p>
 <p class="sNote"></p></div>
 <button id="toPhotos">📷 写真・声をかえる</button>
-<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.16</div><p id="updMsg" role="status"></p></div>
+<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.17</div><p id="updMsg" role="status"></p></div>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -191,10 +197,10 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div id="hub">
 <div id="hTop" class="page">
 <h2>なにで あそぶ？</h2>
-<button class="big" id="goZuri">👶 ズリズリ<small>足で蹴ってたどり着こう</small></button>
-<button class="big" id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
+<button class="big" id="goZuri">👶 ズリズリGO！<small>足で蹴ってたどり着こう</small></button>
 <button id="topPhotos">📷 写真・声</button>
-<p>v0.16</p>
+<button id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
+<p>v0.17</p>
 </div>
 <div id="hOmake" class="page" hidden>
 <h2>おまけ</h2>
@@ -219,6 +225,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div id="mResult" hidden><h2 id="mTitle"></h2><p id="mText"></p><div><button id="mAgain">もう一回</button><button id="mBack">難易度をえらぶ</button></div></div>
 </div>
 <div id="photos" class="sheet" hidden>
+<div class="topbar"><button id="photosClose">もどる</button></div>
 <h2>写真と声をかえる</h2>
 <p>写真と声はこの端末の中だけに保存します（アルバムは24枚まで）。<br>写真がない所はイラスト、声がない時は電子音です。</p>
 <p id="msg"></p>
@@ -227,14 +234,12 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <p class="sPend" role="status" hidden>アプリを終了して開き直すと反映されます。</p>
 <p class="sNote"></p></div>
 <div id="slots" style="display:contents"></div>
-<div class="btns"><button id="photosClose">もどる</button></div>
 </div>
 <div id="album" class="sheet" hidden>
+<div class="topbar"><button id="albClose">もどる</button><button id="albAdd">＋ 写真を追加</button><button id="albDel">削除する</button></div>
 <h2 id="albTitle"></h2>
 <p id="albInfo"></p>
 <p id="albMsg"></p>
-<div class="btns"><button id="albAdd">＋ 写真を追加</button></div>
-<div class="btns"><button id="albDel">削除する</button><button id="albClose">もどる</button></div>
 <div id="grid"></div>
 </div>
 <div id="crop" class="sheet" hidden>
@@ -621,7 +626,7 @@ const holds=new Map(),HOLD=.4,SPIN=Math.PI; // 長押し：回り始めるまで
 function leg(side){return{side,phase:'idle',time:0,c:.3,from:.3,queued:false,k:null}}
 function reset(){
   FOES.forEach(m=>delete m.dim);stopCry();
-  b={sleep:false,drowsy:0,sleepT:8+Math.random()*8,wake:0,fast:0,lastTap:-9,wild:0,x:START.x,y:START.y,a:(Math.random()<.5?-1:1)*(.35+Math.random()*.5),cry:0,safe:0,ghost:false,power:0,flap:0,vx:0,vy:0,w:0,head:0,headV:0,stretch:0,excite:0,bonk:0};
+  b={sleep:false,drowsy:0,sleepT:5+Math.random()*5,sleptAt:0,wake:0,fast:0,lastTap:-9,wild:0,x:START.x,y:START.y,a:(Math.random()<.5?-1:1)*(.35+Math.random()*.5),cry:0,safe:0,ghost:false,power:0,flap:0,vx:0,vy:0,w:0,head:0,headV:0,stretch:0,excite:0,bonk:0};
   legs=[leg(-1),leg(1)];pops=[];tctx.clearRect(0,0,W,H);
   taps=0;cries=0;hugs=0;clock=0;started=false;winT=0;drag=null;carried=false;holds.clear();spinning=false;$('result').hidden=true;
   coins=space()?newCoins():[];got=0;gate=false;opened=false;ufo=null;ufoT=7;
@@ -722,8 +727,8 @@ function update(dt){
   tctx.restore();
   pops.forEach(p=>p.life-=dt);pops=pops.filter(p=>p.life>0);
 }
-const CRY=3,DIM=5,WAKE=5,FAST=.35; // 泣く秒数・怪獣が薄い秒数・起きるタップ数・これより速いと連打
-const sleepWait=()=>12+Math.random()*10;
+const CRY=3,DIM=5,WAKE=5,FAST=.7,GRACE=1; // 泣く秒数・怪獣が薄い秒数・起きるタップ数・これより速いと連打
+const sleepWait=()=>8+Math.random()*7;
 function startCry(nx,ny,text,x,y){
   const sp=space();
   b.cry=soft()?1.7:CRY;cries++;b.excite=0;b.wild=0;
@@ -733,6 +738,7 @@ function startCry(nx,ny,text,x,y){
   pops.push({x:Math.max(50,Math.min(W-50,x)),y:Math.max(40,y),life:1,text});
 }
 function wakeTap(i){
+  if(t-b.sleptAt<GRACE){legs[i].c=.6;return} // 寝た直後は数えない（蹴っていた勢いで泣かないように）
   const gap=t-b.lastTap;b.lastTap=t;
   legs[i].c=.6; // 寝たまま足がぴくっ
   if(gap<FAST){ // 3回続けて速いと泣いて起きる
@@ -748,7 +754,7 @@ function sleepy(dt){ // おふとん：時々眠くなって、半分くらい�
     b.drowsy-=dt;
     if(b.drowsy<=0){
       b.drowsy=0;
-      if(Math.random()<.5){b.sleep=true;b.wake=0;b.fast=0;b.lastTap=t;calm()}
+      if(Math.random()<.7){b.sleep=true;b.wake=0;b.fast=0;b.lastTap=-9;b.sleptAt=t;calm()}
       else b.sleepT=sleepWait();
     }
     return;
