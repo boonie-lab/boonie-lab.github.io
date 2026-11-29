@@ -18,6 +18,7 @@ h1{font-size:14px;flex:1;white-space:nowrap}
 h1 small{font-weight:normal;opacity:.7;display:block;font-size:11px}
 button{font:inherit;color:inherit;border:0;border-radius:999px;background:#fff;box-shadow:0 2px 0 #e0cdb4;padding:8px 12px;font-size:13px}
 button.on{background:#ffd479}
+#reset:disabled{opacity:.3}
 header button{white-space:nowrap;padding:8px 10px}
 @media(max-width:350px){header{gap:4px;padding:6px}header button{padding:8px 7px;font-size:12px}h1{font-size:12px}}
 #stage{flex:1;min-height:0;position:relative}
@@ -48,8 +49,6 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #go{display:block;width:100%;background:#ee8f6f;color:#fff;font-size:18px;font-weight:bold;padding:13px;box-shadow:0 4px 0 #c76a4c}
 #more{margin-top:10px;border-top:1px solid #eadbc8;padding-top:6px}
 #more summary{font-size:13px;padding:6px 0;cursor:pointer}
-#upd{text-align:center;font-size:11px;margin:8px 0 4px;border-top:1px solid #eadbc8;padding-top:8px}
-#upd button{display:block;margin:0 auto 4px;font-size:13px}
 #updMsg{color:#c0442f;font-weight:bold;font-size:12px}
 #updMsg:empty{display:none}
 @media(max-height:700px){#start h2{font-size:16px;margin-bottom:4px}#start #stg{margin-bottom:6px}#start .btns{margin-bottom:7px}#start .card .btns button,#start #who button{padding:8px 14px}#stg button{padding:8px 6px}#goAuto{margin-top:6px}#start p{font-size:12px;margin-bottom:6px;line-height:1.5}#go{padding:9px}}
@@ -58,7 +57,10 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #stg button.on{box-shadow:0 0 0 3px #e89a1c}
 #stg small{display:block;font-size:11px;font-weight:normal;margin-top:2px}
 #goAuto{display:block;margin:10px auto 0;font-size:12px;padding:6px 14px;background:#f3e8d8;box-shadow:none}
-#home,.sndB{padding:8px 9px}
+.sndB{padding:8px 9px}
+.homeB{background:none;box-shadow:none;padding:4px 5px;margin:-3px -1px -3px 0;line-height:0;flex:none}
+.homeB svg{width:46px;height:36px;display:block;filter:drop-shadow(0 2px 0 #e0cdb4)}
+.homeB:active svg{transform:scale(.93)}
 #start .btns{margin-bottom:12px;flex-wrap:wrap}
 .sheet{position:fixed;inset:0;background:#fbf3e6;z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 16px)}
 .sheet[hidden]{display:none}
@@ -132,7 +134,9 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 .big.lv{font-size:17px;padding:12px}
 .big:disabled{opacity:.4}
 #goOmake{background:#eef6ff;border:2px dashed #7fa9d6;box-shadow:none;color:#3f6690;padding:16px}
-#hTop #topPhotos{margin-top:20px}
+#hFoot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+#hFoot button{font-size:12px;padding:7px 13px;background:#f3e8d8;box-shadow:none}
+.page p.ver{font-size:11px;opacity:.7;margin-top:-6px}
 #goMemory{background:#eef6ff;color:#3f6690;box-shadow:0 2px 0 #b5cde6}
 #mGame{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center}
 #mBar{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:bold;padding:10px 10px 6px}
@@ -199,16 +203,16 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #hTop h2{margin-top:-8px}
 .page p.ask{font-size:15px;font-weight:bold;margin-top:-10px}
 .pageName{font-size:19px;font-weight:bold;margin-bottom:8px}
-@media(max-height:700px){#hTop{gap:10px}#hTop .big{padding:13px}#hTop #goOmake{padding:11px}#hTop #topPhotos{margin-top:10px}.pageName{font-size:15px;margin-bottom:4px}}
+@media(max-height:700px){#hTop{gap:10px}#hTop .big{padding:13px}#hTop #goOmake{padding:11px}#hFoot{margin-top:8px}.pageName{font-size:15px;margin-bottom:4px}}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<button id="home" aria-label="ホームへ">🏠</button>
+<button id="home" class="homeB" aria-label="ホームへ"></button>
 <button id="snd" class="sndB" aria-label="音のオン・オフ">🔊</button>
-<h1>ズリズリGO！ <small>v0.22</small></h1>
-<button id="reset">トップへ</button>
+<h1>ズリズリGO！ <small>v0.23</small></h1>
+<button id="reset">もどる</button>
 <button id="tune">⚙ 設定</button>
 </header>
 <div id="stage">
@@ -231,7 +235,6 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <p class="sPend" role="status" hidden>アプリを終了して開き直すと反映されます。</p>
 <p class="sNote"></p></div>
 <button id="toPhotos">📷 写真・声をかえる</button>
-<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.22</div><p id="updMsg" role="status"></p></div>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -241,7 +244,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 </div>
 </div>
 <div id="hub">
-<div id="hubBar" hidden><button id="hHome" aria-label="ホームへ">🏠</button><button id="snd2" class="sndB" aria-label="音のオン・オフ">🔊</button></div>
+<div id="hubBar" hidden><button id="hHome" class="homeB" aria-label="ホームへ"></button><button id="snd2" class="sndB" aria-label="音のオン・オフ">🔊</button></div>
 <div id="hTop" class="page">
 <svg id="house" viewBox="0 0 160 124" aria-hidden="true">
 <ellipse cx="80" cy="115" rx="70" ry="7" fill="#f0dcc0"/>
@@ -260,13 +263,13 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <p class="ask">なにで あそぶ？</p>
 <button class="big" id="goZuri">👶 ズリズリGO！<small>足で蹴ってたどり着こう</small></button>
 <button class="big" id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
-<button id="topPhotos">📷 写真・声</button>
-<p>v0.22</p>
+<div id="hFoot"><button id="topPhotos">📷 写真・声</button><button id="update">🔄 最新版にする</button></div>
+<p id="updMsg" role="status"></p>
+<p class="ver">v0.23</p>
 </div>
 <div id="hOmake" class="page" hidden>
 <h2>おまけトップ</h2>
 <button class="big" id="goMemory">🃏 神経衰弱<small>アルバムの写真でペアさがし</small></button>
-<button id="omakePhotos">📷 写真・声</button>
 </div>
 <div id="hLevel" class="page" hidden>
 <h2>神経衰弱</h2>
@@ -317,6 +320,12 @@ addEventListener('error',e=>{const d=document.getElementById('err');d.hidden=fal
 (()=>{
 const W=360,H=560;
 const $=id=>document.getElementById(id);
+// 上のメニューの家：ホームの絵から地面と植え込みを除いて使う
+document.querySelectorAll('.homeB').forEach(e=>{
+  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','8 8 144 112');sv.setAttribute('aria-hidden','true');
+  [...$('house').children].filter(n=>n.tagName!=='ellipse'&&n.getAttribute('fill')!=='#8fcf8a').forEach(n=>sv.appendChild(n.cloneNode(true)));
+  e.appendChild(sv);
+});
 const cv=$('cv'),ctx=cv.getContext('2d');
 const SPEC=[ // key, label, min, max, default
  ['power','蹴る強さ',1,10,5],
@@ -753,7 +762,9 @@ function updateLeg(l,dt){
   }
 }
 const friction=()=>(8.4-P.slide*.72)*(space()?.45:1); // 宇宙は無重力ですべる
+const resetBtn=$('reset');
 function update(dt){
+  {const bk=state==='select';if(resetBtn.disabled!==bk)resetBtn.disabled=bk}
   t+=dt;
   if(auto&&state==='play')autoStep(dt);
   if(state==='play'){sleepy(dt);if(!soft()&&b.cry>0&&!drag)thrash(dt)}
@@ -1480,7 +1491,7 @@ $('goOmake').onclick=()=>page('hOmake');
 $('hHome').onclick=()=>{mStop();page('hTop')};
 $('goMemory').onclick=()=>{$('mMsg').textContent='';page('hLevel');drawLevels()};
 $('levelBack').onclick=()=>page('hOmake');
-['topPhotos','omakePhotos','levelPhotos'].forEach(id=>$(id).onclick=()=>openPhotos());
+['topPhotos','levelPhotos'].forEach(id=>$(id).onclick=()=>openPhotos());
 document.querySelectorAll('.lv').forEach(e=>e.onclick=()=>mBegin(+e.dataset.i));
 $('mAgain').onclick=()=>mBegin(mLevel);
 $('mBack').onclick=$('mQuit').onclick=()=>{mStop();page('hLevel');drawLevels()};
