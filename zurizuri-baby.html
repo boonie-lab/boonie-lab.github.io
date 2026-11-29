@@ -101,12 +101,19 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #lead small{display:block;opacity:.75}
 .slot .ico{width:60px;height:60px;flex:none;border-radius:50%;background:#f3e8d8;display:flex;align-items:center;justify-content:center;font-size:28px}
 #vName{display:block;word-break:break-all}
+#silent{width:100%;max-width:420px;flex-shrink:0;background:#fff;border-radius:14px;padding:10px 12px}
+#sSilent{padding-top:0}
+#sSilent b{flex:1}
+#sSilent button{background:#f3e8d8;box-shadow:none}
+#sSilent button.on{background:#ffd479;box-shadow:0 0 0 3px #e89a1c}
+#sSilent button:disabled{opacity:.35}
+#silent p{font-size:11px;line-height:1.6;margin-top:6px;text-align:left}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<h1>ズリズリ赤ちゃん <small>v0.14</small></h1>
+<h1>ズリズリ赤ちゃん <small>v0.15</small></h1>
 <button id="snd" aria-label="音のオン・オフ">🔊</button>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
@@ -132,7 +139,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div id="hands"><span>手の動き</span><button data-h="0">なし</button><button data-h="1">ゆっくり</button><button data-h="2">速い</button></div>
 </details>
 <button id="toPhotos">📷 写真・声をかえる</button>
-<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.14</div><p id="updMsg" role="status"></p></div>
+<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.15</div><p id="updMsg" role="status"></p></div>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -143,9 +150,11 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 </div>
 <div id="photos" class="sheet" hidden>
 <h2>写真と声をかえる</h2>
-<p>写真と声はこの端末の中だけに保存します（アルバムは12枚まで）。<br>写真がない所はイラスト、声がない時は電子音です。</p>
+<p>写真と声はこの端末の中だけに保存します（アルバムは24枚まで）。<br>写真がない所はイラスト、声がない時は電子音です。</p>
 <p id="msg"></p>
 <div class="slot"><div class="ico">🔊</div><div class="info"><b>泣き声（おふとん）</b><span id="vName">電子音</span><div class="acts"><button id="vPick">選ぶ</button><button id="vPlay">聞く</button><button id="vDel">消す</button></div></div></div>
+<div id="silent"><div id="sSilent" class="seg"><b>消音モードでも音を出す</b><button data-v="1">オン</button><button data-v="0">オフ</button></div>
+<p id="silentNote"></p></div>
 <div id="slots" style="display:contents"></div>
 <div class="btns"><button id="photosClose">もどる</button></div>
 </div>
@@ -153,9 +162,9 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <h2 id="albTitle"></h2>
 <p id="albInfo"></p>
 <p id="albMsg"></p>
-<div id="grid"></div>
 <div class="btns"><button id="albAdd">＋ 写真を追加</button></div>
 <div class="btns"><button id="albDel">削除する</button><button id="albClose">もどる</button></div>
+<div id="grid"></div>
 </div>
 <div id="crop" class="sheet" hidden>
 <h2 id="cropTitle"></h2>
@@ -197,10 +206,11 @@ let stage=saved.stage==='space'?'space':'futon';
 const space=()=>stage==='space';
 const TIME=60,COINS=8,POWER=5;
 let snd=saved.snd===0?0:1;
+let silent=saved.silent===1?1:0; // 消音モードでも鳴らす（最初はオフ）
 let target=['mama','papa','other'].includes(saved.target)?saved.target:'mama';
 let wild=saved.wild===0?0:1,nap=saved.nap===0?0:1; // おふとん：泣き暴れ・眠り
 const soft=()=>space()||!wild; // やさしい当たり方（短く泣いて、そのあと無敵）
-function save(){try{localStorage.setItem('zurizuriBaby.v1.tune',JSON.stringify({...P,hand,foeN,foeMove,stage,snd,wild,nap,target}))}catch(e){}}
+function save(){try{localStorage.setItem('zurizuriBaby.v1.tune',JSON.stringify({...P,hand,foeN,foeMove,stage,snd,silent,wild,nap,target}))}catch(e){}}
 $('def').onclick=()=>{SPEC.forEach(([k,,,,d])=>{P[k]=d;$('s_'+k).value=d;$('o_'+k).textContent=d});setHand(0);setModes(1,1);setFoes(2,0)};
 function markFoes(){
   document.querySelectorAll('#fn button').forEach(e=>{
@@ -327,7 +337,7 @@ const SLOTS=[['smile','ニコニコ顔','ふだん・ゴール'],['normal','真�
 let data={},imgs={};
 try{data=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
 data.ref=data.ref||{}; // 枠ごとの「どの写真を、どう切り抜いたか」
-const MAXP=12;let album=[]; // アルバム [{id,thumb,t}]
+const MAXP=24;let album=[]; // アルバム [{id,thumb,t}]
 function setImg(k){
   delete imgs[k];
   if(!data[k])return;
@@ -1042,8 +1052,21 @@ function draw(){
 }
 /* ---- 泣き声（登録した音は端末内の IndexedDB に保存） ---- */
 let ac=null,voiceRaw=null,voiceName='',voiceBuf=null,cryNode=null;
+// 「再生」扱いにすると消音モードでも鳴る。両方オンのときだけ指定し、それ以外は標準に戻す
+const canSilent=!!navigator.audioSession;
+function applySession(){
+  if(!canSilent)return;
+  try{const v=silent&&snd?'playback':'auto';if(navigator.audioSession.type!==v)navigator.audioSession.type=v}catch(e){}
+}
+function markSilent(){
+  document.querySelectorAll('#sSilent button').forEach(e=>{e.disabled=!canSilent;e.classList.toggle('on',canSilent&&+e.dataset.v===silent)});
+  $('silentNote').innerHTML=canSilent?'iPhoneで音が出ないときは「オン」にしてね。<br>オンにすると、他のアプリの音楽が止まることがあります。<br>右上が🔇のときは鳴りません。':'この端末では使えません。';
+}
+document.querySelectorAll('#sSilent button').forEach(e=>e.onclick=()=>{silent=+e.dataset.v;applySession();markSilent();save()});
+applySession();markSilent();
 function unlock(){
   try{
+    applySession();
     if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();decodeVoice()}
     if(ac.state!=='running')ac.resume().catch(()=>{});
   }catch(e){}
@@ -1087,7 +1110,7 @@ function cryAudio(){
   else if(cryFor){cryFor=0;stopCry()}
 }
 function markSnd(){$('snd').textContent=snd?'🔊':'🔇';$('snd').classList.toggle('on',!!snd)}
-$('snd').onclick=()=>{snd^=1;if(!snd)stopCry();markSnd();save()};markSnd();
+$('snd').onclick=()=>{snd^=1;if(!snd)stopCry();applySession();markSnd();save()};markSnd();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCry()});
 let sdb=null;
 const sdbReady=new Promise(res=>{
