@@ -74,7 +74,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <body>
 <div id="app">
 <header>
-<h1>ズリズリ赤ちゃん <small>v0.4</small></h1>
+<h1>ズリズリ赤ちゃん <small>v0.5</small></h1>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
 <button id="tune">調整</button>
@@ -143,7 +143,10 @@ let foeN=[2,3,4].includes(saved.foeN)?saved.foeN:2,foeMove=saved.foeMove===1?1:0
 function save(){try{localStorage.setItem('zurizuriBaby.v1.tune',JSON.stringify({...P,hand,foeN,foeMove}))}catch(e){}}
 $('def').onclick=()=>{SPEC.forEach(([k,,,,d])=>{P[k]=d;$('s_'+k).value=d;$('o_'+k).textContent=d});setHand(0);setFoes(2,0)};
 function markFoes(){
-  document.querySelectorAll('#fn button').forEach(e=>e.classList.toggle('on',+e.dataset.v===foeN));
+  document.querySelectorAll('#fn button').forEach(e=>{
+    const v=+e.dataset.v;e.classList.toggle('on',v===foeN);
+    e.textContent=foeMove?{2:'少なめ',3:'ふつう',4:'多め'}[v]:v+'体';
+  });
   document.querySelectorAll('#fm button').forEach(e=>e.classList.toggle('on',+e.dataset.v===foeMove));
 }
 function setFoes(n,m){
@@ -159,6 +162,13 @@ setHand(hand);
 
 const GOAL={x:W/2,y:52};
 let FOES=[];
+const FALL_SP=22,FALL_GAP={2:8,3:6,4:4.5}; // 落ちる速さ・上から出る間隔(秒)
+let spawnT=0,spawnN=0,lastX=W/2;
+function faller(y){
+  let x;do{x=55+Math.random()*(W-110)}while(Math.abs(x-lastX)<70);
+  lastX=x;const id=spawnN++;
+  return{x,y,r:30,col:COLS[id%4],id,sp:FALL_SP};
+}
 const COLS=['#8fcf7a','#b79ad8','#f3a86b','#7fbfe8'];
 const START={x:W/2,y:H-115};
 // 赤ちゃんの頭が通れる道がゴールまであるか調べる
@@ -177,10 +187,14 @@ function passable(list){
   return false;
 }
 function placeFoes(){
-  const make=(i,x,y)=>({x,y,r:30,col:COLS[i],sp:24+Math.random()*14});
+  const make=(i,x,y)=>({x,y,r:30,col:COLS[i],id:i});
   if(foeMove){
-    // 落ちる：高さをずらして、上のほうから出発
-    FOES=Array.from({length:foeN},(_,i)=>make(i,55+Math.random()*(W-110),270-i*(340/foeN)));
+    // 落ちる：一定の間隔で並べて、上のほうから出発
+    const gap=FALL_SP*FALL_GAP[foeN];
+    FOES=[];spawnN=0;
+    let y=270;
+    for(;y>=-45;y-=gap)FOES.push(faller(y));
+    spawnT=(-45-y)/FALL_SP;
     return;
   }
   for(let n=0;n<400;n++){
@@ -198,10 +212,10 @@ function placeFoes(){
 }
 function moveFoes(dt){
   if(!foeMove||state==='win')return;
-  FOES.forEach(m=>{
-    m.y+=m.sp*dt;
-    if(m.y>H+45){m.y=-45;m.x=55+Math.random()*(W-110);m.sp=24+Math.random()*14}
-  });
+  FOES.forEach(m=>m.y+=m.sp*dt);
+  FOES=FOES.filter(m=>m.y<=H+45);
+  spawnT-=dt;
+  if(spawnT<=0){spawnT+=FALL_GAP[foeN];FOES.push(faller(-45))}
 }
 const PKEY='zurizuriBaby.v1.photos';
 const SLOTS=[['smile','ニコニコ顔','ふだん・ゴール'],['normal','真顔','壁にコツンの時'],['cry','泣き顔','怪獣で泣く時（なければ涙を足す）'],['mama','ママ','写真がなければイラスト'],['papa','パパ','写真がなければイラスト'],['goal','そのほか','写真がなければ旗の絵']];
@@ -579,8 +593,8 @@ function drawParent(){
   ctx.fillStyle='#8a5a45';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(mama?'ママ':target==='papa'?'パパ':goalName()||'ゴール',x,y+40);
   if(won)for(let i=0;i<6;i++){const f=(winT*.6+i/6)%1;ctx.fillStyle=`rgba(240,100,120,${1-f})`;ctx.font='18px sans-serif';ctx.fillText('♥',x+(i%2?1:-1)*(38+i*9),y+46-f*55)}
 }
-function drawFoe(m,i){
-  ctx.save();ctx.translate(m.x,m.y+Math.sin(t*2+i*2)*1.5);
+function drawFoe(m){
+  ctx.save();ctx.translate(m.x,m.y+Math.sin(t*2+m.id*2)*1.5);
   oval(2,6,32,30,'rgba(120,80,50,.13)',null);
   ctx.fillStyle='#ffd36b';
   [-18,0,18].forEach(q=>{ctx.beginPath();ctx.moveTo(q-8,-20);ctx.lineTo(q,q?-36:-42);ctx.lineTo(q+8,-20);ctx.fill()});
@@ -662,7 +676,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')tap(0);
 $('auto').onclick=()=>{auto=!auto;autoT=0;$('auto').classList.toggle('on',auto)};
 $('reset').onclick=select;$('again').onclick=()=>{placeFoes();play()};$('change').onclick=select;
 document.querySelectorAll('#start [data-g]').forEach(e=>e.onclick=()=>{
-  target=e.dataset.g;play()});
+  target=e.dataset.g;if(foeMove)placeFoes();play()});
 $('tune').onclick=()=>{$('panel').hidden=!$('panel').hidden};
 $('close').onclick=()=>{$('panel').hidden=true};
 // 拡大・画面ずれを防ぐ
