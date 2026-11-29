@@ -74,7 +74,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <body>
 <div id="app">
 <header>
-<h1>ズリズリ赤ちゃん <small>v0.6</small></h1>
+<h1>ズリズリ赤ちゃん <small>v0.7</small></h1>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
 <button id="tune">調整</button>
@@ -409,7 +409,7 @@ function update(dt){
     if(winT>1.1&&$('result').hidden)$('result').hidden=false;
     legs.forEach(l=>{l.phase='idle';l.c=.35+.35*Math.max(0,Math.sin(t*9+(l.side>0?Math.PI:0)))});
   }
-  if(b.cry>0&&b.cry<=dt){b.safe=2;b.ghost=true} // 泣きやんだら点滅して無敵
+  if(b.cry>0&&b.cry<=dt){b.safe=2;b.ghost=true} // 泣きやんだら無敵
   b.safe=Math.max(0,b.safe-dt);
   b.cry=Math.max(0,b.cry-dt);
   b.flap+=((state==='win'||(drag&&drag.moved)?1:0)-b.flap)*Math.min(1,dt*6);
@@ -448,7 +448,7 @@ function walls(){
 const at=d=>[b.x+Math.sin(b.a)*d,b.y-Math.cos(b.a)*d];
 const touching=()=>FOES.some(m=>[[44,25],[8,24],[-30,22]].some(([d,r])=>{const [px,py]=at(d);return Math.hypot(px-m.x,py-m.y)<m.r+r}));
 function foes(){
-  // 泣いている間と点滅中はすり抜ける。点滅は怪獣から離れるまで続く
+  // 泣いている間と無敵中はすり抜ける。無敵は怪獣から離れるまで続く
   if(b.cry>0||b.safe>0)return;
   if(b.ghost){if(touching())return;b.ghost=false}
   FOES.forEach(m=>{
@@ -509,7 +509,6 @@ function drawBaby(){
   // おしりは蹴った足の反対側へ少し振れる
   const sway=(legs[0].phase==='push'?1:0)*4*(1-legs[0].c)-(legs[1].phase==='push'?1:0)*4*(1-legs[1].c);
   ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);
-  if(state==='play'&&b.cry<=0&&(b.safe>0||b.ghost))ctx.globalAlpha=Math.sin(t*16)>0?.35:.85;
   oval(sway*.5,12,34,54,'rgba(120,80,50,.13)',null);
   ctx.scale(1-s*.05,1+s*.09);
   // 足
@@ -594,6 +593,19 @@ function drawParent(){
   ctx.fillStyle='#8a5a45';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(mama?'ママ':target==='papa'?'パパ':goalName()||'ゴール',x,y+40);
   if(won)for(let i=0;i<6;i++){const f=(winT*.6+i/6)%1;ctx.fillStyle=`rgba(240,100,120,${1-f})`;ctx.font='18px sans-serif';ctx.fillText('♥',x+(i%2?1:-1)*(38+i*9),y+46-f*55)}
 }
+const invincible=()=>state==='play'&&b.cry<=0&&(b.safe>0||b.ghost);
+function sparkle(){ // 無敵中のピカピカ
+  const [cx0,cy0]=at(8),n=8;
+  for(let i=0;i<n;i++){
+    const q=t*1.8+i*Math.PI*2/n,tw=.5+.5*Math.sin(t*9+i*2.4);
+    const u=Math.cos(q)*60,v=Math.sin(q)*84;
+    const x=cx0+u*Math.cos(b.a)-v*Math.sin(b.a),y=cy0+u*Math.sin(b.a)+v*Math.cos(b.a),r=6+tw*7;
+    ctx.beginPath();
+    for(let k=0;k<8;k++){const g=k*Math.PI/4,d=k%2?r*.36:r;ctx[k?'lineTo':'moveTo'](x+Math.sin(g)*d,y-Math.cos(g)*d)}
+    ctx.closePath();ctx.lineJoin='round';ctx.fillStyle=i%2?'#ffd21f':'#fff3a0';ctx.fill();
+    ctx.strokeStyle='#e89a1c';ctx.lineWidth=1.5;ctx.stroke();
+  }
+}
 function drawFoe(m){
   ctx.save();ctx.translate(m.x,m.y+Math.sin(t*2+m.id*2)*1.5);
   oval(2,6,32,30,'rgba(120,80,50,.13)',null);
@@ -619,8 +631,10 @@ function draw(){
   ctx.fillStyle='rgba(240,190,120,.25)';
   for(let y=50;y<H-30;y+=62)for(let x=45+((y/62|0)%2)*34;x<W-30;x+=68){ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()}
   ctx.drawImage(trail,0,0);
-  drawParent();FOES.forEach(drawFoe);
+  drawParent();
+  ctx.save();if(invincible())ctx.globalAlpha=.4;FOES.forEach(drawFoe);ctx.restore();
   drawBaby();
+  if(invincible())sparkle();
   if(state!=='select'){
     ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(18,18,82,28,14):ctx.rect(18,18,82,28);ctx.fill();
     ctx.fillStyle='#5a4334';ctx.font='bold 15px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('⏱ '+clock.toFixed(1),28,33);ctx.textBaseline='alphabetic';
