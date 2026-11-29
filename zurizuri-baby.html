@@ -156,7 +156,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <body>
 <div id="app">
 <header>
-<h1>ズリズリGO！ <small>v0.17</small></h1>
+<h1>ズリズリGO！ <small>v0.18</small></h1>
 <button id="snd" aria-label="音のオン・オフ">🔊</button>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
@@ -185,7 +185,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <p class="sPend" role="status" hidden>アプリを終了して開き直すと反映されます。</p>
 <p class="sNote"></p></div>
 <button id="toPhotos">📷 写真・声をかえる</button>
-<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.17</div><p id="updMsg" role="status"></p></div>
+<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.18</div><p id="updMsg" role="status"></p></div>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -200,7 +200,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <button class="big" id="goZuri">👶 ズリズリGO！<small>足で蹴ってたどり着こう</small></button>
 <button id="topPhotos">📷 写真・声</button>
 <button id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
-<p>v0.17</p>
+<p>v0.18</p>
 </div>
 <div id="hOmake" class="page" hidden>
 <h2>おまけ</h2>
@@ -451,7 +451,7 @@ updateGoalBtn();
 function unshift(){scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
 const paused=()=>!$('hub').hidden||!$('photos').hidden||!$('album').hidden||!$('crop').hidden;
 function openPhotos(){
-  $('panel').hidden=true;drag=null;holds.clear();stopCry();cryFor=0;$('album').hidden=true;
+  $('panel').hidden=true;drag=null;holds.clear();stopCry();stopSfx();cryFor=0;$('album').hidden=true;
   $('photos').hidden=false;$('photos').scrollTop=0;$('msg').textContent='';
   SLOTS.forEach(([k])=>thumb(k));
 }
@@ -625,7 +625,7 @@ let b,legs,pops,t=0,auto=false,autoT=0,autoSide=0,drag=null,hugs=0,carried=false
 const holds=new Map(),HOLD=.4,SPIN=Math.PI; // 長押し：回り始めるまでの秒・回る速さ(ラジアン/秒)
 function leg(side){return{side,phase:'idle',time:0,c:.3,from:.3,queued:false,k:null}}
 function reset(){
-  FOES.forEach(m=>delete m.dim);stopCry();
+  FOES.forEach(m=>delete m.dim);stopCry();stopSfx();
   b={sleep:false,drowsy:0,sleepT:5+Math.random()*5,sleptAt:0,wake:0,fast:0,lastTap:-9,wild:0,x:START.x,y:START.y,a:(Math.random()<.5?-1:1)*(.35+Math.random()*.5),cry:0,safe:0,ghost:false,power:0,flap:0,vx:0,vy:0,w:0,head:0,headV:0,stretch:0,excite:0,bonk:0};
   legs=[leg(-1),leg(1)];pops=[];tctx.clearRect(0,0,W,H);
   taps=0;cries=0;hugs=0;clock=0;started=false;winT=0;drag=null;carried=false;holds.clear();spinning=false;$('result').hidden=true;
@@ -819,7 +819,7 @@ function foes(){
       if(!so)m.dim=DIM; // 泣き暴れ：当たった怪獣だけ薄くなる
       if(b.cry<=0){
         startCry(nx,ny,sp?'ゴツン':'ガオー',m.x,m.y-36);
-        if(sp)scatter();
+        if(sp){sfx('hit');scatter()}
       }else{b.vx=nx*170;b.vy=ny*170} // 泣いている間は跳ね返るだけ（泣く時間はのびない）
     });
   });
@@ -827,7 +827,7 @@ function foes(){
 }
 function scatter(){ // コインが飛び散る（鍵が開く前は1〜2枚、一度開いた後は1枚）
   let n=Math.min(got,opened||Math.random()<.5?1:2);
-  if(n)pops.push({x:clampX(b.x),y:clampY(b.y)+10,life:1.2,text:`コイン −${n}`});
+  if(n){pops.push({x:clampX(b.x),y:clampY(b.y)+10,life:1.2,text:`コイン −${n}`});sfx('drop',.45)}
   if(gate&&n){gate=false;pops=pops.filter(p=>!p.lock);pops.push({x:W/2,y:GOAL.y+82,life:2.2,text:'鍵が閉まった！',lock:1})}
   while(n-->0){
     got--;
@@ -842,10 +842,10 @@ function items(){
   if(b.cry>0||carried)return;
   coins=coins.filter(c=>{
     if(c.fly>0||!near(c.x,c.y,10))return true;
-    got++;pops.push({x:c.x,y:c.y,life:.6,text:'+1'});return false;
+    got++;pops.push({x:c.x,y:c.y,life:.6,text:'+1'});sfx('coin');return false;
   });
   if(!gate&&got>=COINS){gate=opened=true;pops=pops.filter(p=>!p.lock);pops.push({x:W/2,y:GOAL.y+82,life:2.2,text:'鍵が開いた！',lock:1})}
-  if(ufo&&near(ufo.x,ufo.y,20)){ufo=null;ufoT=14;b.power=POWER;b.safe=0;pops.push({x:clampX(b.x),y:clampY(b.y)-30,life:1.2,text:'無敵！'})}
+  if(ufo&&near(ufo.x,ufo.y,20)){ufo=null;ufoT=14;b.power=POWER;b.safe=0;sfx('ufo');pops.push({x:clampX(b.x),y:clampY(b.y)-30,life:1.2,text:'無敵！'})}
 }
 function spaceStep(dt){
   coins.forEach(c=>c.fly=Math.max(0,c.fly-dt));
@@ -861,7 +861,7 @@ function spaceStep(dt){
   if(!opened&&clock>=TIME)timeUp();
 }
 function timeUp(){
-  state='over';winT=0;auto=false;drag=null;$('auto').classList.remove('on');$('home').hidden=true;
+  state='over';winT=0;stopSfx();sfx('timeup');auto=false;drag=null;$('auto').classList.remove('on');$('home').hidden=true;
   const prev=best.coins||0;if(got>prev){best.coins=got;saveBest()}
   $('rTitle').textContent='時間切れ！';
   $('rText').innerHTML=`コイン ${got}/${COINS}枚${got>prev?'・自己ベスト！':`（ベスト ${prev}枚）`}<br>泣いた回数 ${cries}回・抱っこ ${hugs}回`;
@@ -870,7 +870,7 @@ function checkGoal(){
   if(b.cry>0||b.sleep||carried||(space()&&!gate))return;
   const [hx,hy]=at(44);
   if(Math.hypot(hx-GOAL.x,hy-GOAL.y)>54)return;
-  state='win';winT=0;auto=false;$('auto').classList.remove('on');b.vx=b.vy=b.w=0;b.sleep=false;b.drowsy=0;
+  state='win';winT=0;stopSfx();sfx('goal');auto=false;$('auto').classList.remove('on');b.vx=b.vy=b.w=0;b.sleep=false;b.drowsy=0;
   $('home').hidden=true;
   const name=target==='mama'?'ママ':target==='papa'?'パパ':goalName();
   $('rTitle').textContent=name?name+'のところに着いた！':'ゴールに着いた！';
@@ -1180,14 +1180,45 @@ function playCry(dur){
   }catch(e){}
 }
 function stopCry(){if(cryNode){try{cryNode.src.stop()}catch(e){}cryNode=null}}
+/* ---- 効果音（プログラムで作る） ---- */
+// 1音：開始秒, 周波数, 長さ, 波形, 音量, 終わりの周波数
+function sTone(o0,t0,f,d,type='sine',v=.2,to){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,t0+d);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  o.connect(g);g.connect(o0);o.start(t0);o.stop(t0+d+.02);
+}
+const sSeq=(o,t0,list,type,v)=>list.forEach(([at,f,d])=>sTone(o,t0+at,f,d,type,v));
+const sChord=(o,t0,fs,d,type,v)=>fs.forEach(f=>sTone(o,t0,f,d,type,v));
+const sSpark=(o,t0,len,step,notes,type)=>{for(let i=0;i*step<len;i++)sTone(o,t0+i*step,notes[i%notes.length],.16,type,.1)};
+const SFX={
+  coin:(o,t0)=>sSeq(o,t0,[[0,988,.09],[.08,1319,.3]],'square',.08),
+  ufo:(o,t0)=>sSpark(o,t0,POWER,.11,[1568,2093,2637,3136,2093,2637],'sine'),
+  hit:(o,t0)=>sTone(o,t0,700,.6,'sawtooth',.12,110),
+  drop:(o,t0)=>[[0,2489],[.07,1976],[.15,2349]].forEach(([a,f])=>{sTone(o,t0+a,f,.22,'sine',.14);sTone(o,t0+a,f*1.51,.12,'sine',.07)}),
+  goal:(o,t0)=>{sSpark(o,t0,.5,.07,[523,659,784,1047,1319,1568,2093],'triangle');sChord(o,t0+.52,[784,1047,1319,1568],1,'sine',.1)},
+  timeup:(o,t0)=>sSeq(o,t0,[[0,392,.25],[.28,370,.25],[.56,349,.25],[.84,330,.6]],'triangle',.25),
+  match:(o,t0)=>sSeq(o,t0,[[0,1319,.18],[.15,1047,.35]],'sine',.25),
+  clear:(o,t0)=>sSeq(o,t0,[[0,1047,.35],[.16,1319,.35],[.32,1568,.35],[.48,1319,.35],[.64,2093,.8]],'sine',.2)
+};
+const sfxOn=new Map();let sfxLog=[];
+function stopSfx(name){(name?[name]:[...sfxOn.keys()]).forEach(k=>{const g=sfxOn.get(k);if(g){g.disconnect();sfxOn.delete(k)}})}
+function sfx(name,delay=0){
+  if(!ac||!snd||document.hidden)return;
+  try{
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+    stopSfx(name);const g=ac.createGain();g.connect(ac.destination);sfxOn.set(name,g);
+    SFX[name](g,ac.currentTime+.03+delay);sfxLog=[...sfxLog.slice(-99),name];
+  }catch(e){}
+}
 let cryFor=0; // 何回目の泣きで鳴らしたか
 function cryAudio(){
   if(state==='play'&&!space()&&b.cry>0){if(cryFor!==cries){cryFor=cries;playCry(b.cry)}}
   else if(cryFor){cryFor=0;stopCry()}
 }
 function markSnd(){$('snd').textContent=snd?'🔊':'🔇';$('snd').classList.toggle('on',!!snd)}
-$('snd').onclick=()=>{snd^=1;if(!snd)stopCry();markSnd();save()};markSnd();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCry()});
+$('snd').onclick=()=>{snd^=1;if(!snd){stopCry();stopSfx()}markSnd();save()};markSnd();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCry();stopSfx()}});
 let sdb=null;
 const sdbReady=new Promise(res=>{
   try{const q=indexedDB.open('zurizuriBabySound',1);q.onupgradeneeded=()=>q.result.createObjectStore('voice');q.onsuccess=()=>{sdb=q.result;res()};q.onerror=()=>res();setTimeout(res,3000)}catch(e){res()}
@@ -1313,7 +1344,7 @@ async function drawLevels(){
     e.querySelector('small').textContent=`${n*2}枚・${l.sec}秒`+(have<n?`　写真があと${n-have}枚`:b?`　ベスト ${b.toFixed(1)}秒`:'');
   });
 }
-function mStop(){clearInterval(mTimer);clearTimeout(mWait);mTimer=mWait=0;mOver=true;mRun++}
+function mStop(){clearInterval(mTimer);clearTimeout(mWait);mTimer=mWait=0;mOver=true;mRun++;stopSfx()}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 async function mFace(m){ // 元の写真の中央を正方形に
   const u=await getSrc(m.id);if(!u)return m.thumb;
@@ -1351,7 +1382,7 @@ function mFlip(c){
   if(x.src===y.src){
     x.done=y.done=true;x.el.classList.add('done');y.el.classList.add('done');mOpen=[];mGot++;
     $('mPairs').textContent=`${mGot} / ${mCards.length/2}組`;
-    if(mGot===mCards.length/2)mFinish(true);
+    if(mGot===mCards.length/2)mFinish(true);else sfx('match',.25);
   }else mWait=setTimeout(mShut,1000);
 }
 function mTick(){
@@ -1360,7 +1391,7 @@ function mTick(){
   if(left<=0)mFinish(false);
 }
 function mFinish(clear){
-  const used=(performance.now()-mStart)/1000;mStop();
+  const used=(performance.now()-mStart)/1000;mStop();if(clear)sfx('clear',.35);
   let text;
   if(clear){
     const rec=!mBest[mLevel]||used<mBest[mLevel];
@@ -1370,7 +1401,7 @@ function mFinish(clear){
   $('mTitle').textContent=clear?'🎉 ぜんぶそろった！':'時間切れ';$('mText').innerHTML=text;
   mWait=setTimeout(()=>{$('mResult').hidden=false},clear?900:300);
 }
-function toTop(){$('panel').hidden=true;holds.clear();stopCry();cryFor=0;select();mStop();page('hTop')}
+function toTop(){$('panel').hidden=true;holds.clear();stopCry();stopSfx();cryFor=0;select();mStop();page('hTop')}
 $('toTop').onclick=toTop;
 $('goZuri').onclick=()=>{$('hub').hidden=true;unshift()};
 $('goOmake').onclick=()=>page('hOmake');
@@ -1382,7 +1413,7 @@ document.querySelectorAll('.lv').forEach(e=>e.onclick=()=>mBegin(+e.dataset.i));
 $('mAgain').onclick=()=>mBegin(mLevel);
 $('mBack').onclick=$('mQuit').onclick=()=>{mStop();page('hLevel');drawLevels()};
 select();requestAnimationFrame(loop);
-window.__baby={get memory(){return {cards:mCards,got:mGot,over:mOver,rewind(ms){mStart-=ms}}},imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock,hugs}},get foes(){return FOES},get space(){return {stage,coins,got,gate,opened,ufo,best}},get audio(){return {ac:ac&&ac.state,voice:voiceName,decoded:!!voiceBuf,playing:!!cryNode}},update,play,setFoes,passable,placeFoes};
+window.__baby={get memory(){return {cards:mCards,got:mGot,over:mOver,rewind(ms){mStart-=ms}}},imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock,hugs}},get foes(){return FOES},get space(){return {stage,coins,got,gate,opened,ufo,best}},get audio(){return {ac:ac&&ac.state,voice:voiceName,decoded:!!voiceBuf,playing:!!cryNode,sfx:sfxLog,on:[...sfxOn.keys()]}},update,play,setFoes,passable,placeFoes};
 })();
 </script>
 </body>
