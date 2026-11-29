@@ -49,6 +49,10 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #go{display:block;width:100%;background:#ee8f6f;color:#fff;font-size:18px;font-weight:bold;padding:13px;box-shadow:0 4px 0 #c76a4c}
 #more{margin-top:10px;border-top:1px solid #eadbc8;padding-top:6px}
 #more summary{font-size:13px;padding:6px 0;cursor:pointer}
+#upd{text-align:center;font-size:11px;margin:8px 0 4px;border-top:1px solid #eadbc8;padding-top:8px}
+#upd button{display:block;margin:0 auto 4px;font-size:13px}
+#updMsg{color:#c0442f;font-weight:bold;font-size:12px}
+#updMsg:empty{display:none}
 @media(max-height:700px){#start h2{font-size:16px;margin-bottom:4px}#start #stg{margin-bottom:6px}#start .btns{margin-bottom:7px}#start .card .btns button,#start #who button{padding:8px 14px}#start p{font-size:12px;margin-bottom:6px;line-height:1.5}#go{padding:9px}}
 #stg{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
 #start .btns{margin-bottom:12px;flex-wrap:wrap}
@@ -102,7 +106,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <body>
 <div id="app">
 <header>
-<h1>ズリズリ赤ちゃん <small>v0.13</small></h1>
+<h1>ズリズリ赤ちゃん <small>v0.14</small></h1>
 <button id="snd" aria-label="音のオン・オフ">🔊</button>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
@@ -128,6 +132,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div id="hands"><span>手の動き</span><button data-h="0">なし</button><button data-h="1">ゆっくり</button><button data-h="2">速い</button></div>
 </details>
 <button id="toPhotos">📷 写真・声をかえる</button>
+<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.14</div><p id="updMsg" role="status"></p></div>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -1175,6 +1180,15 @@ document.querySelectorAll('#stg button').forEach(e=>e.onclick=()=>{
   stage=e.dataset.s;save();markFoes();select()});
 $('tune').onclick=()=>{$('panel').hidden=!$('panel').hidden};
 $('close').onclick=()=>{$('panel').hidden=true};
+// 最新版にする：アドレスの後ろに時刻を付けて開き直す（保存した写真・声・設定はそのまま）
+$('update').onclick=()=>{
+  const m=$('updMsg');
+  if(location.hostname!=='boonie-lab.github.io'){m.textContent='公開版（GitHub）で使えるボタンです。';return}
+  if(navigator.onLine===false){m.textContent='ネットにつながってから押してね。';return}
+  m.textContent='読み込み中…';save();
+  location.replace(location.pathname+'?v='+Date.now());
+};
+addEventListener('pageshow',()=>{$('updMsg').textContent=''});
 // 拡大・画面ずれを防ぐ
 ['dblclick','gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{
