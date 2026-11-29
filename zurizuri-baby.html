@@ -35,7 +35,8 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 .card p{font-size:14px;margin-bottom:10px;line-height:1.6}
 .card .btns{display:flex;gap:10px;justify-content:center}
 .card .btns button{background:#ffe1d6;font-size:15px;font-weight:bold;padding:12px 16px}
-#start{top:34%}
+#start{top:24%}
+#stg{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
 #start .btns{margin-bottom:12px;flex-wrap:wrap}
 .sheet{position:fixed;inset:0;background:#fbf3e6;z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 16px)}
 .sheet[hidden]{display:none}
@@ -69,12 +70,23 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #home[hidden]{display:none}
 #err{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#fff0ee;border:2px solid #c0442f;border-radius:12px;padding:8px;font-size:12px;color:#8a2d1f;word-break:break-all}
 #err[hidden]{display:none}
+.slot .acts{display:flex;gap:8px;margin-top:6px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:420px;flex-shrink:0}
+#grid button{position:relative;padding:0;border-radius:14px;aspect-ratio:1;overflow:hidden}
+#grid img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#grid button.armed{outline:4px solid #c0442f}
+#grid button.armed::after{content:"もう一度タップで削除";position:absolute;left:0;right:0;bottom:0;background:#c0442f;color:#fff;font-size:11px;padding:4px 0}
+#album .btns{display:flex;gap:12px}
+#album button:disabled{opacity:.35}
+#albMsg{color:#c0442f;font-weight:bold}
+#albMsg:empty{display:none}
+#lead small{display:block;opacity:.75}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<h1>ズリズリ赤ちゃん <small>v0.7</small></h1>
+<h1>ズリズリ赤ちゃん <small>v0.9</small></h1>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
 <button id="tune">調整</button>
@@ -82,7 +94,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div id="stage">
 <canvas id="cv"></canvas>
 <button id="home" hidden>スタートに戻す</button>
-<div id="start" class="card"><h2>だれのところへ行く？</h2><p>怪獣をよけて、ズリズリたどり着こう</p><div class="btns"><button data-g="mama">ママ</button><button data-g="papa">パパ</button><button data-g="other" id="gOther">そのほか</button></div><button id="openPhotos">📷 写真をかえる</button></div>
+<div id="start" class="card"><div id="stg"><button data-s="futon">🛏 おふとん</button><button data-s="space">🚀 うちゅう</button></div><h2>だれのところへ行く？</h2><p id="lead">怪獣をよけて、ズリズリたどり着こう</p><div class="btns"><button data-g="mama">ママ</button><button data-g="papa">パパ</button><button data-g="other" id="gOther">そのほか</button></div><button id="openPhotos">📷 写真をかえる</button></div>
 <div id="result" class="card" hidden><h2 id="rTitle"></h2><p id="rText"></p><div class="btns"><button id="again">もう一回</button><button id="change">相手をえらぶ</button></div></div>
 <div id="panel" hidden>
 <div id="rows"></div>
@@ -100,10 +112,18 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 </div>
 <div id="photos" class="sheet" hidden>
 <h2>写真をかえる</h2>
-<p>写真はこの端末の中だけに保存します。<br>写真がない所はイラストで遊べます。</p>
+<p>写真はこの端末の中だけに保存します（アルバムは12枚まで）。<br>写真がない所はイラストで遊べます。</p>
 <p id="msg"></p>
 <div id="slots" style="display:contents"></div>
 <div class="btns"><button id="photosClose">もどる</button></div>
+</div>
+<div id="album" class="sheet" hidden>
+<h2 id="albTitle"></h2>
+<p id="albInfo"></p>
+<p id="albMsg"></p>
+<div id="grid"></div>
+<div class="btns"><button id="albAdd">＋ 写真を追加</button></div>
+<div class="btns"><button id="albDel">削除する</button><button id="albClose">もどる</button></div>
 </div>
 <div id="crop" class="sheet" hidden>
 <h2 id="cropTitle"></h2>
@@ -140,13 +160,20 @@ SPEC.forEach(([k,label,min,max,d])=>{
 });
 let hand=[0,1,2].includes(saved.hand)?saved.hand:0;
 let foeN=[2,3,4].includes(saved.foeN)?saved.foeN:2,foeMove=saved.foeMove===1?1:0;
-function save(){try{localStorage.setItem('zurizuriBaby.v1.tune',JSON.stringify({...P,hand,foeN,foeMove}))}catch(e){}}
+let stage=saved.stage==='space'?'space':'futon';
+const space=()=>stage==='space';
+const TIME=60,COINS=8,POWER=5;
+function save(){try{localStorage.setItem('zurizuriBaby.v1.tune',JSON.stringify({...P,hand,foeN,foeMove,stage}))}catch(e){}}
 $('def').onclick=()=>{SPEC.forEach(([k,,,,d])=>{P[k]=d;$('s_'+k).value=d;$('o_'+k).textContent=d});setHand(0);setFoes(2,0)};
 function markFoes(){
   document.querySelectorAll('#fn button').forEach(e=>{
     const v=+e.dataset.v;e.classList.toggle('on',v===foeN);
-    e.textContent=foeMove?{2:'少なめ',3:'ふつう',4:'多め'}[v]:v+'体';
+    e.textContent=space()||foeMove?{2:'少なめ',3:'ふつう',4:'多め'}[v]:v+'体';
   });
+  document.querySelector('#fn span').textContent=space()?'隕石の数':'怪獣の数';
+  $('fm').style.display=space()?'none':'';
+  document.querySelectorAll('#stg button').forEach(e=>e.classList.toggle('on',e.dataset.s===stage));
+  $('lead').innerHTML=(space()?`${TIME}秒でコイン${COINS}枚を集めるとゴール出現！<br>隕石をよけて、UFOで無敵`:'怪獣をよけて、ズリズリたどり着こう')+'<small>足を長押しすると、くるくる回る</small>';
   document.querySelectorAll('#fm button').forEach(e=>e.classList.toggle('on',+e.dataset.v===foeMove));
 }
 function setFoes(n,m){
@@ -161,6 +188,28 @@ document.querySelectorAll('#hands button').forEach(e=>e.onclick=()=>setHand(+e.d
 setHand(hand);
 
 const GOAL={x:W/2,y:52};
+let coins=[],got=0,gate=false,ufo=null,ufoT=0,best={};
+try{best=JSON.parse(localStorage.getItem('zurizuriBaby.v1.best'))||{}}catch(e){}
+function saveBest(){try{localStorage.setItem('zurizuriBaby.v1.best',JSON.stringify(best))}catch(e){}}
+const clampX=x=>Math.max(44,Math.min(W-44,x)),clampY=y=>Math.max(70,Math.min(H-50,y));
+const underHud=(x,y)=>x<152&&y<132; // 左上の表示の下には置かない
+function newCoins(){
+  const list=[];
+  for(let k=0;k<2000&&list.length<COINS;k++){
+    const x=44+Math.random()*(W-88),y=80+Math.random()*(H-130);
+    if(Math.hypot(x-W/2,y-(H-115))<95||underHud(x,y))continue;
+    if(list.some(c=>Math.hypot(c.x-x,c.y-y)<(k<1500?68:36)))continue;
+    list.push({x,y,fly:0});
+  }
+  return list;
+}
+function meteor(i){
+  let x,y;do{x=40+Math.random()*(W-80);y=80+Math.random()*(H-160)}
+  while(Math.hypot(x-W/2,y-(H-115))<130||FOES.some(m=>Math.hypot(m.x-x,m.y-y)<80));
+  const d=Math.random()*Math.PI*2,sp=16+Math.random()*12;
+  return{x,y,r:22,id:i,vx:Math.cos(d)*sp,vy:Math.sin(d)*sp};
+}
+
 let FOES=[];
 const FALL_SP=22,FALL_GAP={2:12,3:8,4:6}; // 落ちる速さ・上から出る間隔(秒)
 let spawnT=0,spawnN=0,lastX=W/2;
@@ -187,6 +236,7 @@ function passable(list){
   return false;
 }
 function placeFoes(){
+  if(space()){FOES=[];for(let i=0;i<foeN;i++)FOES.push(meteor(i));return}
   const make=(i,x,y)=>({x,y,r:30,col:COLS[i],id:i});
   if(foeMove){
     // 落ちる：一定の間隔で並べて、上のほうから出発
@@ -211,7 +261,16 @@ function placeFoes(){
   FOES=[[86,158],[274,158],[100,290],[260,290]].slice(0,foeN).map((a,i)=>make(i,...a));
 }
 function moveFoes(dt){
-  if(!foeMove||state==='win')return;
+  if(state==='win'||state==='over')return;
+  if(space()){
+    FOES.forEach(m=>{
+      m.x+=m.vx*dt;m.y+=m.vy*dt;
+      if(m.x<-30)m.x=W+30;if(m.x>W+30)m.x=-30;
+      if(m.y<-30)m.y=H+30;if(m.y>H+30)m.y=-30;
+    });
+    return;
+  }
+  if(!foeMove)return;
   FOES.forEach(m=>m.y+=m.sp*dt);
   FOES=FOES.filter(m=>m.y<=H+45);
   spawnT-=dt;
@@ -221,6 +280,8 @@ const PKEY='zurizuriBaby.v1.photos';
 const SLOTS=[['smile','ニコニコ顔','ふだん・ゴール'],['normal','真顔','壁にコツンの時'],['cry','泣き顔','怪獣で泣く時（なければ涙を足す）'],['mama','ママ','写真がなければイラスト'],['papa','パパ','写真がなければイラスト'],['goal','そのほか','写真がなければ旗の絵']];
 let data={},imgs={};
 try{data=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
+data.ref=data.ref||{}; // 枠ごとの「どの写真を、どう切り抜いたか」
+const MAXP=12;let album=[]; // アルバム [{id,thumb,t}]
 function setImg(k){
   delete imgs[k];
   if(!data[k])return;
@@ -239,24 +300,26 @@ function thumb(k){
   if(imgs[k])x.drawImage(imgs[k],0,0,120,120);
   else{x.fillStyle='#b9a58f';x.font='22px sans-serif';x.textAlign='center';x.fillText('なし',60,68)}
   $('del_'+k).disabled=!data[k];
+  const f=data.ref[k];$('edit_'+k).disabled=!(data[k]&&f&&album.some(a=>a.id===f.id));
 }
 function updateGoalBtn(){$('gOther').textContent=goalName()||'そのほか'}
 let picking=null;
 SLOTS.forEach(([k,label,note])=>{
   const d=document.createElement('div');d.className='slot';
-  d.innerHTML=`<canvas id="th_${k}" width="120" height="120"></canvas><div class="info"><b>${label}</b>${note}${k==='goal'?'<input id="gname" maxlength="8" placeholder="呼び名（8文字まで）">':''}</div><button id="pick_${k}">選ぶ</button><button id="del_${k}">消す</button>`;
+  d.innerHTML=`<canvas id="th_${k}" width="120" height="120"></canvas><div class="info"><b>${label}</b>${note}${k==='goal'?'<input id="gname" maxlength="8" placeholder="呼び名（8文字まで）">':''}<div class="acts"><button id="pick_${k}">選ぶ</button><button id="edit_${k}">直す</button><button id="del_${k}">消す</button></div></div>`;
   $('slots').appendChild(d);
-  $('pick_'+k).onclick=()=>{picking=k;$('file').value='';$('file').click()};
-  $('del_'+k).onclick=()=>{delete data[k];delete imgs[k];savePhotos();thumb(k)};
+  $('pick_'+k).onclick=()=>openAlbum(k);
+  $('edit_'+k).onclick=()=>{const f=data.ref[k];if(f)openCrop(k,f.id,f.c)};
+  $('del_'+k).onclick=()=>{delete data[k];delete data.ref[k];delete imgs[k];savePhotos();thumb(k)};
   thumb(k);setImg(k);
 });
 $('gname').value=data.name||'';
 $('gname').oninput=e=>{data.name=e.target.value.slice(0,8);savePhotos();updateGoalBtn()};
 updateGoalBtn();
 function unshift(){scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
-const paused=()=>!$('photos').hidden||!$('crop').hidden;
+const paused=()=>!$('photos').hidden||!$('album').hidden||!$('crop').hidden;
 function openPhotos(){
-  $('panel').hidden=true;drag=null;
+  $('panel').hidden=true;drag=null;holds.clear();$('album').hidden=true;
   $('photos').hidden=false;$('photos').scrollTop=0;$('msg').textContent='';
   SLOTS.forEach(([k])=>thumb(k));
 }
@@ -268,23 +331,113 @@ $('photosClose').onclick=()=>{if(document.activeElement)document.activeElement.b
 const cc=$('cc'),cx=cc.getContext('2d'),R=270;
 let crop=null;const pts=new Map();
 function endCrop(){if(crop){crop.src.width=crop.src.height=0;crop=null}pts.clear();$('crop').hidden=true;unshift()}
-$('file').onchange=()=>{
-  const f=$('file').files[0];if(!f)return;
-  const url=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{
-    const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1600/Math.max(w,h));
-    const src=document.createElement('canvas');src.width=Math.round(w*k);src.height=Math.round(h*k);
-    src.getContext('2d').drawImage(im,0,0,src.width,src.height);
-    URL.revokeObjectURL(url);im.onload=im.onerror=null;im.src='';
-    if(crop)endCrop();
-    const min=R*2/Math.min(src.width,src.height);
-    crop={key:picking,src,min,max:min*6,s:min,x:300,y:300};
-    $('zoom').value=0;$('cropTitle').textContent=SLOTS.find(a=>a[0]===picking)[1];
-    pts.clear();$('crop').hidden=false;drawCrop();
-  };
-  im.onerror=()=>{URL.revokeObjectURL(url);$('msg').textContent='この写真は読み込めませんでした。別の写真を試してね。'};
-  im.src=url;
+/* ---- アルバム（元の写真は縮小して端末内の IndexedDB に保存） ---- */
+let db=null;const mem=new Map(); // 保存できない時は今回だけ覚える
+const dbReady=new Promise(res=>{
+  try{
+    const q=indexedDB.open('zurizuriBaby',1);
+    q.onupgradeneeded=()=>{q.result.createObjectStore('meta',{keyPath:'id'});q.result.createObjectStore('src')};
+    q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>res();setTimeout(res,3000);
+  }catch(e){res()}
+});
+const done=x=>new Promise((res,rej)=>{x.oncomplete=()=>res();x.onerror=x.onabort=()=>rej(x.error)});
+const ask=q=>new Promise((res,rej)=>{q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const loadImg=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u});
+function toJpeg(im,w,h,sx,sy,sw,sh,q){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,sx,sy,sw,sh,0,0,w,h);
+  const u=c.toDataURL('image/jpeg',q);c.width=c.height=0;return u;
+}
+const squareThumb=im=>{const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);return toJpeg(im,160,160,(w-m)/2,(h-m)/2,m,m,.8)};
+async function addPhoto(src,thumbUrl){
+  const m={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),thumb:thumbUrl,t:Date.now()};
+  let ok=false;
+  if(db)try{const x=db.transaction(['meta','src'],'readwrite');x.objectStore('meta').put(m);x.objectStore('src').put(src,m.id);await done(x);ok=true}catch(e){}
+  if(!ok)mem.set(m.id,src);
+  album.push(m);return{id:m.id,ok};
+}
+async function getSrc(id){
+  if(mem.has(id))return mem.get(id);
+  if(!db)return null;
+  try{return await ask(db.transaction('src').objectStore('src').get(id))}catch(e){return null}
+}
+async function removePhoto(id){
+  if(db&&!mem.has(id)){const x=db.transaction(['meta','src'],'readwrite');x.objectStore('meta').delete(id);x.objectStore('src').delete(id);await done(x)}
+  mem.delete(id);album=album.filter(a=>a.id!==id);
+  Object.keys(data.ref).forEach(k=>{if(data.ref[k].id===id)delete data.ref[k]});savePhotos();
+}
+const albumReady=(async()=>{
+  await dbReady;if(!db)return;
+  try{
+    album=(await ask(db.transaction('meta').objectStore('meta').getAll())).sort((a,b)=>a.t-b.t);
+    if(!data.migrated){ // これまでの写真をアルバムへ
+      const seen=new Map();let all=true;
+      for(const [k] of SLOTS){
+        const u=data[k];if(!u||data.ref[k])continue;
+        if(!seen.has(u)){const im=await loadImg(u);const r=await addPhoto(u,squareThumb(im));if(!r.ok)all=false;seen.set(u,r.id)}
+        data.ref[k]={id:seen.get(u)};
+      }
+      if(all){data.migrated=1;savePhotos()}
+    }
+  }catch(e){}
+  SLOTS.forEach(([k])=>thumb(k));
+})();
+let delMode=false,armed=null;
+const slotName=k=>SLOTS.find(a=>a[0]===k)[1];
+function drawAlbum(){
+  $('albTitle').textContent=slotName(picking)+'の写真';
+  $('albInfo').innerHTML=delMode?'消したい写真をタップ。<br>使っている枠の写真は残ります（枠の「消す」で消せます）':`使う写真をタップ（${album.length} / ${MAXP}枚）${album.length>=MAXP?'<br>いっぱいです。削除すると追加できます':''}`;
+  $('albAdd').disabled=delMode||album.length>=MAXP;
+  $('albDel').textContent=delMode?'削除をやめる':'削除する';$('albDel').disabled=!album.length;
+  $('grid').textContent='';
+  album.forEach(m=>{
+    const e=document.createElement('button'),i=document.createElement('img');
+    i.src=m.thumb;i.alt='写真';e.appendChild(i);e.className=armed===m.id?'armed':'';
+    e.onclick=async()=>{
+      if(!delMode){openCrop(picking,m.id);return}
+      if(armed!==m.id){armed=m.id;drawAlbum();return}
+      armed=null;
+      try{await removePhoto(m.id);$('albMsg').textContent=''}catch(_){$('albMsg').textContent='削除できませんでした。'}
+      if(!album.length)delMode=false;
+      drawAlbum();SLOTS.forEach(([k])=>thumb(k));
+    };
+    $('grid').appendChild(e);
+  });
+}
+async function openAlbum(k){
+  picking=k;delMode=false;armed=null;$('albMsg').textContent='';
+  $('album').hidden=false;$('album').scrollTop=0;
+  await albumReady;drawAlbum();
+}
+$('albClose').onclick=()=>{$('album').hidden=true;SLOTS.forEach(([k])=>thumb(k));unshift()};
+$('albDel').onclick=()=>{delMode=!delMode;armed=null;drawAlbum()};
+$('albAdd').onclick=()=>{$('file').value='';$('file').click()};
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f||album.length>=MAXP)return;
+  const url=URL.createObjectURL(f);
+  try{
+    const im=await loadImg(url),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1200/Math.max(w,h));
+    const src=toJpeg(im,Math.round(w*k),Math.round(h*k),0,0,w,h,.85),th=squareThumb(im);
+    im.onload=im.onerror=null;im.src='';
+    const r=await addPhoto(src,th);
+    $('albMsg').textContent=r.ok?'':'アルバムに保存できませんでした。今回だけ使えます。';
+    drawAlbum();await openCrop(picking,r.id);
+  }catch(e){$('albMsg').textContent='この写真は読み込めませんでした。別の写真を試してね。'}
+  URL.revokeObjectURL(url);
 };
+async function openCrop(key,id,saved){
+  const u=await getSrc(id);
+  let im=null;if(u)try{im=await loadImg(u)}catch(e){}
+  if(!im){$($('album').hidden?'msg':'albMsg').textContent='この写真を開けませんでした。';return}
+  const src=document.createElement('canvas');src.width=im.naturalWidth;src.height=im.naturalHeight;
+  src.getContext('2d').drawImage(im,0,0);
+  if(crop)endCrop();
+  const min=R*2/Math.min(src.width,src.height);
+  crop={key,id,src,min,max:min*6,s:min,x:300,y:300};
+  if(saved){crop.s=saved.s;crop.x=saved.x;crop.y=saved.y}
+  $('cropTitle').textContent=slotName(key);
+  pts.clear();$('crop').hidden=false;drawCrop();syncZoom();
+}
 function clampCrop(){
   const c=crop;c.s=Math.max(c.min,Math.min(c.max,c.s));
   const hw=c.src.width*c.s/2,hh=c.src.height*c.s/2;
@@ -324,7 +477,8 @@ $('cropOk').onclick=()=>{
   const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);
   x.scale(256/(R*2),256/(R*2));x.translate(R-300,R-300);paint(x);
   const k=crop.key;data[k]=o.toDataURL('image/jpeg',.86);
-  endCrop();savePhotos();setImg(k);o.width=o.height=0;
+  data.ref[k]={id:crop.id,c:{x:crop.x,y:crop.y,s:crop.s}};
+  $('album').hidden=true;endCrop();savePhotos();setImg(k);o.width=o.height=0;
 };
 function circlePhoto(im,r,ring){
   ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.clip();ctx.drawImage(im,-r,-r,r*2,r*2);ctx.restore();
@@ -335,12 +489,14 @@ let target='mama',state='select',taps=0,cries=0,clock=0,started=false,winT=0;
 
 const trail=document.createElement('canvas');trail.width=W;trail.height=H;
 const tctx=trail.getContext('2d');
-let b,legs,pops,t=0,auto=false,autoT=0,autoSide=0,drag=null,hugs=0,carried=false;
+let b,legs,pops,t=0,auto=false,autoT=0,autoSide=0,drag=null,hugs=0,carried=false,spinning=false;
+const holds=new Map(),HOLD=.4,SPIN=Math.PI; // 長押し：回り始めるまでの秒・回る速さ(ラジアン/秒)
 function leg(side){return{side,phase:'idle',time:0,c:.3,from:.3,queued:false,k:null}}
 function reset(){
-  b={x:START.x,y:START.y,a:(Math.random()<.5?-1:1)*(.35+Math.random()*.5),cry:0,safe:0,ghost:false,flap:0,vx:0,vy:0,w:0,head:0,headV:0,stretch:0,excite:0,bonk:0};
+  b={x:START.x,y:START.y,a:(Math.random()<.5?-1:1)*(.35+Math.random()*.5),cry:0,safe:0,ghost:false,power:0,turn:null,flap:0,vx:0,vy:0,w:0,head:0,headV:0,stretch:0,excite:0,bonk:0};
   legs=[leg(-1),leg(1)];pops=[];tctx.clearRect(0,0,W,H);
-  taps=0;cries=0;hugs=0;clock=0;started=false;winT=0;drag=null;carried=false;$('result').hidden=true;
+  taps=0;cries=0;hugs=0;clock=0;started=false;winT=0;drag=null;carried=false;holds.clear();spinning=false;$('result').hidden=true;
+  coins=space()?newCoins():[];got=0;gate=false;ufo=null;ufoT=7;
 }
 function play(){reset();state='play';$('start').hidden=true;$('home').hidden=false}
 function select(){reset();placeFoes();state='select';$('home').hidden=true;$('start').hidden=false;auto=false;$('auto').classList.remove('on')}
@@ -356,6 +512,7 @@ function kick(i){
   if(whim<j*.12) turn*=-.8;                // たまに逆へ
   else if(whim>1-j*.1) power*=.35;         // たまに空振り気味
   turn+=rnd()*7*j;
+  if(space())power*=.65;
   l.k={power,turn:turn*Math.PI/180};
   l.phase='bend';l.time=0;l.from=l.c;return true;
 }
@@ -387,7 +544,7 @@ function updateLeg(l,dt){
     l.c+=((.3+Math.max(0,Math.sin(t*1.7+l.side*1.9))**8*.18)-l.c)*Math.min(1,dt*10);
   }
 }
-const friction=()=>8.4-P.slide*.72;
+const friction=()=>(8.4-P.slide*.72)*(space()?.45:1); // 宇宙は無重力ですべる
 function update(dt){
   t+=dt;
   if(auto&&state==='play'){
@@ -398,12 +555,15 @@ function update(dt){
   const f=friction(),decay=Math.exp(-f*dt);
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;
   b.vx*=decay;b.vy*=decay;b.w*=decay;
+  spin(dt);
   if(!drag)walls();
   moveFoes(dt);
   if(state==='play'){
     if(started)clock+=dt;
-    if(!drag){foes();checkGoal()}
+    if(!drag){foes();if(space())items();checkGoal()}
   }
+  if(space())spaceStep(dt);
+  if(state==='over'){winT+=dt;if(winT>.8&&$('result').hidden)$('result').hidden=false}
   if(state==='win'){
     winT+=dt;b.excite=1;
     if(winT>1.1&&$('result').hidden)$('result').hidden=false;
@@ -421,13 +581,26 @@ function update(dt){
   b.excite*=Math.exp(-1.2*dt);b.bonk=Math.max(0,b.bonk-dt);
   const sp=Math.hypot(b.vx,b.vy);
   if(sp>8&&!drag){
-    tctx.fillStyle='rgba(150,110,80,.018)';
+    tctx.fillStyle=space()?'rgba(170,210,255,.02)':'rgba(150,110,80,.018)';
     tctx.beginPath();tctx.ellipse(b.x,b.y,20,30,b.a,0,7);tctx.fill();
   }
   tctx.save();tctx.globalCompositeOperation='destination-out';
   tctx.fillStyle=`rgba(0,0,0,${dt*.06})`;if(Math.random()<.2){tctx.fillStyle='rgba(0,0,0,.02)';tctx.fillRect(0,0,W,H)}
   tctx.restore();
   pops.forEach(p=>p.life-=dt);pops=pops.filter(p=>p.life>0);
+}
+function spin(dt){
+  const h=[...holds.values()];spinning=false;
+  if(new Set(h.map(x=>x.side)).size>1)h.forEach(x=>x.t=0); // 両足は直進のまま
+  else if(h.length&&state==='play'&&b.cry<=0&&!drag){
+    h.forEach(x=>x.t+=dt);
+    if(h.some(x=>x.t>=HOLD)){spinning=true;b.turn=null;b.w=0;b.a+=(h[0].side?-1:1)*SPIN*dt}
+  }
+  if(b.turn){ // 宇宙：壁でくるっと内側へ
+    const d=Math.atan2(Math.sin(b.turn.to-b.a),Math.cos(b.turn.to-b.a));
+    b.a+=d*Math.min(1,dt/b.turn.left);b.w=0;b.turn.left-=dt;
+    if(b.turn.left<=0)b.turn=null;
+  }
 }
 function walls(){
   const m=20,sin=Math.sin(b.a),cos=Math.cos(b.a);
@@ -439,9 +612,16 @@ function walls(){
     if(!nx&&!ny)return;
     b.x+=nx;b.y+=ny;
     const hit=(nx&&b.vx*nx<0?Math.abs(b.vx):0)+(ny&&b.vy*ny<0?Math.abs(b.vy):0);
-    if(nx&&b.vx*nx<0)b.vx*=-.4;
-    if(ny&&b.vy*ny<0)b.vy*=-.4;
-    if(hit>25&&b.bonk<=0){b.bonk=1;b.headV+=rnd()*5;pops.push({x:Math.max(40,Math.min(W-40,px)),y:Math.max(40,py-20),life:.8})}
+    if(d===44&&space()&&!b.turn&&!spinning&&((nx&&b.vx*nx<-5&&sin*nx<0)||(ny&&b.vy*ny<-5&&-cos*ny<0))){
+      let dx=sin,dy=-cos;
+      if(nx)dx=Math.sign(nx)*Math.max(Math.abs(dx),.6);
+      if(ny)dy=Math.sign(ny)*Math.max(Math.abs(dy),.6);
+      b.turn={to:Math.atan2(dx,-dy),left:.35};
+    }
+    const bounce=space()?-.75:-.4;
+    if(nx&&b.vx*nx<0)b.vx*=bounce;
+    if(ny&&b.vy*ny<0)b.vy*=bounce;
+    if(hit>25&&b.bonk<=0){b.bonk=1;b.headV+=rnd()*5;pops.push({x:Math.max(40,Math.min(W-40,px)),y:Math.max(40,py-20),life:.8,text:space()?'ポヨン':''})}
   });
 }
 
@@ -449,7 +629,7 @@ const at=d=>[b.x+Math.sin(b.a)*d,b.y-Math.cos(b.a)*d];
 const touching=()=>FOES.some(m=>[[44,25],[8,24],[-30,22]].some(([d,r])=>{const [px,py]=at(d);return Math.hypot(px-m.x,py-m.y)<m.r+r}));
 function foes(){
   // 泣いている間と無敵中はすり抜ける。無敵は怪獣から離れるまで続く
-  if(b.cry>0||b.safe>0)return;
+  if(b.cry>0||b.safe>0||b.power>0)return;
   if(b.ghost){if(touching())return;b.ghost=false}
   FOES.forEach(m=>{
     if(b.cry>0)return;
@@ -459,16 +639,58 @@ function foes(){
       const nx=dx/dist,ny=dy/dist;
       b.x+=nx*over;b.y+=ny*over;
       if(b.cry<=0){
-        b.cry=1.7;cries++;b.vx=nx*240;b.vy=ny*240;b.w*=.3;b.excite=0;
+        const push=space()?135:240;
+        b.cry=1.7;cries++;b.vx=nx*push;b.vy=ny*push;b.w*=.3;b.excite=0;
         legs.forEach(l=>{l.phase='back';l.time=0;l.queued=false});
-        pops.push({x:Math.max(50,Math.min(W-50,m.x)),y:m.y-36,life:1,text:'ガオー'});
+        pops.push({x:Math.max(50,Math.min(W-50,m.x)),y:Math.max(40,m.y-36),life:1,text:space()?'ゴツン':'ガオー'});
+        if(space()&&!gate)scatter();
       }
     });
   });
   walls();
 }
-function checkGoal(){
+function scatter(){ // コインが1〜2枚飛び散る
+  let n=Math.min(got,Math.random()<.5?1:2);
+  if(n)pops.push({x:clampX(b.x),y:clampY(b.y)+10,life:1.2,text:`コイン −${n}`});
+  while(n-->0){
+    got--;
+    let x,y,k=0;
+    do{const d=Math.random()*Math.PI*2,r=90+Math.random()*80;x=clampX(b.x+Math.cos(d)*r);y=clampY(b.y+Math.sin(d)*r)}
+    while((Math.hypot(x-b.x,y-b.y)<75||underHud(x,y))&&++k<60);
+    coins.push({x,y,fx:b.x,fy:b.y,fly:.6});
+  }
+}
+const near=(x,y,r)=>[[44,25],[8,24],[-30,22]].some(([d,q])=>{const [px,py]=at(d);return Math.hypot(px-x,py-y)<q+r});
+function items(){
   if(b.cry>0||carried)return;
+  coins=coins.filter(c=>{
+    if(c.fly>0||!near(c.x,c.y,10))return true;
+    got++;pops.push({x:c.x,y:c.y,life:.6,text:'+1'});return false;
+  });
+  if(!gate&&got>=COINS){gate=true;pops.push({x:W/2,y:GOAL.y+78,life:2.2,text:'ゴール出現！'})}
+  if(ufo&&near(ufo.x,ufo.y,20)){ufo=null;ufoT=14;b.power=POWER;b.safe=0;pops.push({x:clampX(b.x),y:clampY(b.y)-30,life:1.2,text:'無敵！'})}
+}
+function spaceStep(dt){
+  coins.forEach(c=>c.fly=Math.max(0,c.fly-dt));
+  if(b.power>0){b.power=Math.max(0,b.power-dt);if(!b.power)b.ghost=true}
+  if(state!=='play')return;
+  if(ufo){
+    ufo.x+=ufo.dir*55*dt;ufo.t+=dt;ufo.y=ufo.base+Math.sin(ufo.t*2.2)*28;
+    if(ufo.x<-50||ufo.x>W+50){ufo=null;ufoT=11}
+  }else if(started){
+    ufoT-=dt;
+    if(ufoT<=0){const dir=Math.random()<.5?1:-1,base=120+Math.random()*(H-240);ufo={x:dir>0?-40:W+40,y:base,base,dir,t:0}}
+  }
+  if(!gate&&clock>=TIME)timeUp();
+}
+function timeUp(){
+  state='over';winT=0;auto=false;drag=null;$('auto').classList.remove('on');$('home').hidden=true;
+  const prev=best.coins||0;if(got>prev){best.coins=got;saveBest()}
+  $('rTitle').textContent='時間切れ！';
+  $('rText').innerHTML=`コイン ${got}/${COINS}枚${got>prev?'・自己ベスト！':`（ベスト ${prev}枚）`}<br>泣いた回数 ${cries}回・抱っこ ${hugs}回`;
+}
+function checkGoal(){
+  if(b.cry>0||carried||(space()&&!gate))return;
   const [hx,hy]=at(44);
   if(Math.hypot(hx-GOAL.x,hy-GOAL.y)>54)return;
   state='win';winT=0;auto=false;$('auto').classList.remove('on');b.vx=b.vy=b.w=0;
@@ -476,13 +698,18 @@ function checkGoal(){
   const name=target==='mama'?'ママ':target==='papa'?'パパ':goalName();
   $('rTitle').textContent=name?name+'のところに着いた！':'ゴールに着いた！';
   $('rText').innerHTML=`タップ ${taps}回・タイム ${clock.toFixed(1)}秒<br>泣いた回数 ${cries}回・抱っこ ${hugs}回`;
+  if(space()){
+    const c=+clock.toFixed(1),rec=!best.time||c<best.time;
+    if(rec)best.time=c;best.coins=COINS;saveBest();
+    $('rText').innerHTML+=`<br>${rec?'自己ベストタイム！':`ベストタイム ${best.time.toFixed(1)}秒`}`;
+  }
 }
 
 /* ---- 描画 ---- */
 const SKIN='#ffd9bd',LINE='#c98d6c',CLOTH='#9fd3e0',CLOTH2='#6fb4c6';
-function limb(pts,w,col){
+function limb(pts,w,col,edge=LINE){
   ctx.lineCap='round';ctx.lineJoin='round';
-  [[w+3,LINE],[w,col]].forEach(([lw,c])=>{
+  [[w+3,edge],[w,col]].forEach(([lw,c])=>{
     ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(...pts[0]);
     for(let i=1;i<pts.length;i++)ctx.lineTo(...pts[i]);ctx.stroke();
   });
@@ -511,12 +738,13 @@ function drawBaby(){
   ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);
   oval(sway*.5,12,34,54,'rgba(120,80,50,.13)',null);
   ctx.scale(1-s*.05,1+s*.09);
+  const sp=space(),SUIT='#eef2f8',EDGE='#8d99b0';
   // 足
   legs.forEach(l=>{
     const side=l.side,p=pose(l.c),hip=[side*13+sway,30];
     const k=[side*p.k[0]+sway*.5,p.k[1]],f=[side*p.f[0],p.f[1]];
-    limb([hip,k,f],15,SKIN);
-    oval(f[0],f[1]+3,8,10,SKIN,LINE,-side*.3);
+    limb([hip,k,f],sp?18:15,sp?SUIT:SKIN,sp?EDGE:LINE);
+    oval(f[0],f[1]+3,sp?10:8,sp?12:10,sp?'#ff9d4d':SKIN,sp?'#b8672a':LINE,-side*.3);
     if(l.phase==='push'){
       ctx.strokeStyle='rgba(160,110,70,.55)';ctx.lineWidth=2;
       for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(f[0]+i*7,f[1]+17);ctx.lineTo(f[0]+i*11,f[1]+26);ctx.stroke()}
@@ -527,15 +755,19 @@ function drawBaby(){
     const idle=hand===0?0:hand===1?Math.sin(t*(1.6+b.excite*2.4)+side*2.1)*(1.5+b.excite*4):Math.sin(t*(3+b.excite*11)+side*2.1)*(3+b.excite*8);
     const wave=b.cry>0?Math.sin(t*5+side)*3:idle*(1-b.flap)+Math.sin(t*15+side*.6)*13*b.flap;
     const sh=[side*18,-10],el=[side*38,-12+wave*.4],palm=[side*40,-34+wave];
-    limb([sh,el,palm],12,SKIN);oval(palm[0],palm[1],8,8,SKIN);
+    limb([sh,el,palm],sp?15:12,sp?SUIT:SKIN,sp?EDGE:LINE);oval(palm[0],palm[1],sp?9:8,sp?9:8,sp?'#ff9d4d':SKIN,sp?'#b8672a':LINE);
   });
   // 胴
   ctx.beginPath();
   ctx.moveTo(-22,-14);ctx.quadraticCurveTo(0,-28,22,-14);
   ctx.quadraticCurveTo(24,10,22+sway,28);ctx.quadraticCurveTo(18+sway,46,sway,46);
   ctx.quadraticCurveTo(-18+sway,46,-22+sway,28);ctx.quadraticCurveTo(-24,10,-22,-14);
-  ctx.fillStyle=CLOTH;ctx.fill();ctx.strokeStyle=CLOTH2;ctx.lineWidth=2;ctx.stroke();
-  oval(sway,35,3,3,'#fff',CLOTH2);oval(sway,12,2.5,2.5,'#fff',CLOTH2);
+  ctx.fillStyle=sp?SUIT:CLOTH;ctx.fill();ctx.strokeStyle=sp?EDGE:CLOTH2;ctx.lineWidth=2;ctx.stroke();
+  if(sp){
+    ctx.fillStyle='#5d78b8';ctx.fillRect(sway*.5-11,8,22,15);
+    oval(sway*.5-5,15,3,3,'#ff6f61',null);oval(sway*.5+5,15,3,3,'#ffd21f',null);
+    ctx.strokeStyle='#ff9d4d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-20+sway,30);ctx.quadraticCurveTo(sway,36,20+sway,30);ctx.stroke();
+  }else{oval(sway,35,3,3,'#fff',CLOTH2);oval(sway,12,2.5,2.5,'#fff',CLOTH2)}
   // 頭
   ctx.save();ctx.translate(0,-20);ctx.rotate(b.head);ctx.translate(0,-24);
   const crying=b.cry>0;
@@ -568,6 +800,10 @@ function drawBaby(){
     if(smileEyes){ctx.closePath();ctx.fillStyle='#d9665e';ctx.fill()}ctx.stroke()}
   }
   }
+  if(sp){ // ヘルメット
+    ctx.beginPath();ctx.arc(0,-2,39,0,7);ctx.fillStyle='rgba(170,220,255,.14)';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#dbe5f5';ctx.stroke();
+    ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(0,-2,33,Math.PI*1.12,Math.PI*1.38);ctx.stroke();
+  }
   ctx.restore();ctx.restore();
 }
 function drawParent(){
@@ -590,10 +826,10 @@ function drawParent(){
   ctx.beginPath();ctx.arc(0,11,5,.15*Math.PI,.85*Math.PI);ctx.stroke();
   }
   ctx.restore();
-  ctx.fillStyle='#8a5a45';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(mama?'ママ':target==='papa'?'パパ':goalName()||'ゴール',x,y+40);
+  ctx.fillStyle=space()?'#fff':'#8a5a45';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(mama?'ママ':target==='papa'?'パパ':goalName()||'ゴール',x,y+40);
   if(won)for(let i=0;i<6;i++){const f=(winT*.6+i/6)%1;ctx.fillStyle=`rgba(240,100,120,${1-f})`;ctx.font='18px sans-serif';ctx.fillText('♥',x+(i%2?1:-1)*(38+i*9),y+46-f*55)}
 }
-const invincible=()=>state==='play'&&b.cry<=0&&(b.safe>0||b.ghost);
+const invincible=()=>state==='play'&&b.cry<=0&&(b.power>0||b.safe>0||b.ghost);
 function sparkle(){ // 無敵中のピカピカ
   const [cx0,cy0]=at(8),n=8;
   for(let i=0;i<n;i++){
@@ -606,7 +842,46 @@ function sparkle(){ // 無敵中のピカピカ
     ctx.strokeStyle='#e89a1c';ctx.lineWidth=1.5;ctx.stroke();
   }
 }
+function coinShape(x,y,r,sq=1){
+  oval(x,y,r*sq,r,'#ffc928','#b57a08');oval(x,y,r*.62*sq,r*.62,'#ffe27a','#d99a12');
+}
+function drawMeteor(m){
+  ctx.save();ctx.translate(m.x,m.y);
+  const d=Math.atan2(m.vy,m.vx);
+  ctx.save();ctx.rotate(d);const g=ctx.createLinearGradient(-58,0,0,0);g.addColorStop(0,'rgba(255,140,60,0)');g.addColorStop(1,'rgba(255,150,70,.75)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-58,0);ctx.lineTo(0,-20);ctx.lineTo(0,20);ctx.fill();ctx.restore();
+  ctx.rotate(t*.5+m.id*2);
+  ctx.beginPath();[25,21,24,19,23,25,20,23].forEach((r,i)=>{const q=i*Math.PI/4;ctx[i?'lineTo':'moveTo'](Math.cos(q)*r,Math.sin(q)*r)});ctx.closePath();
+  ctx.fillStyle='#9a7b6c';ctx.fill();ctx.strokeStyle='#5c443a';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+  oval(-8,-6,6,5,'#7d6155',null);oval(9,5,5,5,'#7d6155',null);oval(-3,11,3,3,'#7d6155',null);
+  ctx.restore();
+}
+function drawUfo(){
+  ctx.save();ctx.translate(ufo.x,ufo.y);ctx.rotate(Math.sin(t*3)*.08);
+  oval(0,-7,14,13,'#bdf3ff','#5aa9c0');oval(0,3,29,11,'#c9cfe0','#6d7590');
+  [-17,0,17].forEach((q,i)=>oval(q,5,3.5,3.5,Math.sin(t*10+i*2)>0?'#ffe14d':'#ff7ac0',null));
+  ctx.restore();
+}
+function drawSky(){
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(8,8,W-16,H-16,26):ctx.rect(8,8,W-16,H-16);
+  ctx.fillStyle='#17193f';ctx.fill();ctx.lineWidth=10;ctx.strokeStyle='#5d63a8';ctx.stroke();
+  for(let i=0;i<70;i++){
+    const x=20+(i*137.5)%(W-40),y=20+(i*i*53.7+i*91)%(H-40);
+    ctx.fillStyle=`rgba(255,255,255,${.25+.3*(1+Math.sin(t*1.5+i))/2})`;ctx.beginPath();ctx.arc(x,y,i%9?1.1:2,0,7);ctx.fill();
+  }
+  ctx.save();ctx.globalAlpha=.55;oval(312,120,22,22,'#e58f6a',null);ctx.strokeStyle='#f3d08a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(312,120,36,9,-.35,0,7);ctx.stroke();ctx.restore();
+}
+function drawHud(){
+  const pill=(y,w)=>{ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.roundRect?ctx.roundRect(18,y,w,28,14):ctx.rect(18,y,w,28);ctx.fill()};
+  const text=(s,x,y,c='#5a4334')=>{ctx.fillStyle=c;ctx.font='bold 15px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textBaseline='alphabetic'};
+  if(!space()){pill(18,82);text('⏱ '+clock.toFixed(1),28,33);return}
+  const left=Math.max(0,TIME-clock),hurry=!gate&&left<10;
+  pill(18,122);text(gate?'⏱ '+clock.toFixed(1):'⏱ 残り'+Math.ceil(left),28,33,hurry?'#d2342a':'#5a4334');
+  pill(50,122);coinShape(33,64,9);text(gate?'ゴールへ！':`${got} / ${COINS}`,48,65);
+  if(b.power>0){pill(82,122);text('無敵 '+Math.ceil(b.power),28,97,'#c07000')}
+}
 function drawFoe(m){
+  if(space()){drawMeteor(m);return}
   ctx.save();ctx.translate(m.x,m.y+Math.sin(t*2+m.id*2)*1.5);
   oval(2,6,32,30,'rgba(120,80,50,.13)',null);
   ctx.fillStyle='#ffd36b';
@@ -627,20 +902,22 @@ function draw(){
   const sc=Math.min(cw/W,ch/H);
   ctx.setTransform(sc,0,0,sc,(cw-W*sc)/2,(ch-H*sc)/2);
   ctx.beginPath();ctx.roundRect?ctx.roundRect(8,8,W-16,H-16,26):ctx.rect(8,8,W-16,H-16);
+  if(space())drawSky();else{
   ctx.fillStyle='#fff6d9';ctx.fill();ctx.lineWidth=10;ctx.strokeStyle='#f3c9a8';ctx.stroke();
   ctx.fillStyle='rgba(240,190,120,.25)';
   for(let y=50;y<H-30;y+=62)for(let x=45+((y/62|0)%2)*34;x<W-30;x+=68){ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()}
+  }
   ctx.drawImage(trail,0,0);
-  drawParent();
-  ctx.save();if(invincible())ctx.globalAlpha=.4;FOES.forEach(drawFoe);ctx.restore();
+  if(!space()||gate||state==='select')drawParent();
+  coins.forEach((c,i)=>{const k=c.fly/.6,x=c.x+((c.fx||c.x)-c.x)*k,y=c.y+((c.fy||c.y)-c.y)*k-Math.sin(k*Math.PI)*30;coinShape(x,y,13,.35+.65*Math.abs(Math.cos(t*2.5+i)))});
+  ctx.save();if(space()){ctx.beginPath();ctx.rect(13,13,W-26,H-26);ctx.clip()}
+  if(invincible())ctx.globalAlpha=.4;FOES.forEach(drawFoe);ctx.restore();
   drawBaby();
   if(invincible())sparkle();
-  if(state!=='select'){
-    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(18,18,82,28,14):ctx.rect(18,18,82,28);ctx.fill();
-    ctx.fillStyle='#5a4334';ctx.font='bold 15px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('⏱ '+clock.toFixed(1),28,33);ctx.textBaseline='alphabetic';
-  }
+  if(ufo){ctx.save();ctx.beginPath();ctx.rect(13,13,W-26,H-26);ctx.clip();drawUfo();ctx.restore()}
+  if(state!=='select')drawHud();
   ctx.font='bold 18px sans-serif';ctx.textAlign='center';
-  pops.forEach(p=>{ctx.fillStyle=`rgba(210,90,60,${Math.min(1,p.life*2)})`;ctx.fillText(p.text||'コツン',p.x,p.y-(1-p.life)*18)});
+  pops.forEach(p=>{ctx.fillStyle=space()?`rgba(255,225,90,${Math.min(1,p.life*2)})`:`rgba(210,90,60,${Math.min(1,p.life*2)})`;ctx.fillText(p.text||'コツン',p.x,p.y-(1-p.life)*18)});
 }
 let last=0;
 function loop(now){
@@ -651,8 +928,13 @@ function loop(now){
   draw();
 }
 function flash(i){const e=$(i?'R':'L');e.classList.add('down');setTimeout(()=>e.classList.remove('down'),110)}
-function tap(i){kick(i);flash(i)}
-['L','R'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();tap(i)}));
+function tap(i,id){kick(i);flash(i);if(state==='play')holds.set(id,{side:i,t:0})}
+['L','R'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();tap(i,e.pointerId)}));
+// 指を離したら回転を止める（取りこぼしがないように何通りかで見る）
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>holds.delete(e.pointerId),true));
+['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{if(!e.touches.length)[...holds.keys()].forEach(k=>{if(typeof k==='number')holds.delete(k)})},true));
+addEventListener('blur',()=>holds.clear());document.addEventListener('visibilitychange',()=>holds.clear());
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
 function toWorld(e){
   const r=cv.getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H);
   return[(e.clientX-r.left-(r.width-W*sc)/2)/sc,(e.clientY-r.top-(r.height-H*sc)/2)/sc];
@@ -666,7 +948,7 @@ cv.addEventListener('pointerdown',e=>{
     try{cv.setPointerCapture(e.pointerId)}catch(_){}
     return;
   }
-  const r=cv.getBoundingClientRect();tap(e.clientX-r.left<r.width/2?0:1);
+  const r=cv.getBoundingClientRect();tap(e.clientX-r.left<r.width/2?0:1,e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
@@ -678,7 +960,7 @@ cv.addEventListener('pointermove',e=>{
   b.x=Math.max(50,Math.min(W-50,x+drag.dx));b.y=Math.max(60,Math.min(H-60,y+drag.dy));
 });
 function calm(){ // 動きを止める
-  b.vx=b.vy=b.w=0;legs.forEach(l=>{l.phase='back';l.time=0;l.queued=false});
+  b.vx=b.vy=b.w=0;b.turn=null;legs.forEach(l=>{l.phase='back';l.time=0;l.queued=false});
 }
 function drop(e){
   if(!drag||e.pointerId!==drag.id)return;
@@ -687,11 +969,16 @@ function drop(e){
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>cv.addEventListener(n,drop));
 $('home').onclick=()=>{if(state!=='play')return;drag=null;calm();b.x=START.x;b.y=START.y;b.a=0;b.head=b.headV=0;b.cry=0;b.safe=.8;b.ghost=true;carried=false};
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')tap(0);if(e.key==='ArrowRight')tap(1)});
+const KEYS={ArrowLeft:0,ArrowRight:1};
+addEventListener('keydown',e=>{if(!e.repeat&&e.key in KEYS)tap(KEYS[e.key],e.key)});
+addEventListener('keyup',e=>holds.delete(e.key));
 $('auto').onclick=()=>{auto=!auto;autoT=0;$('auto').classList.toggle('on',auto)};
 $('reset').onclick=select;$('again').onclick=()=>{placeFoes();play()};$('change').onclick=select;
 document.querySelectorAll('#start [data-g]').forEach(e=>e.onclick=()=>{
-  target=e.dataset.g;if(foeMove)placeFoes();play()});
+  target=e.dataset.g;if(foeMove||space())placeFoes();play()});
+document.querySelectorAll('#stg button').forEach(e=>e.onclick=()=>{
+  if(stage===e.dataset.s)return;
+  stage=e.dataset.s;save();markFoes();select()});
 $('tune').onclick=()=>{$('panel').hidden=!$('panel').hidden};
 $('close').onclick=()=>{$('panel').hidden=true};
 // 拡大・画面ずれを防ぐ
@@ -702,7 +989,7 @@ document.addEventListener('touchmove',e=>{
 ['resize','orientationchange','pageshow','focusout'].forEach(n=>addEventListener(n,()=>setTimeout(unshift,50)));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unshift()});
 select();requestAnimationFrame(loop);
-window.__baby={imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock,hugs}},get foes(){return FOES},update,play,setFoes,passable,placeFoes};
+window.__baby={imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock,hugs}},get foes(){return FOES},get space(){return {stage,coins,got,gate,ufo,best}},update,play,setFoes,passable,placeFoes};
 })();
 </script>
 </body>
