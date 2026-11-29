@@ -101,19 +101,56 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #lead small{display:block;opacity:.75}
 .slot .ico{width:60px;height:60px;flex:none;border-radius:50%;background:#f3e8d8;display:flex;align-items:center;justify-content:center;font-size:28px}
 #vName{display:block;word-break:break-all}
-#silent{width:100%;max-width:420px;flex-shrink:0;background:#fff;border-radius:14px;padding:10px 12px}
-#sSilent{padding-top:0}
-#sSilent b{flex:1}
-#sSilent button{background:#f3e8d8;box-shadow:none}
-#sSilent button.on{background:#ffd479;box-shadow:0 0 0 3px #e89a1c}
-#sSilent button:disabled{opacity:.35}
-#silent p{font-size:11px;line-height:1.6;margin-top:6px;text-align:left}
+.silentBox{width:100%;max-width:420px;flex-shrink:0;background:#fff;border-radius:14px;padding:10px 12px}
+#panel .silentBox{background:#f8efe2;margin-top:10px}
+.silentBox .seg{padding-top:0}
+.silentBox .seg b{flex:1}
+.silentBox .seg button{background:#f3e8d8;box-shadow:none}
+.silentBox .seg button.on{background:#ffd479;box-shadow:0 0 0 3px #e89a1c}
+.silentBox .seg button:disabled{opacity:.35}
+.silentBox p{font-size:11px;line-height:1.6;margin-top:6px;text-align:left}
+.silentBox p.sPend{color:#c0442f;font-weight:bold;font-size:12px}
+.silentBox p.sPend[hidden]{display:none}
+#toTop{font-size:12px;padding:5px 12px;margin-bottom:8px}
+/* 最初の画面・おまけ・神経衰弱 */
+#hub{position:fixed;inset:0;z-index:8;background:#fbf3e6;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hub[hidden],#hub [hidden]{display:none}
+#hub,#hub *{touch-action:pan-y}
+#hub button{touch-action:manipulation}
+.page{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:14px;overflow-y:auto;text-align:center}
+.page h2{font-size:22px}
+.page p{font-size:12px;line-height:1.7}
+.big{width:min(100%,300px);background:#ffe1d6;font-size:20px;font-weight:bold;padding:18px;flex:none}
+.big small{display:block;font-size:12px;font-weight:normal;margin-top:3px}
+.big.lv{font-size:17px;padding:12px}
+.big:disabled{opacity:.4}
+#mGame{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center}
+#mBar{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:bold;padding:10px 10px 6px}
+#mBar span{background:#fff;border-radius:999px;padding:4px 12px}
+#mTime.hurry{color:#d2342a}
+#mBoard{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#mGrid{display:grid;gap:8px}
+.mcard{position:relative;border-radius:12px;padding:0;background:none;box-shadow:none;perspective:600px}
+.min{position:absolute;inset:0;transition:transform .35s ease;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.mcard.open .min{transform:rotateY(180deg)}
+.mf{position:absolute;inset:0;border-radius:12px;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}
+.mback{background:#ee8f6f radial-gradient(#ffc3a8 18%,transparent 20%) 0 0/18px 18px;border:3px solid #fff;box-shadow:0 3px 0 #c76a4c}
+.mfront{transform:rotateY(180deg);background:#fff;box-shadow:0 3px 0 #e0cdb4}
+.mfront img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.mcard.done .min{animation:mpop .45s ease .35s}
+.mcard.done .mfront::after{content:"";position:absolute;inset:0;border:4px solid #ffb627;border-radius:12px}
+@keyframes mpop{50%{transform:rotateY(180deg) scale(1.1)}}
+#mResult{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.96);border-radius:20px;padding:18px;text-align:center;box-shadow:0 6px 24px rgba(90,67,52,.3);z-index:5}
+#mResult h2{font-size:20px;margin-bottom:6px}
+#mResult p{font-size:13px;margin-bottom:12px;line-height:1.7}
+#mResult div{display:flex;gap:10px;justify-content:center}
+#mResult button{background:#ffd479;font-weight:bold;font-size:15px;padding:11px 16px}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<h1>ズリズリ赤ちゃん <small>v0.15</small></h1>
+<h1>ズリズリ赤ちゃん <small>v0.16</small></h1>
 <button id="snd" aria-label="音のオン・オフ">🔊</button>
 <button id="auto">自動</button>
 <button id="reset">最初から</button>
@@ -122,7 +159,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div id="stage">
 <canvas id="cv"></canvas>
 <button id="home" hidden>スタートに戻す</button>
-<div id="start" class="card"><div id="stg"><button data-s="futon">🛏 おふとん</button><button data-s="space">🚀 うちゅう</button></div><h2>だれのところへ行く？</h2>
+<div id="start" class="card"><button id="toTop">← 最初の画面</button><div id="stg"><button data-s="futon">🛏 おふとん</button><button data-s="space">🚀 うちゅう</button></div><h2>だれのところへ行く？</h2>
 <div class="btns" id="who"><button data-g="mama">ママ</button><button data-g="papa">パパ</button><button data-g="other" id="gOther">そのほか</button></div>
 <div id="menu"><button id="openPhotos">📷 写真・声</button><button id="openSet">⚙ 設定</button></div>
 <div id="menuNote"></div>
@@ -138,8 +175,11 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <div id="rows"></div>
 <div id="hands"><span>手の動き</span><button data-h="0">なし</button><button data-h="1">ゆっくり</button><button data-h="2">速い</button></div>
 </details>
+<div class="silentBox"><div class="seg"><b>消音モードでも音を出す</b><button data-v="1">オン</button><button data-v="0">オフ</button></div>
+<p class="sPend" role="status" hidden>アプリを終了して開き直すと反映されます。</p>
+<p class="sNote"></p></div>
 <button id="toPhotos">📷 写真・声をかえる</button>
-<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.15</div><p id="updMsg" role="status"></p></div>
+<div id="upd"><button id="update">🔄 最新版にする</button><div>今の版：v0.16</div><p id="updMsg" role="status"></p></div>
 <div class="foot"><button id="def">初期値に戻す</button><button id="close">閉じる</button></div>
 </div>
 </div>
@@ -148,13 +188,44 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <button id="R">みぎ足</button>
 </div>
 </div>
+<div id="hub">
+<div id="hTop" class="page">
+<h2>なにで あそぶ？</h2>
+<button class="big" id="goZuri">👶 ズリズリ<small>足で蹴ってたどり着こう</small></button>
+<button class="big" id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
+<button id="topPhotos">📷 写真・声</button>
+<p>v0.16</p>
+</div>
+<div id="hOmake" class="page" hidden>
+<h2>おまけ</h2>
+<button class="big" id="goMemory">🃏 神経衰弱<small>アルバムの写真でペアさがし</small></button>
+<button id="omakePhotos">📷 写真・声</button>
+<button id="omakeBack">← 最初の画面</button>
+</div>
+<div id="hLevel" class="page" hidden>
+<h2>神経衰弱</h2>
+<button class="big lv" data-i="0">かんたん<small></small></button>
+<button class="big lv" data-i="1">ふつう<small></small></button>
+<button class="big lv" data-i="2">むずかしい<small></small></button>
+<p>アルバムの写真を毎回ランダムに使います。<br>写真は「📷 写真・声」で枠の「選ぶ」から追加できます。</p>
+<p id="mMsg" role="status"></p>
+<button id="levelPhotos">📷 写真・声</button>
+<button id="levelBack">← おまけ</button>
+</div>
+<div id="mGame" hidden>
+<div id="mBar"><span id="mTime"></span><span id="mPairs"></span><button id="mQuit">やめる</button></div>
+<div id="mBoard"><div id="mGrid"></div></div>
+</div>
+<div id="mResult" hidden><h2 id="mTitle"></h2><p id="mText"></p><div><button id="mAgain">もう一回</button><button id="mBack">難易度をえらぶ</button></div></div>
+</div>
 <div id="photos" class="sheet" hidden>
 <h2>写真と声をかえる</h2>
 <p>写真と声はこの端末の中だけに保存します（アルバムは24枚まで）。<br>写真がない所はイラスト、声がない時は電子音です。</p>
 <p id="msg"></p>
 <div class="slot"><div class="ico">🔊</div><div class="info"><b>泣き声（おふとん）</b><span id="vName">電子音</span><div class="acts"><button id="vPick">選ぶ</button><button id="vPlay">聞く</button><button id="vDel">消す</button></div></div></div>
-<div id="silent"><div id="sSilent" class="seg"><b>消音モードでも音を出す</b><button data-v="1">オン</button><button data-v="0">オフ</button></div>
-<p id="silentNote"></p></div>
+<div class="silentBox"><div class="seg"><b>消音モードでも音を出す</b><button data-v="1">オン</button><button data-v="0">オフ</button></div>
+<p class="sPend" role="status" hidden>アプリを終了して開き直すと反映されます。</p>
+<p class="sNote"></p></div>
 <div id="slots" style="display:contents"></div>
 <div class="btns"><button id="photosClose">もどる</button></div>
 </div>
@@ -373,7 +444,7 @@ $('gname').value=data.name||'';
 $('gname').oninput=e=>{data.name=e.target.value.slice(0,8);savePhotos();updateGoalBtn()};
 updateGoalBtn();
 function unshift(){scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
-const paused=()=>!$('photos').hidden||!$('album').hidden||!$('crop').hidden;
+const paused=()=>!$('hub').hidden||!$('photos').hidden||!$('album').hidden||!$('crop').hidden;
 function openPhotos(){
   $('panel').hidden=true;drag=null;holds.clear();stopCry();cryFor=0;$('album').hidden=true;
   $('photos').hidden=false;$('photos').scrollTop=0;$('msg').textContent='';
@@ -381,7 +452,7 @@ function openPhotos(){
 }
 $('openPhotos').onclick=()=>openPhotos();
 $('toPhotos').onclick=()=>openPhotos();
-$('photosClose').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('photos').hidden=true;stopCry();cryFor=0;unshift()};
+$('photosClose').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('photos').hidden=true;stopCry();cryFor=0;unshift();drawLevels()};
 
 /* ---- 切り抜き ---- */
 const cc=$('cc'),cx=cc.getContext('2d'),R=270;
@@ -1052,21 +1123,20 @@ function draw(){
 }
 /* ---- 泣き声（登録した音は端末内の IndexedDB に保存） ---- */
 let ac=null,voiceRaw=null,voiceName='',voiceBuf=null,cryNode=null;
-// 「再生」扱いにすると消音モードでも鳴る。両方オンのときだけ指定し、それ以外は標準に戻す
-const canSilent=!!navigator.audioSession;
-function applySession(){
-  if(!canSilent)return;
-  try{const v=silent&&snd?'playback':'auto';if(navigator.audioSession.type!==v)navigator.audioSession.type=v}catch(e){}
-}
+// 「再生」扱いにすると消音モードでも鳴る。開いたまま切り替えると無音になったので、起動時だけ指定する
+const canSilent=!!navigator.audioSession,applied=silent;
+if(canSilent&&applied)try{navigator.audioSession.type='playback'}catch(e){}
 function markSilent(){
-  document.querySelectorAll('#sSilent button').forEach(e=>{e.disabled=!canSilent;e.classList.toggle('on',canSilent&&+e.dataset.v===silent)});
-  $('silentNote').innerHTML=canSilent?'iPhoneで音が出ないときは「オン」にしてね。<br>オンにすると、他のアプリの音楽が止まることがあります。<br>右上が🔇のときは鳴りません。':'この端末では使えません。';
+  document.querySelectorAll('.silentBox').forEach(box=>{
+    box.querySelectorAll('button').forEach(e=>{e.disabled=!canSilent;e.classList.toggle('on',canSilent&&+e.dataset.v===silent)});
+    box.querySelector('.sPend').hidden=!canSilent||silent===applied;
+    box.querySelector('.sNote').innerHTML=canSilent?'iPhoneで音が出ないときは「オン」にしてね。<br>オンにすると、他のアプリの音楽が止まることがあります。<br>右上が🔇のときは鳴りません。':'この端末では使えません。';
+  });
 }
-document.querySelectorAll('#sSilent button').forEach(e=>e.onclick=()=>{silent=+e.dataset.v;applySession();markSilent();save()});
-applySession();markSilent();
+document.querySelectorAll('.silentBox button').forEach(e=>e.onclick=()=>{silent=+e.dataset.v;markSilent();save()});
+markSilent();
 function unlock(){
   try{
-    applySession();
     if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();decodeVoice()}
     if(ac.state!=='running')ac.resume().catch(()=>{});
   }catch(e){}
@@ -1110,7 +1180,7 @@ function cryAudio(){
   else if(cryFor){cryFor=0;stopCry()}
 }
 function markSnd(){$('snd').textContent=snd?'🔊':'🔇';$('snd').classList.toggle('on',!!snd)}
-$('snd').onclick=()=>{snd^=1;if(!snd)stopCry();applySession();markSnd();save()};markSnd();
+$('snd').onclick=()=>{snd^=1;if(!snd)stopCry();markSnd();save()};markSnd();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCry()});
 let sdb=null;
 const sdbReady=new Promise(res=>{
@@ -1215,12 +1285,98 @@ addEventListener('pageshow',()=>{$('updMsg').textContent=''});
 // 拡大・画面ずれを防ぐ
 ['dblclick','gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{
-  if(e.touches.length>1||!e.target.closest('.sheet,#panel,#start'))e.preventDefault();
+  if(e.touches.length>1||!e.target.closest('.sheet,#panel,#start,#hub'))e.preventDefault();
 },{passive:false});
 ['resize','orientationchange','pageshow','focusout'].forEach(n=>addEventListener(n,()=>setTimeout(unshift,50)));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unshift()});
+/* ---- 最初の画面・おまけ・神経衰弱 ---- */
+const LV=[{cols:3,rows:4,sec:30},{cols:4,rows:4,sec:60},{cols:4,rows:6,sec:90}];
+const BKEY='zurizuriBaby.v1.shinkei';
+let mBest={},mLevel=0,mCards=[],mOpen=[],mGot=0,mStart=0,mTimer=0,mWait=0,mOver=true,mRun=0;
+try{mBest=JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){}
+function page(id){
+  ['hTop','hOmake','hLevel','mGame'].forEach(k=>$(k).hidden=k!==id);
+  $('mResult').hidden=true;$('hub').hidden=false;
+}
+async function drawLevels(){
+  await albumReady;
+  const have=album.length;
+  document.querySelectorAll('.lv').forEach(e=>{
+    const i=+e.dataset.i,l=LV[i],n=l.cols*l.rows/2,b=mBest[i];
+    e.disabled=have<n;
+    e.querySelector('small').textContent=`${n*2}枚・${l.sec}秒`+(have<n?`　写真があと${n-have}枚`:b?`　ベスト ${b.toFixed(1)}秒`:'');
+  });
+}
+function mStop(){clearInterval(mTimer);clearTimeout(mWait);mTimer=mWait=0;mOver=true;mRun++}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function mFace(m){ // 元の写真の中央を正方形に
+  const u=await getSrc(m.id);if(!u)return m.thumb;
+  try{const im=await loadImg(u),w=im.naturalWidth,h=im.naturalHeight,d=Math.min(w,h);return toJpeg(im,360,360,(w-d)/2,(h-d)/2,d,d,.85)}catch(e){return m.thumb}
+}
+async function mBegin(i){
+  mStop();const run=mRun,l=LV[i],n=l.cols*l.rows/2;mLevel=i;$('mMsg').textContent='';
+  await albumReady;
+  if(album.length<n){page('hLevel');drawLevels();return}
+  const faces=[];
+  for(const m of shuffle([...album]).slice(0,n)){faces.push(await mFace(m));if(run!==mRun)return}
+  mCards=shuffle(faces.flatMap(src=>[{src},{src}]));mOpen=[];mGot=0;mStart=0;mOver=false;
+  $('mGrid').textContent='';
+  mCards.forEach((c,k)=>{
+    const e=document.createElement('button');e.className='mcard';e.setAttribute('aria-label',`カード${k+1}`);
+    e.innerHTML='<span class="min"><span class="mf mback"></span><span class="mf mfront"><img alt=""></span></span>';
+    e.querySelector('img').src=c.src;c.el=e;e.onclick=()=>mFlip(c);$('mGrid').appendChild(e);
+  });
+  page('mGame');mFit();$('mTime').textContent=`⏱ 残り${l.sec}`;$('mTime').className='';$('mPairs').textContent=`0 / ${n}組`;
+}
+function mFit(){
+  if($('mGame').hidden)return;
+  const l=LV[mLevel],g=8,b=$('mBoard'),d=Math.floor(Math.min((b.clientWidth-20-g*(l.cols-1))/l.cols,(b.clientHeight-12-g*(l.rows-1))/l.rows,130));
+  $('mGrid').style.gridTemplateColumns=`repeat(${l.cols},${d}px)`;$('mGrid').style.gridAutoRows=d+'px';
+}
+addEventListener('resize',mFit);
+function mShut(){clearTimeout(mWait);mWait=0;mOpen.forEach(c=>c.el.classList.remove('open'));mOpen=[]}
+function mFlip(c){
+  if(mOver||c.done||mOpen.includes(c))return;
+  if(mOpen.length===2)mShut(); // 待たずに次をめくれる
+  if(!mStart){mStart=performance.now();mTimer=setInterval(mTick,100)}
+  c.el.classList.add('open');mOpen.push(c);
+  if(mOpen.length<2)return;
+  const [x,y]=mOpen;
+  if(x.src===y.src){
+    x.done=y.done=true;x.el.classList.add('done');y.el.classList.add('done');mOpen=[];mGot++;
+    $('mPairs').textContent=`${mGot} / ${mCards.length/2}組`;
+    if(mGot===mCards.length/2)mFinish(true);
+  }else mWait=setTimeout(mShut,1000);
+}
+function mTick(){
+  const left=LV[mLevel].sec-(performance.now()-mStart)/1000;
+  $('mTime').textContent=`⏱ 残り${Math.max(0,Math.ceil(left))}`;$('mTime').className=left<=10?'hurry':'';
+  if(left<=0)mFinish(false);
+}
+function mFinish(clear){
+  const used=(performance.now()-mStart)/1000;mStop();
+  let text;
+  if(clear){
+    const rec=!mBest[mLevel]||used<mBest[mLevel];
+    if(rec){mBest[mLevel]=used;try{localStorage.setItem(BKEY,JSON.stringify(mBest))}catch(e){}}
+    text=`タイム ${used.toFixed(1)}秒<br>${rec?'自己ベスト！':'ベスト '+mBest[mLevel].toFixed(1)+'秒'}`;
+  }else text=`${mCards.length/2}組のうち ${mGot}組そろったよ`;
+  $('mTitle').textContent=clear?'🎉 ぜんぶそろった！':'時間切れ';$('mText').innerHTML=text;
+  mWait=setTimeout(()=>{$('mResult').hidden=false},clear?900:300);
+}
+function toTop(){$('panel').hidden=true;holds.clear();stopCry();cryFor=0;select();mStop();page('hTop')}
+$('toTop').onclick=toTop;
+$('goZuri').onclick=()=>{$('hub').hidden=true;unshift()};
+$('goOmake').onclick=()=>page('hOmake');
+$('omakeBack').onclick=()=>page('hTop');
+$('goMemory').onclick=()=>{$('mMsg').textContent='';page('hLevel');drawLevels()};
+$('levelBack').onclick=()=>page('hOmake');
+['topPhotos','omakePhotos','levelPhotos'].forEach(id=>$(id).onclick=()=>openPhotos());
+document.querySelectorAll('.lv').forEach(e=>e.onclick=()=>mBegin(+e.dataset.i));
+$('mAgain').onclick=()=>mBegin(mLevel);
+$('mBack').onclick=$('mQuit').onclick=()=>{mStop();page('hLevel');drawLevels()};
 select();requestAnimationFrame(loop);
-window.__baby={imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock,hugs}},get foes(){return FOES},get space(){return {stage,coins,got,gate,opened,ufo,best}},get audio(){return {ac:ac&&ac.state,voice:voiceName,decoded:!!voiceBuf,playing:!!cryNode}},update,play,setFoes,passable,placeFoes};
+window.__baby={get memory(){return {cards:mCards,got:mGot,over:mOver,rewind(ms){mStart-=ms}}},imgs,kick,get b(){return b},get s(){return {state,taps,cries,clock,hugs}},get foes(){return FOES},get space(){return {stage,coins,got,gate,opened,ufo,best}},get audio(){return {ac:ac&&ac.state,voice:voiceName,decoded:!!voiceBuf,playing:!!cryNode}},update,play,setFoes,passable,placeFoes};
 })();
 </script>
 </body>
