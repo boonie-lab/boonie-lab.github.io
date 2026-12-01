@@ -290,9 +290,9 @@ function newWorld(){
 }
 function darkness(t){
   var h=(t%DAY)/3600;
-  if(h<4.5||h>=19.5)return 1;
-  if(h<6)return 1-(h-4.5)/1.5;
-  if(h>=18)return (h-18)/1.5;
+  if(h<5||h>=20)return 1;            // V0.7.2：夕暮れ18:30〜20:00、夜明け5:00〜6:30（夜の長さは同じ）
+  if(h<6.5)return 1-(h-5)/1.5;
+  if(h>=18.5)return (h-18.5)/1.5;
   return 0;
 }
 function cellOf(c){
@@ -393,8 +393,24 @@ function roam(c){
   if(tx<8||tx>W-8||ty<8||ty>H-8){a=Math.atan2(H/2-c.y,W/2-c.x)+rnd(-0.8,0.8);tx=c.x+Math.cos(a)*d;ty=c.y+Math.sin(a)*d}
   c.tx=clamp(tx,6,W-6);c.ty=clamp(ty,6,H-6);c.st='roam';
 }
+// そばへ行く（V0.7.2）：相手から体1つ分くらいあけた所をめざす（重なりすぎないように）
 function goNear(c,o,r){
-  c.tx=clamp(o.x+rnd(-r,r),6,W-6);c.ty=clamp(o.y+rnd(-r,r),6,H-6);c.st='wander';
+  var a=rnd(0,6.2832),d=rnd(Math.min(r,SPK.gap),Math.max(r,SPK.gap+3));
+  c.tx=clamp(o.x+Math.cos(a)*d,6,W-6);c.ty=clamp(o.y+Math.sin(a)*d,6,H-6);c.st='wander';
+}
+// すき間（V0.7.2）：休む・眠る・毛づくろいの子どうし（食べている子は動かさない：草の食べ方が変わって数が増えるため）が近すぎたら、少しずつ離れる
+var SPK={gap:10,min:7.5,push:1.2}; // 体1つ分＝約10、これより近いと離れる、1秒に動く量【仮決め】
+function stillSt(c){return c.st==='rest'||c.st==='sleep'||c.st==='groom'}
+function spread(dt){
+  var cr=S.cr,n=cr.length,i,j,a,b,dx,dy,d,m,k;
+  for(i=0;i<n;i++){a=cr[i];if(!stillSt(a)||a.lost===1||a.held)continue;
+    for(j=i+1;j<n;j++){b=cr[j];if(!stillSt(b)||b.lost===1||b.held)continue;
+      dx=b.x-a.x;dy=b.y-a.y;if(dx>SPK.min||dx<-SPK.min||dy>SPK.min||dy<-SPK.min)continue;
+      m=SPK.min*((a.age<MATURE?0.5+0.5*a.age/MATURE:1)+(b.age<MATURE?0.5+0.5*b.age/MATURE:1))/2;d=Math.sqrt(dx*dx+dy*dy);if(d>=m)continue;
+      if(d<0.01){dx=rnd(-1,1);dy=rnd(-1,1);d=Math.sqrt(dx*dx+dy*dy)||1}
+      k=Math.min(m-d,SPK.push*dt)/2/d;
+      a.x=clamp(a.x-dx*k,6,W-6);a.y=clamp(a.y-dy*k,6,H-6);b.x=clamp(b.x+dx*k,6,W-6);b.y=clamp(b.y+dy*k,6,H-6);
+    }}
 }
 function wander(c,f){
   var o;
@@ -610,6 +626,7 @@ function step(dt){
   var night=darkness(S.t)>0.6,i,dead=false;
   for(i=0;i<S.cr.length;i++){updateCreature(S.cr[i],dt,night);if(S.cr[i].dead)dead=true}
   if(dead)S.cr=S.cr.filter(function(c){return !c.dead});
+  spread(dt);
 }
 //SIM-END
 
@@ -624,7 +641,7 @@ var gctx=gc.getContext('2d'),img=gctx.createImageData(COLS,ROWS);
 var tex=new Float32Array(N),hsh=new Float32Array(N);
 (function(){for(var i=0;i<N;i++){tex[i]=0.94+Math.random()*0.12;hsh[i]=Math.random()}})();
 var scale=1,dpr=1,speed=1,busy=false,selId=null,memorial='',sowing=false,dryVis=0;
-var VER='V0.7.1';
+var VER='V0.7.2';
 // 天気の見た目（画面側だけ・保存しない）：wxVis＝0晴れ〜0.55くもり〜1雨、hvVis＝本降り、woolWet＝ぬれた毛、wetVis＝地面のしめり（草の色）、woolDl＝毛の色の暗さ
 var wxVis=0,hvVis=0,rainVis=0,woolWet=0,wetVis=0,woolDl=0,wxRoll=false,frozen=false;
 var scw=300,sch=170,scx=W/2,scy=H/2,hits=[];
@@ -870,7 +887,14 @@ function regSeed(){
 function catchUp(sec,showReport){
   if(busy)return;
   dropNow();endLost();
-  var total=Math.min(sec,7*DAY),rem=total;
+  var cap=Math.min(sec,7*DAY),total=cap;
+  // V0.7.2：時刻を本物に合わせる（草原の時間はもどせないので、足りない分だけ前へ進める。2分以内のずれはそのまま）
+  var nw=new Date(),rt=nw.getHours()*3600+nw.getMinutes()*60+nw.getSeconds(),off=((rt-(S.t+total)%DAY)%DAY+DAY)%DAY;
+  if(off>DAY-120||off<120)off=0;
+  total+=off;
+  if(total<1)return;
+  if(total>180)showReport=true;
+  var rem=total;
   busy=true;
   rep={born:[],aged:0,starved:0,imm:0,dr:0,rain:0,rb:0,watched:'',bells:[]};
   var watchedBefore=selId;
@@ -882,14 +906,15 @@ function catchUp(sec,showReport){
     var r=rep,c;rep=null;busy=false;trail=[];if(sec>180){lostRoll=true;wxRoll=true}
     wxVis=hvVis=rainVis=-1; // 見た目の天気を、いまの天気にすぐ合わせる（次の wxTick で）
     c=byId(selId);if(c&&follow){scx=c.x;scy=c.y}
-    if(showReport)report(r,sec,total,watchedBefore);
+    if(showReport)report(r,sec,cap,watchedBefore,off);
     save();
   }
   chunk();
 }
 function closeModal(){elModal.style.display='none'}
-function report(r,sec,total,watchedBefore){
-  var h='<h2>おかえりなさい</h2>留守にしていた約'+fmtDur(sec)+'のあいだに…'+(sec>total?'<br><span style="color:#b9c4a8;font-size:13px">（計算したのは7日分までです）</span>':'')+'<ul>';
+function report(r,sec,total,watchedBefore,off){
+  var h='<h2>おかえりなさい</h2>'+(sec>=60?'留守にしていた約'+fmtDur(sec)+'のあいだに…':'草原の時計を、いまの時刻に合わせました。')+(sec>total?'<br><span style="color:#b9c4a8;font-size:13px">（計算したのは7日分までです）</span>':'')+
+    (off>=60?'<br><span style="color:#b9c4a8;font-size:13px">（時計を合わせるため、約'+fmtDur(off)+'先まで進めました）</span>':'')+'<ul>';
   var any=false;
   if(r.born.length){any=true;h+='<li>'+r.born.length+'匹が生まれました'+(r.born.length<=6?'（'+r.born.join('、')+'）':'')+'</li>'}
   if(r.aged){any=true;h+='<li>'+r.aged+'匹が寿命で旅立ちました</li>'}
@@ -2706,7 +2731,7 @@ elPBody.addEventListener('click',function(ev){
   if(t.id==='cprev'||t.id==='cnext'){cmpSel=clamp(cmpSel+(t.id==='cprev'?-1:1),0,Math.max(0,SNAPS.length-1));cmpShow();return}
   if(t.id==='sndtest'){sndTest();setTimeout(function(){var e=document.getElementById('sndst');if(e)e.textContent=sndStatus()},900);return}
   b=t.closest('[data-sv],[data-sb],[data-vl]');if(b){f=b.getAttribute('data-sv');if(f!=null)UI.sv=+f;f=b.getAttribute('data-sb');if(f!=null)UI.sb=+f;f=b.getAttribute('data-vl');if(f!=null){UI.vl=+f;sndVolume()}saveUI();renderPage(true);return}
-  b=t.closest('[data-v]');if(b){speed=+b.getAttribute('data-v');renderPage(true);updateUI();return}
+  b=t.closest('[data-v]');if(b){var sp0=speed;speed=+b.getAttribute('data-v');if(speed===1&&sp0!==1){closePage();catchUp(0,false);return}renderPage(true);updateUI();return}
   b=t.closest('[data-hp]');
   if(b){
     f=b.getAttribute('data-hp');var fi=HOPF.indexOf(HOPS.f);if(fi<0)fi=HOPF.indexOf(HOPDEF.f);
@@ -2932,9 +2957,10 @@ window.__snd={AU:AU,K:SNDK,place:sndPlace,voice:sndVoice,ear:sndEar};
 var last=performance.now(),uiAcc=0;
 function frame(now){
   if(!document.hidden)wake();
-  var rdt=Math.max(0,Math.min(0.1,(now-last)/1000));last=now;
+  var gap=Math.max(0,(now-last)/1000),rdt=Math.min(0.1,gap);last=now;
   if(!busy){
-    var sdt=rdt*speed,n=Math.max(1,Math.ceil(sdt/4)),i;
+    var sdt=speed===1?Math.min(5,gap):rdt*speed, // ×1のときは、画面が少し止まった分（5秒まで）も進める
+n=Math.max(1,Math.ceil(sdt/4)),i;
     for(i=0;i<n;i++)step(sdt/n);
     if(selId!=null){
       trailAcc+=sdt;
@@ -2955,13 +2981,15 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 var lastAlive=Date.now();
+// V0.7.2：計算中（busy）は時計の基準を動かさない。計算が終わったら、その間とアプリを離れていた間をまとめて足す
 function wake(){
-  var wn=Date.now(),from=hiddenAt||lastAlive,el=(wn-from)/1000;
-  hiddenAt=0;lastAlive=wn;
-  if(el>5&&!busy){last=performance.now();catchUp(el,el>180)}
+  if(busy)return;
+  var wn=Date.now(),el=(wn-lastAlive)/1000;
+  lastAlive=wn;hiddenAt=0;
+  if(el>5){last=performance.now();catchUp(el,el>180)}
 }
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){if(WL.on)wlOff(true);dropNow();save();hiddenAt=Date.now();sndQuiet();ptr={};np=0;gest=null;pinch=null;stopHeld();clearTimeout(holdTimer);clearTimeout(preTimer)}
+  if(document.hidden){if(WL.on)wlOff(true);dropNow();save();sndQuiet();ptr={};np=0;gest=null;pinch=null;stopHeld();clearTimeout(holdTimer);clearTimeout(preTimer)}
   else{wake();resizeSoon();if(AU.ac&&AU.ac.state!=='running'&&AU.ac.state!=='closed')try{var p=AU.ac.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 });
 window.addEventListener('pageshow',wake);
@@ -2989,7 +3017,7 @@ if(window.ResizeObserver){new ResizeObserver(function(){var a=document.getElemen
     if(!localStorage.getItem(KEY+'-hint4')){localStorage.setItem(KEY+'-hint4','1');setTimeout(function(){toast('小地図をタップすると「草原のページ」が開きます。右下の丸いボタンで全画面になります')},1500)}
     else if(!localStorage.getItem(KEY+'-hint5')){localStorage.setItem(KEY+'-hint5','1');setTimeout(function(){if(!busy)toast('ひつじを長押しすると、つまんで運べます。はなすと下ろします')},1500)}
   }catch(e){}
-  if(real){var el=(Date.now()-real)/1000;if(el>30)catchUp(el,el>180)}
+  if(real){var el=(Date.now()-real)/1000;catchUp(el>30?el:0,el>180)}
   requestAnimationFrame(frame);
 })();
 // 音のデータ（録音。mp3 を base64 にしたもの）
