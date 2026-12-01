@@ -240,7 +240,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <header>
 <button id="home" class="homeB" aria-label="ホームへ"></button>
 <button id="snd" class="sndB" aria-label="音のオン・オフ">🔊</button>
-<h1 id="title">ズリズリGO！ <small>v0.28</small></h1>
+<h1 id="title">ズリズリGO！ <small>v0.29</small></h1>
 <button id="reset">もどる</button>
 <button id="tune">⚙ 設定</button>
 </header>
@@ -297,7 +297,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <button class="big" id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
 <div id="hFoot"><button id="topPhotos">📷 写真・声</button><button id="update">🔄 最新版にする</button></div>
 <p id="updMsg" role="status"></p>
-<p class="ver">v0.28</p>
+<p class="ver">v0.29</p>
 </div>
 <div id="hOmake" class="page" hidden>
 <h2>おまけトップ</h2>
@@ -739,7 +739,7 @@ function reset(){
 }
 function markTitle(){ // 遊んでいる間はゲームの名前を出す
   const on=ball()&&state!=='select';$('title').classList.toggle('long',on);
-  $('title').innerHTML=on?'ころころボール':'ズリズリGO！ <small>v0.28</small>';
+  $('title').innerHTML=on?'ころころボール':'ズリズリGO！ <small>v0.29</small>';
   markRetry();
 }
 function markRetry(){const v=state!=='play';if($('retry').hidden!==v)$('retry').hidden=v}
@@ -1053,13 +1053,64 @@ function drawBar(){
 const goalLabel=()=>target==='mama'?'ママ':target==='papa'?'パパ':goalName()||'ゴール';
 // 進み具合（端末ごとに保存）：open=遊べる面の数、next=次に開いた時の面、best=面ごとのベストタイム
 const KEY='zurizuriBaby.v1.ball';
-let prog={open:1,next:0,best:[]};
+let prog={open:1,next:0,best:[],rev:29};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v){
   prog.open=[1,2,3].includes(v.open)?v.open:1;
   prog.next=[0,1,2].includes(v.next)&&v.next<prog.open?v.next:0;
   if(Array.isArray(v.best))prog.best=v.best.slice(0,3).map(x=>x>0?+x:null);
+  if(v.rev!==29)prog.best[2]=null; // v0.29で3面の難しさが変わったので、3面の記録だけ消す
 }}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+const TR={big:5,pow:2,mama:1,away:3}; // よそ見ママ：大きい返しは5回に1回、返しは強め、前向き1秒、べー3秒
+// よそ見：front（前向き）→warn（？の合図）→away（裏返って「べー」）→front
+const FLIP=.25,POW=[130,180,240]; // 「？」はママの時間の最後
+const warnT=()=>TR.mama<1.2?.4:.5;
+function momAt(sec){ // ママの通り道は縦の8の字
+  const w=sec*Math.PI*2/S.mama.T,x=S.goal[0];return[x+45*Math.sin(2*w),235+55*Math.sin(w)];
+}
+const placeMom=()=>{[GOAL.x,GOAL.y]=momAt(gT)};
+let look2={mode:'front',t:1,cool:0},bag=[];
+const lookReset=()=>{look2={mode:'front',t:TR.mama-warnT(),cool:0}};
+function awayAngle(o,v){ // 赤ちゃんがいない側へ。通り道（左右の壁の跳ね返りも）が体から離れる向きを選ぶ
+  const body=pts(),far=v/1.2,list=[];
+  for(const side of [-1,1])for(let q=.1;q<=1.31;q+=.15){
+    const a=side>0?q:Math.PI-q,lo=14+o.r,hi=W-14-o.r;let gap=999;
+    for(let d=10;d<=far;d+=10){
+      let x=o.x+Math.cos(a)*d;const y=o.y+Math.sin(a)*d;
+      if(x<lo)x=2*lo-x;if(x>hi)x=2*hi-x;
+      body.forEach(([px,py,r])=>gap=Math.min(gap,Math.hypot(x-px,y-py)-r-o.r));
+    }
+    list.push({a,gap});
+  }
+  const ok=list.filter(c=>c.gap>8);
+  return ok.length?ok[Math.floor(Math.random()*ok.length)].a:list.sort((p,q)=>q.gap-p.gap)[0].a;
+}
+function bigNext(){ // N回のうち1回だけ大きく返す
+  if(!TR.big)return false;
+  if(!bag.length){const k=Math.floor(Math.random()*TR.big);bag=Array.from({length:TR.big},(_,i)=>i===k)}
+  return bag.shift();
+}
+const flipAt=()=>{ // 0=前向き 1=裏向き
+  if(look2.mode!=='away')return 0;
+  return Math.max(0,Math.min(1,(look2.len-look2.t)/FLIP,look2.t/FLIP));
+};
+function lookStep(dt){
+  if(!S.mama||state!=='play')return;
+  look2.cool=Math.max(0,look2.cool-dt);look2.t-=dt;
+  if(look2.t>0)return;
+  if(look2.mode==='front')look2={...look2,mode:'warn',t:warnT()};
+  else if(look2.mode==='warn'){look2={...look2,mode:'away',t:TR.away,len:TR.away};if(b.y<Math.min(...S.gates.map(g=>g[0])))sfx('bTurn')}
+  else look2={...look2,mode:'front',t:TR.mama-warnT()};
+}
+function bounceBack(){
+  const o=balls[0];
+  if(flipAt()<.5||look2.cool>0||b.held||b.fly||Math.hypot(o.x-GOAL.x,o.y-GOAL.y)>=(S.reach||75))return;
+  const big=bigNext();let a,v;
+  if(big){a=Math.atan2(410-o.y,W/2-o.x);v=520}
+  else{v=POW[TR.pow];a=awayAngle(o,v)}
+  o.vx=Math.cos(a)*v;o.vy=Math.sin(a)*v;o.pass=big?.25:.15;look2.cool=.6;
+  popAt(o.x,o.y+40,big?'ビューン！！':'ポイッ！',big?1.4:.9);sfx(big?'bBig':'bPoi');
+}
 let sel=prog.next; // いま選んでいる面
 function markLevels(){
   document.querySelectorAll('#bLv button').forEach(e=>{
@@ -1086,10 +1137,11 @@ function starSound(){ // 無敵の間だけキラキラ。寝ている間は止�
 }
 function reset(){
   stg=sel;S=STAGES[stg];H=S.H;START.x=S.start;START.y=H-110;GOAL.x=S.goal[0];GOAL.y=S.goal[1];
-  Object.assign(b,{held:false,star:0,guard:0,x:START.x,y:START.y,a:S.a??.35});
-  back2=0;bumps=0;sT=0;gT=0;mT=0;ride=0;slipped=false;back=null;camY=H-viewH;
+  Object.assign(b,{held:false,fly:null,star:0,guard:0,x:START.x,y:START.y,a:S.a??.35});
+  back2=0;bumps=0;sT=0;gT=0;mT=0;ride=0;slipped=false;back=null;camY=H-viewH;rollN=rollD=0;rollT=-9;
   used=new Set();boom={};scare=null;boxKind={};balls=[{x:S.start,y:H-215,r:19,vx:0,vy:0,rot:0,pass:0}];
   look=null;hearts=MAXH;gauge=gMax;got=S.hearts.map(()=>false);markLevels();
+  lookReset();if(S.mama)placeMom()
 }
 // 面の形：walls は [x,y,幅,高さ]、gates は [壁のy, しきりの出る側, 時間のずれ]
 const L=(y)=>[14,y,332-GW,TH],R=(y)=>[14+GW,y,332-GW,TH]; // 左から出る壁・右から出る壁
@@ -1127,7 +1179,7 @@ function stage3(){
 STAGES.push(stage3());
 let balls=[],used=new Set(),boom={},scare=null,boxKind={}; // scare：おばけが泣かせるまでの待ち
 // びっくり箱の中身。将来ここに足せば、いろいろ出せる（箱に入れる名前はおもちゃの5番目）
-const starSec=7; // 無敵の秒数
+const starSec=5; // 無敵の秒数（びっくり箱のときは、抱っこしてから数える）
 const SURPRISES={
   ghost:{open:'ビヨーン！',delay:.75,cry:1.8,hurt:true,draw:drawGhostBox},
   star:{open:'むてき！',hurt:false,draw:drawStarBox}
@@ -1222,8 +1274,16 @@ function drawMover(){const m=mover();if(!m)return;ctx.save();ctx.translate(m.x,m
   oval(0,0,5,5,'#fff','#1f6f64');ctx.restore()}
 const tummy=()=>({x:b.x-Math.sin(b.a)*4,y:b.y+Math.cos(b.a)*4});
 function hug(){ // 無敵中にボールにさわると、おなかに抱っこ
-  if(b.held||b.star<=.05||b.sleep||state!=='play'||!overlapBall(balls[0]))return;
+  if(b.held||b.fly||b.star<=.05||b.sleep||state!=='play'||!overlapBall(balls[0]))return;
   b.held=true;popAt(b.x,b.y-84,'だっこ！',1.1);carry();
+}
+const FLY=.55; // 無敵になった瞬間、ボールがおなかへ飛んでくる秒数
+function flyStart(){if(!b.held&&!b.fly)b.fly={t:0,x:balls[0].x,y:balls[0].y}}
+function flyStep(dt){
+  if(!b.fly||state!=='play')return;
+  b.fly.t+=dt;const k=Math.min(1,b.fly.t/FLY),to=tummy(),o=balls[0];
+  Object.assign(o,{x:b.fly.x+(to.x-b.fly.x)*k,y:b.fly.y+(to.y-b.fly.y)*k-Math.sin(Math.PI*k)*70,vx:0,vy:0,pass:0});o.rot+=dt*14;
+  if(k>=1){b.fly=null;b.held=true;b.star=starSec;stopStar();popAt(b.x,b.y+78,'だっこ！',1.1)}
 }
 function carry(){if(b.held)Object.assign(balls[0],tummy(),{vx:0,vy:0,pass:0})}
 function releaseSpot(){ // 赤ちゃんのすぐ上（ママ側）で、壁やしきりを越えずに置ける場所
@@ -1238,16 +1298,19 @@ function releaseSpot(){ // 赤ちゃんのすぐ上（ママ側）で、壁や�
   const c=tummy();return !hitW(c.x,c.y,r)?c:null;
 }
 function drop(p){b.held=false;Object.assign(balls[0],{x:p.x,y:p.y,vx:0,vy:-70,pass:.6});popAt(p.x,p.y-26,'コロン',.7)} // 上へ軽く転がす（60pxほど）
+let rollN=0,rollD=0,rollT=-9; // 何音目か、前の音から転がった距離、蹴り始めた時刻
+function rollSound(sp){sfx('bRoll'+rollN%4,0,[rollN,(.18+.32*Math.min(1,sp/700))*.6]);rollN++}
 function rollBalls(dt){ // 押された向きに転がり、壁で跳ね返って、だんだん止まる
   balls.forEach(o=>{
-    if(b.held)return;
+    if(b.held||b.fly)return;
     o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=(o.vx+o.vy*.4)*dt/o.r;
     const k=Math.exp(-1.2*dt);o.vx*=k;o.vy*=k;o.pass=Math.max(0,o.pass-dt);
     wallBall(o);moverBall(o);
+    const sp=Math.hypot(o.vx,o.vy);if(state==='play'&&(rollD+=sp*dt)>=48){rollD%=48;if(sp>25)rollSound(sp)} // 一定の距離ごとに1音
     const c=!o.pass&&state==='play'&&overlapBall(o);if(!c)return;
     o.x+=c.nx*c.over;o.y+=c.ny*c.over;
     const along=o.vx*c.nx+o.vy*c.ny,push=150+Math.hypot(b.vx,b.vy)*.6;
-    if(along<push){const a=Math.atan2(c.ny,c.nx)+rnd()*.3;o.vx=Math.cos(a)*push;o.vy=Math.sin(a)*push;if(along<30)popAt(o.x,o.y-24,'コロコロ',.6)}
+    if(along<push){const a=Math.atan2(c.ny,c.nx)+rnd()*.3;o.vx=Math.cos(a)*push;o.vy=Math.sin(a)*push;if(along<30){popAt(o.x,o.y-24,'コロコロ',.6);if(t-rollT>.15){rollT=t;rollN=rollD=0;rollSound(push)}}}
     wallBall(o);
     const left=overlapBall(o);
     if(left&&left.over>6){o.pass=.8;const q=Math.random()<.5?1:-1;o.vx=-left.ny*q*220;o.vy=left.nx*q*220} // 壁との間に挟まったら、するっと抜ける
@@ -1267,7 +1330,7 @@ function things(){ // おもちゃとハート
   const body=pts();
   const touch=([x,y,r])=>body.some(([px,py,q])=>Math.hypot(px-x,py-y)<q+r-5);
   S.toys.forEach((o,i)=>{ // くま：抱きついてうとうと（1面につき1回ずつ）
-    if(o[3]!==2||used.has(i)||b.held||scare||b.sleep||b.cry>0||state!=='play'||!touch(o))return;
+    if(o[3]!==2||used.has(i)||b.held||b.fly||scare||b.sleep||b.cry>0||state!=='play'||!touch(o))return;
     used.add(i);b.sleep=true;b.wake=0;b.lastTap=-9;b.sleptAt=t;b.vx=b.vy=b.w=0;holds.clear();
     legs.forEach(l=>{l.phase='back';l.time=0;l.queued=false});
     popAt(b.x,b.y-60,'ぎゅ〜…',1.5);
@@ -1279,7 +1342,7 @@ function things(){ // おもちゃとハート
     used.add(hit);boom[hit]=t;
     if(kind===0){popAt(x,y-52,'ガラガラ！',1.2);sfx('bTower');if(b.star<=0){bounce();loseHeart(1.6)}}
     else{boxKind[hit]=pickBox();const c=inside(hit);
-      if(!c.hurt){stopStar();b.star=starSec;popAt(x,y-60,c.open,1.4)}
+      if(!c.hurt){stopStar();b.star=starSec;popAt(x,y-60,c.open,1.4);flyStart()}
       else{popAt(x,y+44,c.open,.8);sfx('bGhost');if(b.star<=0){bounce();stopLegs();scare={t:c.delay,c};b.safe=c.delay+.1}}}
   }
   S.hearts.forEach(([x,y],i)=>{
@@ -1314,7 +1377,8 @@ function caught(){ // しきりが伸びる時に体に当たったら、手前�
 function update(dt){
   if(look){if(state==='play')return;look=null}
   t+=dt;if(started&&state==='play'){clock+=dt}sT+=dt;
-  if(S.mama&&state==='play'){gT+=dt;GOAL.x=S.goal[0]+S.mama.amp*Math.sin(gT*Math.PI*2/S.mama.T)}
+  if(S.mama&&state==='play'){gT+=dt;placeMom()}
+  lookStep(dt);
   rideMover(dt);
   if(state!=='win')legs.forEach(l=>updateLeg(l,dt));
   if(back){
@@ -1327,13 +1391,14 @@ function update(dt){
     spin(dt);caught();if(!back){walls();things()}
   }
   if(scare&&(scare.t-=dt)<=0){const c=scare.c;scare=null;if(c.hurt&&state==='play')loseHeart(c.cry)}
-  if(b.star>0&&!b.sleep&&state==='play'){b.star-=dt;if(b.star<=0){ // しきりの中で切れたら抜けるまで無敵（抱っこも続く）
+  if(b.star>0&&!b.sleep&&!b.fly&&state==='play'){b.star-=dt;if(b.star<=0){ // しきりの中で切れたら抜けるまで無敵（抱っこも続く）
     const p=b.held?releaseSpot():null,stay=touchesGate()||(b.held&&!p);
     b.star=stay?.001:0;if(!stay){if(p)drop(p);b.safe=Math.max(b.safe,.5)}}}
-  carry();hug();
+  flyStep(dt);carry();hug();
   starSound();
   rollBalls(dt);
-  if(state==='play'&&b.cry<=0&&!b.sleep&&!scare&&Math.hypot(balls[0].x-GOAL.x,balls[0].y-GOAL.y)<(S.reach||75))clear(); // ボールが届いたらクリア
+  if(S.mama&&state==='play')bounceBack();
+  if(state==='play'&&!b.fly&&flipAt()<.5&&b.cry<=0&&!b.sleep&&!scare&&Math.hypot(balls[0].x-GOAL.x,balls[0].y-GOAL.y)<(S.reach||75))clear(); // ボールが届いたらクリア
   if(state==='over'){winT+=dt;if(winT<=dt*1.5)result('ハートがなくなった…',`壁にコツン ${bumps}回`,`${stg+1}面の最初から`);if(winT>1.7)$('result').hidden=false}
   if(state==='win'){winT+=dt;b.excite=1;if(winT>1.1)$('result').hidden=false;legs.forEach(l=>{l.phase='idle';l.c=.35+.35*Math.max(0,Math.sin(t*9+(l.side>0?Math.PI:0)))})}
   b.cry=Math.max(0,b.cry-dt);b.safe=Math.max(0,b.safe-dt);b.guard=Math.max(0,b.guard-dt);
@@ -1342,7 +1407,7 @@ function update(dt){
   const pushing=legs.reduce((s,l)=>s+(l.phase==='push'?.5:l.phase==='bend'?-.25*l.c:0),0);
   b.stretch+=(pushing-b.stretch)*Math.min(1,dt*18);
   b.excite*=Math.exp(-1.2*dt);b.bonk=Math.max(0,b.bonk-dt);
-  const want=Math.max(0,Math.min(H-viewH,b.y-viewH*.6));
+  const near=S.mama&&b.y<470,want=Math.max(0,Math.min(H-viewH,b.y-viewH*.6,near?60:H));
   camY+=(want-camY)*Math.min(1,dt*(back2>0?14:4));back2=Math.max(0,back2-dt);
   pops.forEach(p=>p.life-=dt);pops=pops.filter(p=>p.life>0);
   cryAudio();
@@ -1489,7 +1554,7 @@ function draw(){
   const mats=['rgba(255,245,215,.75)','rgba(214,240,226,.75)'];
   [[H-250,236],[Math.round(H*.42),170]].forEach(([y,h],n)=>{for(let i=0;i<4;i++)for(let j=0;j<Math.floor(h/76);j++)box(28+i*76,y+j*76,75,75,6,mats[(i+j+n)%2])});
   oval(GOAL.x,GOAL.y,58,58,'rgba(255,150,130,.35)',null);
-  drawParent(GOAL);ctx.textAlign='left';
+  drawParent(GOAL,state==='play'&&S.mama?{k:flipAt(),warn:look2.mode==='warn'}:null);ctx.textAlign='left';
   S.hearts.forEach(([x,y],i)=>{if(!got[i]){oval(x,y,19,19,'rgba(255,255,255,.75)',null);heart(x,y+1,1+Math.sin(t*5)*.08,'#f4586c','#b32a40')}});
   S.toys.forEach((o,i)=>{
     const [x,y,r,kind]=o;
@@ -1508,9 +1573,9 @@ function draw(){
   });
   S.toys.forEach(([x,y,r,kind],i)=>{if(kind===3)jack(x,y,r,i)}); // おばけが壁に隠れないように
   drawMover();
-  if(!b.held)drawBall(); // 箱やしきりに隠れないように、あとから描く
+  if(!b.held&&!b.fly)drawBall(); // 箱やしきりに隠れないように、あとから描く
   aura();
-  ctx.globalAlpha=b.safe>0&&b.star<=0&&b.cry<=0&&Math.sin(t*20)>0?.75:1;drawBaby();ctx.globalAlpha=1;if(b.held)drawHeld();sparkles();drawRide();
+  ctx.globalAlpha=b.safe>0&&b.star<=0&&b.cry<=0&&Math.sin(t*20)>0?.75:1;drawBaby();ctx.globalAlpha=1;if(b.held)drawHeld();if(b.fly)drawBall();sparkles();drawRide();
   S.toys.forEach(([x,y,r,kind],i)=>{if(kind===3&&boxKind[i]==='ghost'&&t-boom[i]<G.end+.3)jack(x,y,r,i)});
   if(b.sleep){ // くまを抱っこ、ねむり中
     const bx=b.x+Math.sin(b.a)*6,by=b.y-Math.cos(b.a)*6;toy([bx,by,17,2]);
@@ -1668,7 +1733,20 @@ function drawFace(mama){
   [-7,7].forEach(q=>{ctx.beginPath();ctx.arc(q,4,3,Math.PI*1.1,Math.PI*1.9);ctx.stroke()});
   ctx.beginPath();ctx.arc(0,11,5,.15*Math.PI,.85*Math.PI);ctx.stroke();
 }
-function drawParent(at0=GOAL){
+function drawBee(){ // よそ見中：あかんべーの顔
+  oval(0,0,30,30,'#ffd9bd','#c98d6c');
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#4a2f22';ctx.lineWidth=2.6;
+  ctx.beginPath();ctx.moveTo(-17,-13);ctx.lineTo(-8,-8);ctx.lineTo(-17,-3);ctx.stroke(); // つぶった目
+  oval(10,-6,7,8,'#fff','#4a2f22');oval(10,-8,3,3.4,'#4a2f22',null);
+  ctx.beginPath();ctx.moveTo(3,0);ctx.quadraticCurveTo(10,10,17,0);ctx.closePath();ctx.fillStyle='#f0636b';ctx.fill(); // 下まぶた
+  limb([[25,17],[13,8]],5,'#ffd9bd'); // 指
+  ctx.strokeStyle='#4a2f22';ctx.lineWidth=2.4;
+  oval(-3,17+Math.sin(t*10),7,9,'#ff7f8d','#c9424e');
+  ctx.beginPath();ctx.moveTo(-3,14);ctx.lineTo(-3,22);ctx.strokeStyle='#c9424e';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-14,10);ctx.quadraticCurveTo(-3,15,9,10);ctx.strokeStyle='#4a2f22';ctx.lineWidth=2.4;ctx.stroke();
+}
+function drawParent(at0=GOAL,turn=null){
+  const k=turn?turn.k:0,back=k>=.5,wig=turn&&turn.warn?Math.sin(t*16)*.16:0;
   const {x,y}=at0,locked=space()&&!gate,open=space()&&gate&&state!=='win',won=state==='win',mama=target==='mama',other=target==='other',photo=imgs[other?'goal':target];
   if(open){ // 鍵が開いたら光る
     const p=.5+.5*Math.sin(t*5),g=ctx.createRadialGradient(x,y,20,x,y,52+p*8);
@@ -1676,16 +1754,19 @@ function drawParent(at0=GOAL){
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,60,0,7);ctx.fill();
   }
   ctx.save();ctx.translate(x,y+(won?Math.sin(t*8)*3:0));ctx.scale(.85,.85);
+  ctx.rotate(wig);ctx.scale(Math.max(.04,Math.abs(Math.cos(k*Math.PI))),1);
   if(locked)ctx.globalAlpha=.45;
   oval(0,0,31,31,won?'#ffe9a8':'#fff',won?'#f0b840':'#f2b8a0');
-  if(photo){circlePhoto(photo,30,won?'#f0b840':'#f2b8a0')}
+  if(back){drawBee()}
+  else if(photo){circlePhoto(photo,30,won?'#f0b840':'#f2b8a0')}
   else if(other){
     drawFlag();
   }else{
   drawFace(mama);
   }
   ctx.restore();
-  ctx.fillStyle=space()?'#fff':'#8a5a45';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.save();if(locked)ctx.globalAlpha=.8;ctx.fillText(mama?'ママ':target==='papa'?'パパ':goalName()||'ゴール',x,y+40);ctx.restore();
+  ctx.fillStyle=space()?'#fff':'#8a5a45';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.save();if(locked)ctx.globalAlpha=.8;ctx.fillText(back?'べー！':mama?'ママ':target==='papa'?'パパ':goalName()||'ゴール',x,y+40);ctx.restore();
+  if(turn&&turn.warn){const by=y-40+Math.sin(t*10)*2;oval(x+32,by,15,15,'#ffe45c','#c98a00');ctx.fillStyle='#5a4334';ctx.font='bold 22px sans-serif';ctx.fillText('？',x+32,by+8)}
   if(locked){drawLock(x+23,y+8);ctx.fillStyle='#ffe27a';ctx.font='bold 14px sans-serif';ctx.fillText(`コイン ${got}/${COINS}`,x,y+58)}
   if(open){ctx.fillStyle='#ffe27a';ctx.font='bold 14px sans-serif';ctx.fillText('ゴールへ！',x,y+58)}
   if(won)for(let i=0;i<6;i++){const f=(winT*.6+i/6)%1;ctx.fillStyle=`rgba(240,100,120,${1-f})`;ctx.font='18px sans-serif';ctx.fillText('♥',x+(i%2?1:-1)*(38+i*9),y+46-f*55)}
@@ -1875,6 +1956,11 @@ function sNoise(o0,t0,d,freq,v){
 }
 const SFX={
   // ころころボール
+  bTurn:(o,t0)=>sSeq(o,t0,[[0,660,.1],[.1,440,.18]],'triangle',.2),
+  bPoi:(o,t0)=>sTone(o,t0,330,.25,'sine',.35,880),
+  bBig:(o,t0)=>{sNoise(o,t0,.3,1200,.35);sTone(o,t0,300,.6,'sawtooth',.14,1500)},
+  // 転がる音：木琴風で上下する音階（4つの名前を順に使い、前の音が切れないようにする）
+  ...Object.fromEntries([0,1,2,3].map(i=>['bRoll'+i,(o,t0,[n,v])=>{const f=[523,659,587,784,659,880,784,587][n%8];sTone(o,t0,f,.16,'sine',v);sTone(o,t0,f*3,.04,'sine',v*.35);sNoise(o,t0,.012,2500,v*.25)}])),
   bWall:(o,t0)=>{sTone(o,t0,170,.2,'sine',.45,70);sNoise(o,t0,.08,500,.25)},
   bStar:(o,t0,len)=>sSpark(o,t0,len,.11,[1568,2093,2637,3136,2093,2637],'sine'),
   bGhost:(o,t0)=>{sTone(o,t0,500,.7,'sine',.2,900);for(let i=0;i<9;i++)sTone(o,t0+i*.08,90+(i%2)*14,.09,'triangle',.3);sNoise(o,t0+.75,.4,700,.4);sTone(o,t0+.75,200,.5,'sine',.4,60)},
