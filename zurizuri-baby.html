@@ -25,6 +25,7 @@ header button{white-space:nowrap;padding:8px 10px}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #feet{display:flex;gap:10px;padding:8px 10px 10px}
 #feet button{flex:1;height:68px;border-radius:22px;font-size:17px;font-weight:bold;background:#ffe1d6;box-shadow:0 4px 0 #e8b7a5}
+#feet button small{display:block;font-size:11px;font-weight:normal;opacity:.6;line-height:1.3}
 #feet button.down{transform:translateY(3px);box-shadow:0 1px 0 #e8b7a5}
 #panel{position:absolute;left:8px;right:8px;top:0;background:rgba(255,255,255,.94);border-radius:16px;padding:10px 14px;box-shadow:0 4px 16px rgba(90,60,40,.2);z-index:2}
 #panel[hidden]{display:none}
@@ -229,6 +230,22 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 #tabBody #goAuto{background:#fff;margin-top:8px}
 #result .btns{flex-wrap:wrap}
 @media(max-width:350px){#stg button span{font-size:11px;letter-spacing:-.3px}#tabBody{padding-left:6px;padding-right:6px}}
+#stg{gap:6px}
+#stg button{font-size:30px;line-height:1.2;padding:8px 2px 7px;background:var(--c);opacity:.65;color:#5a4334}
+#stg button span{font-size:15px;margin-top:2px}
+#stg button[data-s=futon]{--c:#ffe1d8}
+#stg button[data-s=space]{--c:#dfe2fa}
+#stg button[data-s=ball]{--c:#d8f0db}
+#stg button[data-s=ball] span{font-size:13.5px;letter-spacing:-.5px}
+#stg button.on{opacity:1;padding-top:13px}
+#tabBody h2{font-size:13px;margin:6px 0 5px}
+#start #who{gap:6px;margin-bottom:8px}
+#start .card #who button,#start #who button{font-size:13px;padding:5px 12px;min-height:0}
+@media(max-height:700px){#stg button{font-size:22px;padding:4px 2px}#stg button.on{padding-top:8px}}
+@media(max-width:350px){#stg button span,#stg button[data-s=ball] span{font-size:11px}}
+#replay[hidden]{display:none}
+#result .btns.next #again{flex:1 1 100%;background:#ee8f6f;color:#fff;font-size:18px}
+#result .btns.next #replay,#result .btns.next #change{flex:1}
 /* やりなおす（位置と大きさは、遊ぶ画面に合わせて決める） */
 #retry{position:absolute;z-index:0;padding:0;font-size:11px;font-weight:bold;white-space:nowrap;border-radius:99px;opacity:.94}
 #retry::after{content:'';position:absolute;inset:-5px -2px}
@@ -240,20 +257,20 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <header>
 <button id="home" class="homeB" aria-label="ホームへ"></button>
 <button id="snd" class="sndB" aria-label="音のオン・オフ">🔊</button>
-<h1 id="title">ズリズリGO！ <small>v0.29</small></h1>
-<button id="reset">もどる</button>
+<h1 id="title">ズリズリGO！ <small>v0.30</small></h1>
+<button id="reset">トップへ</button>
 <button id="tune">⚙ 設定</button>
 </header>
 <div id="stage">
 <canvas id="cv"></canvas>
 <button id="retry" hidden>やりなおす</button>
-<div id="start" class="card"><div class="pageName">ズリズリGO！トップ</div><div id="stg" role="group" aria-label="ゲームをえらぶ"><button data-s="futon">🛏<span>おふとん</span></button><button data-s="space">🚀<span>うちゅう</span></button><button data-s="ball">⚽<span>ころころボール</span></button></div>
+<div id="start" class="card"><div class="pageName">ゲームトップ</div><div id="stg" role="group" aria-label="ゲームをえらぶ"><button data-s="futon">🛏<span>おふとん</span></button><button data-s="space">🚀<span>うちゅう</span></button><button data-s="ball">⚽<span>ころころボール</span></button></div>
 <div id="tabBody"><p id="catch"></p>
-<div id="bLv" role="group" aria-label="面をえらぶ" hidden><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div><h2>だれのところへ行く？</h2>
+<div id="bLv" role="group" aria-label="面をえらぶ" hidden><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div><p id="lead">怪獣をよけて、ズリズリたどり着こう</p>
+<h2>だれのところへ行く？</h2>
 <div class="btns" id="who"><button data-g="mama">ママ</button><button data-g="papa">パパ</button><button data-g="other" id="gOther">そのほか</button></div>
-<p id="lead">怪獣をよけて、ズリズリたどり着こう</p>
 <button id="go">▶ スタート</button><button id="goAuto">👀 みまもりモードでスタート</button></div></div>
-<div id="result" class="card" hidden><h2 id="rTitle"></h2><p id="rText"></p><div class="btns"><button id="again">もう一回</button><button id="change">ズリズリGO！トップへ</button></div></div>
+<div id="result" class="card" hidden><h2 id="rTitle"></h2><p id="rText"></p><div class="btns"><button id="again">もう一回</button><button id="replay" hidden>もう一回</button><button id="change">トップへ</button></div></div>
 <div id="panel" hidden>
 <div id="sWild" class="seg"><span>泣き暴れ</span><button data-v="1">あり</button><button data-v="0">なし</button></div>
 <div id="sNap" class="seg"><span>眠り</span><button data-v="1">あり</button><button data-v="0">なし</button></div>
@@ -271,8 +288,8 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 </div>
 </div>
 <div id="feet">
-<button id="L">ひだり足</button>
-<button id="R">みぎ足</button>
+<button id="L"><small>むかって</small>ひだりの足</button>
+<button id="R"><small>むかって</small>みぎの足</button>
 </div>
 </div>
 <div id="hub">
@@ -297,7 +314,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <button class="big" id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
 <div id="hFoot"><button id="topPhotos">📷 写真・声</button><button id="update">🔄 最新版にする</button></div>
 <p id="updMsg" role="status"></p>
-<p class="ver">v0.29</p>
+<p class="ver">v0.30</p>
 </div>
 <div id="hOmake" class="page" hidden>
 <h2>おまけトップ</h2>
@@ -734,12 +751,12 @@ function reset(){
   legs=[leg(-1),leg(1)];pops=[];tctx.clearRect(0,0,W,H);
   taps=0;cries=0;hugs=0;clock=0;started=false;winT=0;drag=null;carried=false;holds.clear();spinning=false;$('result').hidden=true;
   coins=space()?newCoins():[];got=0;gate=false;opened=false;ufo=null;ufoT=7;
-  $('again').textContent='もう一回';
+  $('again').textContent='もう一回';$('replay').hidden=true;$('again').parentNode.classList.remove('next');
   if(ball())BALL.reset();
 }
 function markTitle(){ // 遊んでいる間はゲームの名前を出す
   const on=ball()&&state!=='select';$('title').classList.toggle('long',on);
-  $('title').innerHTML=on?'ころころボール':'ズリズリGO！ <small>v0.29</small>';
+  $('title').innerHTML=on?'ころころボール':'ズリズリGO！ <small>v0.30</small>';
   markRetry();
 }
 function markRetry(){const v=state!=='play';if($('retry').hidden!==v)$('retry').hidden=v}
@@ -1111,7 +1128,30 @@ function bounceBack(){
   o.vx=Math.cos(a)*v;o.vy=Math.sin(a)*v;o.pass=big?.25:.15;look2.cool=.6;
   popAt(o.x,o.y+40,big?'ビューン！！':'ポイッ！',big?1.4:.9);sfx(big?'bBig':'bPoi');
 }
-let sel=prog.next; // いま選んでいる面
+const BR=58; // べー中のバリアの半径（ゴールの円と同じ）。赤ちゃんだけを止める。ハートとゲージは変わらない
+function barrier(){
+  if(!S.mama||state!=='play'||flipAt()<.5||back)return;
+  let over=0,nx=0,ny=0;
+  pts().forEach(([px,py,r])=>{const dx=px-GOAL.x,dy=py-GOAL.y,d=Math.hypot(dx,dy),o=BR+r-d;if(o>over){over=o;nx=d?dx/d:0;ny=d?dy/d:1}});
+  if(!over)return;
+  const step=Math.min(over,4);b.x+=nx*step;b.y+=ny*step; // 中にいた時も、少しずつ外へ
+  const v=b.vx*nx+b.vy*ny,out=90;if(v<out){const add=(v<0?-v*.6+out:out)-v;b.vx+=nx*add;b.vy+=ny*add}
+  carry();
+}
+function drawBarrier(){
+  const k=S.mama&&state==='play'?flipAt():0;if(!k)return;
+  ctx.save();ctx.globalAlpha=k;ctx.beginPath();ctx.arc(GOAL.x,GOAL.y,BR*(.8+.2*k),0,Math.PI*2);ctx.fillStyle='rgba(120,200,255,.2)';ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle='rgba(60,150,230,.85)';ctx.stroke();
+  ctx.beginPath();ctx.arc(GOAL.x,GOAL.y,BR-8,Math.PI*1.1,Math.PI*1.45);ctx.strokeStyle='#fff';ctx.stroke();ctx.restore();
+}
+// ママが画面に映っていない間は、上にあることを知らせる
+function mamaGuide(){
+  if(!S.mama||state!=='play'||GOAL.y+30>camY+80)return;
+  const name=goalLabel(),text=name==='ゴール'?'↑ ゴール':`↑ ${name}（ゴール）`,y=!started?166:b.star>0?116:84;
+  ctx.font='bold 14px sans-serif';ctx.textAlign='center';const w=Math.min(220,ctx.measureText(text).width+24);
+  box(W/2-w/2,y,w,28,14,'rgba(255,255,255,.95)','#ee8f6f');ctx.fillStyle='#c0553a';ctx.fillText(text,W/2,y+19,w-12);
+}
+let sel=0; // いま選んでいる面（トップに戻ると1面）
 function markLevels(){
   document.querySelectorAll('#bLv button').forEach(e=>{
     const i=+e.dataset.v,lock=i>=prog.open,v=prog.best[i];
@@ -1128,7 +1168,8 @@ function clear(){
   if(rec)prog.best[stg]=time;
   prog.open=Math.max(prog.open,Math.min(3,stg+2));prog.next=sel=Math.min(2,stg+1);store();markLevels();
   result(`${stg+1}面クリア！`,`タイム ${time.toFixed(1)}秒・のこりハート ${hearts}<br>壁にコツン ${bumps}回<br>${rec?'自己ベスト！':`ベストタイム ${old.toFixed(1)}秒`}`,
-    stg<STAGES.length-1?`${stg+2}面へ ▶`:'3面をもう一回');
+    stg<STAGES.length-1?`${stg+2}面へ ▶`:'もう一回');
+  const more=stg<STAGES.length-1;$('replay').hidden=!more;$('again').parentNode.classList.toggle('next',more);
 }
 function stopStar(){stopSfx('bStar')}
 function starSound(){ // 無敵の間だけキラキラ。寝ている間は止めて、起きたら残りを鳴らす
@@ -1388,7 +1429,7 @@ function update(dt){
   }else{
     const decay=Math.exp(-friction()*dt);
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;b.vx*=decay;b.vy*=decay;b.w*=decay;
-    spin(dt);caught();if(!back){walls();things()}
+    spin(dt);caught();if(!back){barrier();walls();things()}
   }
   if(scare&&(scare.t-=dt)<=0){const c=scare.c;scare=null;if(c.hurt&&state==='play')loseHeart(c.cry)}
   if(b.star>0&&!b.sleep&&!b.fly&&state==='play'){b.star-=dt;if(b.star<=0){ // しきりの中で切れたら抜けるまで無敵（抱っこも続く）
@@ -1554,6 +1595,7 @@ function draw(){
   const mats=['rgba(255,245,215,.75)','rgba(214,240,226,.75)'];
   [[H-250,236],[Math.round(H*.42),170]].forEach(([y,h],n)=>{for(let i=0;i<4;i++)for(let j=0;j<Math.floor(h/76);j++)box(28+i*76,y+j*76,75,75,6,mats[(i+j+n)%2])});
   oval(GOAL.x,GOAL.y,58,58,'rgba(255,150,130,.35)',null);
+  drawBarrier();
   drawParent(GOAL,state==='play'&&S.mama?{k:flipAt(),warn:look2.mode==='warn'}:null);ctx.textAlign='left';
   S.hearts.forEach(([x,y],i)=>{if(!got[i]){oval(x,y,19,19,'rgba(255,255,255,.75)',null);heart(x,y+1,1+Math.sin(t*5)*.08,'#f4586c','#b32a40')}});
   S.toys.forEach((o,i)=>{
@@ -1597,12 +1639,20 @@ function draw(){
   if(b.star>0&&state==='play'){box(16,80,142,28,14,blink()?'#fff':'#ffe45c','#c98a00');star(32,94,9);ctx.fillStyle='#5a4334';ctx.font='bold 14px sans-serif';ctx.textAlign='left';ctx.fillText('むてき '+Math.max(0,b.star).toFixed(1),48,99);ctx.textAlign='center';ctx.font='13px sans-serif'}
   if(!started&&state==='play'){box(50,86,260,66,16,'rgba(255,255,255,.93)');ctx.fillStyle='#5a4334';ctx.font='13px sans-serif';ctx.fillText(`ボールを上の${goalLabel()}まではこぼう`,W/2,106,248);ctx.fillText('足を交互にタップ・長押しで回る',W/2,124);ctx.fillText('積み木の壁でゲージが減る・しきりに注意',W/2,142)}
   drawBar();
+  { // 位置バーの上に、小さいゴールの顔
+    const photo=imgs[target==='other'?'goal':target],x=BAR.x+BAR.w/2,y=BAR.y-12;
+    ctx.save();ctx.translate(x,y);oval(0,0,10,10,'#fff','#ee8f6f');
+    ctx.scale(.3,.3);if(photo)circlePhoto(photo,30,'#ee8f6f');else if(target==='other')drawFlag();else drawFace(target==='mama');
+    ctx.restore();
+  }
+  mamaGuide();
   if(look){box(70,viewH-44,220,30,15,'rgba(90,67,52,.85)');ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('見わたし中（時間ストップ）',180,viewH-24)}
 }
 
 return{reset,update,draw,wakeTap,markLevels,lookStart,lookMove,lookEnd,
   get looking(){return !!look},
-  toNext(){sel=prog.next}, // ホームから開き直した時の面
+  toFirst(){sel=0}, // トップやホームに戻った時は1面
+  same(){sel=stg},
   get scare(){return scare}};
 })();
 
@@ -1954,13 +2004,18 @@ function sNoise(o0,t0,d,freq,v){
   const q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=buf;f.type='lowpass';f.frequency.value=freq;
   g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);q.connect(f);f.connect(g);g.connect(o0);q.start(t0);
 }
+function sBand(o0,t0,d,freq,q,v){
+  const buf=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=buf;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);n.connect(f);f.connect(g);g.connect(o0);n.start(t0);
+}
 const SFX={
   // ころころボール
-  bTurn:(o,t0)=>sSeq(o,t0,[[0,660,.1],[.1,440,.18]],'triangle',.2),
+  bTurn:(o,t0)=>[[233,'sawtooth',.085],[236,'sawtooth',.085],[466,'square',.03]].forEach(([f,w,v])=>sTone(o,t0,f,.5,w,v,f*.94)), // おもちゃのラッパ
   bPoi:(o,t0)=>sTone(o,t0,330,.25,'sine',.35,880),
   bBig:(o,t0)=>{sNoise(o,t0,.3,1200,.35);sTone(o,t0,300,.6,'sawtooth',.14,1500)},
-  // 転がる音：木琴風で上下する音階（4つの名前を順に使い、前の音が切れないようにする）
-  ...Object.fromEntries([0,1,2,3].map(i=>['bRoll'+i,(o,t0,[n,v])=>{const f=[523,659,587,784,659,880,784,587][n%8];sTone(o,t0,f,.16,'sine',v);sTone(o,t0,f*3,.04,'sine',v*.35);sNoise(o,t0,.012,2500,v*.25)}])),
+  // 転がる音：鈴（4つの名前を順に使い、前の音が切れないようにする）
+  ...Object.fromEntries([0,1,2,3].map(i=>['bRoll'+i,(o,t0,[n,v])=>{v*=1.7;[2350,3140,3920].forEach((f,k)=>sTone(o,t0+k*.018,f*(1+Math.random()*.02),.16,'sine',v*.22));sBand(o,t0,.07,6000,4,v*.3)}])),
   bWall:(o,t0)=>{sTone(o,t0,170,.2,'sine',.45,70);sNoise(o,t0,.08,500,.25)},
   bStar:(o,t0,len)=>sSpark(o,t0,len,.11,[1568,2093,2637,3136,2093,2637],'sine'),
   bGhost:(o,t0)=>{sTone(o,t0,500,.7,'sine',.2,900);for(let i=0;i<9;i++)sTone(o,t0+i*.08,90+(i%2)*14,.09,'triangle',.3);sNoise(o,t0+.75,.4,700,.4);sTone(o,t0+.75,200,.5,'sine',.4,60)},
@@ -2093,7 +2148,8 @@ addEventListener('blur',()=>BALL.lookEnd());document.addEventListener('visibilit
 const KEYS={ArrowLeft:0,ArrowRight:1};
 addEventListener('keydown',e=>{if(!e.repeat&&e.key in KEYS)tap(KEYS[e.key],e.key)});
 addEventListener('keyup',e=>holds.delete(e.key));
-$('reset').onclick=select;$('again').onclick=()=>{placeFoes();play()};$('change').onclick=select;
+$('reset').onclick=()=>{BALL.toFirst();select()};$('again').onclick=()=>{placeFoes();play()};$('change').onclick=()=>{BALL.toFirst();select()};
+$('replay').onclick=()=>{BALL.same();placeFoes();play()};
 const markWho=()=>document.querySelectorAll('#who button').forEach(e=>{const v=e.dataset.g===target;e.classList.toggle('on',v);e.setAttribute('aria-pressed',v)});
 document.querySelectorAll('#who button').forEach(e=>e.onclick=()=>{target=e.dataset.g;markWho();save()});
 markWho();
@@ -2222,9 +2278,9 @@ function mFinish(clear){
   $('mTitle').textContent=clear?'🎉 ぜんぶそろった！':'時間切れ';$('mText').innerHTML=text;
   mWait=setTimeout(()=>{$('mResult').hidden=false},clear?900:300);
 }
-function toTop(){$('panel').hidden=true;holds.clear();stopCry();stopSfx();cryFor=0;BALL.toNext();select();mStop();page('hTop')}
+function toTop(){$('panel').hidden=true;holds.clear();stopCry();stopSfx();cryFor=0;BALL.toFirst();select();mStop();page('hTop')}
 $('home').onclick=toTop;
-$('goZuri').onclick=()=>{$('hub').hidden=true;unshift()};
+$('goZuri').onclick=()=>{stage='futon';save();markFoes();BALL.toFirst();select();$('hub').hidden=true;unshift()};
 $('goOmake').onclick=()=>page('hOmake');
 $('hHome').onclick=()=>{mStop();page('hTop')};
 $('goMemory').onclick=()=>{$('mMsg').textContent='';page('hLevel');drawLevels()};
