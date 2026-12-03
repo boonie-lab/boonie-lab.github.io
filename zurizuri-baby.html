@@ -257,7 +257,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <header>
 <button id="home" class="homeB" aria-label="ホームへ"></button>
 <button id="snd" class="sndB" aria-label="音のオン・オフ">🔊</button>
-<h1 id="title">ズリズリGO！ <small>v0.30</small></h1>
+<h1 id="title">ズリズリGO！ <small>v0.31</small></h1>
 <button id="reset">トップへ</button>
 <button id="tune">⚙ 設定</button>
 </header>
@@ -314,7 +314,7 @@ input[type=range]{width:100%;accent-color:#ee8f6f}
 <button class="big" id="goOmake">🎁 おまけ<small>ちょっとしたゲーム</small></button>
 <div id="hFoot"><button id="topPhotos">📷 写真・声</button><button id="update">🔄 最新版にする</button></div>
 <p id="updMsg" role="status"></p>
-<p class="ver">v0.30</p>
+<p class="ver">v0.31</p>
 </div>
 <div id="hOmake" class="page" hidden>
 <h2>おまけトップ</h2>
@@ -756,7 +756,7 @@ function reset(){
 }
 function markTitle(){ // 遊んでいる間はゲームの名前を出す
   const on=ball()&&state!=='select';$('title').classList.toggle('long',on);
-  $('title').innerHTML=on?'ころころボール':'ズリズリGO！ <small>v0.30</small>';
+  $('title').innerHTML=on?'ころころボール':'ズリズリGO！ <small>v0.31</small>';
   markRetry();
 }
 function markRetry(){const v=state!=='play';if($('retry').hidden!==v)$('retry').hidden=v}
@@ -1135,7 +1135,8 @@ function barrier(){
   pts().forEach(([px,py,r])=>{const dx=px-GOAL.x,dy=py-GOAL.y,d=Math.hypot(dx,dy),o=BR+r-d;if(o>over){over=o;nx=d?dx/d:0;ny=d?dy/d:1}});
   if(!over)return;
   const step=Math.min(over,4);b.x+=nx*step;b.y+=ny*step; // 中にいた時も、少しずつ外へ
-  const v=b.vx*nx+b.vy*ny,out=90;if(v<out){const add=(v<0?-v*.6+out:out)-v;b.vx+=nx*add;b.vy+=ny*add}
+  b.bumped=1;if(b.bonk<=0)b.headV+=rnd()*3;b.bonk=Math.max(b.bonk,.5); // ぶつかった顔。直後の壁は数えない
+  const v=b.vx*nx+b.vy*ny,out=72;if(v<out){const add=(v<0?-v*.5+out:out)-v;b.vx+=nx*add;b.vy+=ny*add}
   carry();
 }
 function drawBarrier(){
@@ -1147,9 +1148,9 @@ function drawBarrier(){
 // ママが画面に映っていない間は、上にあることを知らせる
 function mamaGuide(){
   if(!S.mama||state!=='play'||GOAL.y+30>camY+80)return;
-  const name=goalLabel(),text=name==='ゴール'?'↑ ゴール':`↑ ${name}（ゴール）`,y=!started?166:b.star>0?116:84;
-  ctx.font='bold 14px sans-serif';ctx.textAlign='center';const w=Math.min(220,ctx.measureText(text).width+24);
-  box(W/2-w/2,y,w,28,14,'rgba(255,255,255,.95)','#ee8f6f');ctx.fillStyle='#c0553a';ctx.fillText(text,W/2,y+19,w-12);
+  const text='↑'+goalLabel();
+  ctx.font='bold 13px sans-serif';ctx.textAlign='center';const w=Math.min(84,ctx.measureText(text).width+20);
+  box(205-w/2,42,w,22,11,'rgba(255,255,255,.95)','#ee8f6f');ctx.fillStyle='#c0553a';ctx.fillText(text,205,58,w-10);
 }
 let sel=0; // いま選んでいる面（トップに戻ると1面）
 function markLevels(){
@@ -1178,7 +1179,7 @@ function starSound(){ // 無敵の間だけキラキラ。寝ている間は止�
 }
 function reset(){
   stg=sel;S=STAGES[stg];H=S.H;START.x=S.start;START.y=H-110;GOAL.x=S.goal[0];GOAL.y=S.goal[1];
-  Object.assign(b,{held:false,fly:null,star:0,guard:0,x:START.x,y:START.y,a:S.a??.35});
+  Object.assign(b,{held:false,fly:null,star:0,guard:0,bumped:0,x:START.x,y:START.y,a:S.a??.35});
   back2=0;bumps=0;sT=0;gT=0;mT=0;ride=0;slipped=false;back=null;camY=H-viewH;rollN=rollD=0;rollT=-9;
   used=new Set();boom={};scare=null;boxKind={};balls=[{x:S.start,y:H-215,r:19,vx:0,vy:0,rot:0,pass:0}];
   look=null;hearts=MAXH;gauge=gMax;got=S.hearts.map(()=>false);markLevels();
@@ -1258,7 +1259,7 @@ function push(mx,my,px,py,soft){
   b.x+=mx;b.y+=my;const m=Math.hypot(mx,my);if(!m)return;
   const ux=mx/m,uy=my/m,v=b.vx*ux+b.vy*uy;
   if(v<0){b.vx-=ux*v*1.35;b.vy-=uy*v*1.35;
-    if(!soft&&-v>35&&!spinning&&b.safe<=0&&b.star<=0&&b.cry<=0&&state==='play')wallHit(px,py)} // そっと触れた分・回っている間は数えない
+    if(!soft&&-v>35&&!spinning&&!(b.bumped>0)&&b.safe<=0&&b.star<=0&&b.cry<=0&&state==='play')wallHit(px,py)} // そっと触れた分・回っている間は数えない
 }
 const popAt=(x,y,text,life=.9)=>pops.push({x:Math.max(60,Math.min(W-60,x)),y,life,text});
 function wallHit(px,py){
@@ -1442,7 +1443,7 @@ function update(dt){
   if(state==='play'&&!b.fly&&flipAt()<.5&&b.cry<=0&&!b.sleep&&!scare&&Math.hypot(balls[0].x-GOAL.x,balls[0].y-GOAL.y)<(S.reach||75))clear(); // ボールが届いたらクリア
   if(state==='over'){winT+=dt;if(winT<=dt*1.5)result('ハートがなくなった…',`壁にコツン ${bumps}回`,`${stg+1}面の最初から`);if(winT>1.7)$('result').hidden=false}
   if(state==='win'){winT+=dt;b.excite=1;if(winT>1.1)$('result').hidden=false;legs.forEach(l=>{l.phase='idle';l.c=.35+.35*Math.max(0,Math.sin(t*9+(l.side>0?Math.PI:0)))})}
-  b.cry=Math.max(0,b.cry-dt);b.safe=Math.max(0,b.safe-dt);b.guard=Math.max(0,b.guard-dt);
+  b.bumped=Math.max(0,(b.bumped||0)-dt);b.cry=Math.max(0,b.cry-dt);b.safe=Math.max(0,b.safe-dt);b.guard=Math.max(0,b.guard-dt);
   b.flap+=((state==='win'?1:0)-b.flap)*Math.min(1,dt*6);
   b.headV+=(-b.head*90-b.headV*9-b.w*14)*dt;b.head+=b.headV*dt;
   const pushing=legs.reduce((s,l)=>s+(l.phase==='push'?.5:l.phase==='bend'?-.25*l.c:0),0);
