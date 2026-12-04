@@ -1,0 +1,151 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f9f6ec"><title>ツンデレねこ</title><style>
+html,body{margin:0;height:100%;background:#f9f6ec;color:#403a36;font-family:"Hiragino Maru Gothic ProN",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+#say{height:2em;font-size:20px;line-height:2em;transition:opacity .4s;opacity:0}
+#say.on{opacity:1}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+#cat{all:unset;cursor:pointer;width:min(100vw,72vh,600px);aspect-ratio:1;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#feed{background:none;border:3px solid #403a36;border-radius:999px;padding:10px 34px;font-size:17px}
+#cat:focus-visible,#feed:focus-visible{outline:2px dashed #8a817a}
+svg{width:100%;height:100%;display:block}
+#all{transition:opacity .7s}
+#flip{transform-origin:300px 185px;transition:transform .16s ease-in}
+#flip.thin{transform:scaleX(.08)}
+#head{transition:transform .6s ease-in-out}
+#breath{transform-origin:300px 505px;animation:br 4.2s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.008,1.018)}}
+#tip{transform-origin:457px 435px}
+#tip.pat{animation:pat .9s ease-in-out}
+@keyframes pat{0%,100%{transform:rotate(0)}25%{transform:rotate(42deg)}45%{transform:rotate(6deg)}65%{transform:rotate(34deg)}}
+.pupil{transition:transform .18s ease-out}
+#leave{transition:transform 1.8s ease-in-out}
+</style></head><body>
+<div id="say" role="status" aria-live="polite"></div>
+<button id="cat" aria-label="ねこにさわる"><svg viewBox="0 0 600 600"><g fill="none" stroke="#403a36" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><g id="all"><g id="breath"><path d="M255 255 C230 310 175 380 182 450 C188 500 235 495 300 495 C365 495 412 500 418 450 C425 380 370 310 345 255 Z" class="bd" fill="#f9f6ec" stroke="none"/><ellipse cx="340" cy="400" rx="45" ry="55" fill="#c9d1d3" stroke="none" opacity=".8"/><path d="M255 255 C230 310 175 380 182 450 C188 500 235 495 300 495 C365 495 412 500 418 450 C425 380 370 310 345 255 Z" class="bd"/><path d="M300 480 C310 535 420 530 450 490 C465 470 460 452.5 457 435" /><path d="M457 435 C453.75 417.5 452.5 400 475 380" id="tip"/><g id="head"><g id="flip"><g id="away"><g transform="translate(300,185) scale(-.92,.92)" stroke-width="9.782608695652174"><path d="M-95 -35 L-102 -132 Q-60 -117 -36 -85 Q0 -96 36 -85 Q60 -117 102 -132 L95 -35 C130 15 110 85 0 85 C-110 85 -130 15 -95 -35 Z" fill="#f9f6ec"/><clipPath id="bk"><path d="M-95 -35 L-102 -132 Q-60 -117 -36 -85 Q0 -96 36 -85 Q60 -117 102 -132 L95 -35 C130 15 110 85 0 85 C-110 85 -130 15 -95 -35 Z"/></clipPath><g clip-path="url(#bk)"><ellipse cx="-88" cy="-98" rx="52" ry="66" transform="rotate(35 -88 -98)" fill="#e3cdac" stroke="none"/></g><path d="M-95 -35 L-102 -132 Q-60 -117 -36 -85 Q0 -96 36 -85 Q60 -117 102 -132 L95 -35 C130 15 110 85 0 85 C-110 85 -130 15 -95 -35 Z"/></g></g><g id="look" style="display:none"><g transform="translate(300,185) rotate(-5) scale(.92)" stroke-width="9.782608695652174"><path d="M-95 -35 L-102 -132 Q-60 -117 -36 -85 Q0 -96 36 -85 Q60 -117 102 -132 L95 -35 C130 15 110 85 0 85 C-110 85 -130 15 -95 -35 Z" fill="#f9f6ec"/><clipPath id="fr"><path d="M-95 -35 L-102 -132 Q-60 -117 -36 -85 Q0 -96 36 -85 Q60 -117 102 -132 L95 -35 C130 15 110 85 0 85 C-110 85 -130 15 -95 -35 Z"/></clipPath><g clip-path="url(#fr)"><ellipse cx="-88" cy="-98" rx="52" ry="66" transform="rotate(35 -88 -98)" fill="#e3cdac" stroke="none"/></g><path d="M-95 -35 L-102 -132 Q-60 -117 -36 -85 Q0 -96 36 -85 Q60 -117 102 -132 L95 -35 C130 15 110 85 0 85 C-110 85 -130 15 -95 -35 Z"/><path d="M-80 -2 L-32 -2" /><path class="pupil" d="M-67 0 A11 14 0 0 0 -45 0 Z" fill="#403a36" stroke="none"/><path d="M4 -2 L52 -2" /><path class="pupil" d="M17 0 A11 14 0 0 0 39 0 Z" fill="#403a36" stroke="none"/><path d="M-23 26 L-14 34 L-5 26 M-14 34 L-14 42 M-26 51 L-14 46 L-2 51" /></g></g></g></g></g></g><g id="bowl" style="display:none"><g id="food" fill="#b98f65" stroke="none"><circle cx="112" cy="473" r="13"/><circle cx="137" cy="466" r="14"/><circle cx="163" cy="470" r="13"/><circle cx="185" cy="476" r="10"/></g><path d="M80 478 Q145 494 210 478 L194 515 Q145 530 96 515 Z" fill="#f9f6ec"/></g><g id="leave" style="display:none"><path d="M720 470 C660 480 600 470 575 435 C555 405 560 375 590 355" /></g></g></svg></button>
+<button id="feed">ごはん</button>
+<script>
+// ---- 調整する数値（秒など） ----
+const CLOSE_DAYS=3;          // この日数開くと「仲良し」
+const HUNGRY_HOURS=3;        // 食べてからこの時間でおなかがすく
+const ASK_AFTER=10;          // 開いてから「おなか」と言うまで
+const ASK_WAIT=45;           // 応えないと拗ねるまで
+const SULK_WAIT=45;          // 拗ねが自然に直るまで
+const LATER_WAIT=15;         // 「あとで」をそっとしておく時間
+const GONE_WAIT=25;          // 出て行ってから戻るまで
+
+const $=i=>document.getElementById(i);
+const q=new URLSearchParams(location.search), TEST=q.has('days')||q.has('hungry');
+const KEY='tsundere-neko';
+let save={days:0,lastDay:'',lastFed:0,sulk:false,gone:false};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{if(TEST)return;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+function countDay(){const d=new Date().toDateString();if(d!==save.lastDay){save.lastDay=d;save.days++;store()}}
+countDay();
+if(q.has('days'))save.days=+q.get('days');
+if(q.has('hungry'))save.lastFed=0;
+const close=()=>save.days>=CLOSE_DAYS;
+const hungry=()=>Date.now()-save.lastFed>HUNGRY_HOURS*3600e3;
+
+// state: away=背中 look=振り向き later=あとで eat=食事 gone=不在
+let state='away', patted=false, nagged=false, asking=false, busy=false, faceNow='away';
+const T={};  // 名前つきタイマー（同じ名前は上書き）
+const after=(n,sec,f)=>{clearTimeout(T[n]);T[n]=setTimeout(f,sec*1000)};
+const stop=(...n)=>n.forEach(k=>{clearTimeout(T[k]);delete T[k]});
+function say(t,sec=3){const s=$('say');s.textContent=t;s.classList.add('on');after('say',sec,()=>s.classList.remove('on'))}
+const eyes=x=>document.querySelectorAll('.pupil').forEach(p=>p.style.transform=`translateX(${x}px)`);
+function pat(){const t=$('tip');t.classList.remove('pat');t.getBoundingClientRect();t.classList.add('pat')}
+function show(name){faceNow=name;$('away').style.display=name==='away'?'':'none';$('look').style.display=name==='look'?'':'none'}
+function turn(name,done){
+  if(faceNow===name){done&&done();return}
+  busy=true;$('flip').classList.add('thin');
+  after('turn',.17,()=>{show(name);$('flip').classList.remove('thin');after('turn',.18,()=>{busy=false;done&&done()})});
+}
+function lookBack(word){
+  stop('eye1','eye2','eye3','away');state='look';patted=false;eyes(0);
+  turn('look',()=>{
+    if(word)say(word);
+    after('eye1',.7,()=>eyes(-13));after('eye2',2.1,()=>eyes(0));after('eye3',3,()=>eyes(13));
+    after('away',close()?7:4.3,goAway);
+  });
+}
+function goAway(){
+  stop('eye1','eye2','eye3','away');state='away';patted=false;
+  turn('away',()=>after('tail',1.1,pat));
+}
+function startLater(word){
+  goAway();state='later';nagged=false;say(word);
+  after('later',LATER_WAIT,()=>{pat();after('later',1.2,()=>lookBack('……ん。'))});
+}
+function leave(){
+  stop('later','away','tail','ask','askWait','sulk','eye1','eye2','eye3','turn');
+  state='gone';asking=false;busy=false;save.gone=true;store();
+  $('say').classList.remove('on');
+  $('flip').classList.remove('thin');
+  const l=$('leave');l.style.transition='none';l.style.transform='translateX(-140px)';l.style.display='';l.getBoundingClientRect();l.style.transition='';
+  $('all').style.opacity=0;
+  after('gone',.9,()=>l.style.transform='translateX(160px)');   // しっぽが画面の外へ
+  after('back',GONE_WAIT,comeBack);
+}
+function comeBack(){
+  const l=$('leave');l.style.transform='translateX(-45px)';        // しっぽの先だけ見える
+  after('back',3,()=>{
+    l.style.display='none';show('away');$('all').style.opacity=1;
+    save.gone=false;store();state='away';
+    after('back',1.2,()=>lookBack('……べつに。'));
+    scheduleAsk();
+  });
+}
+function scheduleAsk(){
+  after('ask',ASK_AFTER,()=>{
+    if(!hungry()||save.sulk)return;
+    if(state!=='away'||busy)return scheduleAsk();
+    asking=true;pat();say('……おなか。',6);
+    after('askWait',ASK_WAIT,()=>{asking=false;save.sulk=true;store();goAway();say('……もういい。')});
+  });
+}
+function forgive(word){save.sulk=false;store();stop('sulk');lookBack(word)}
+function feed(){
+  if(state==='gone'||state==='eat'||busy)return;
+  if(!hungry()){if(state!=='later'){pat();say('……いまはいい。')}return}
+  const wasSulk=save.sulk;
+  stop('later','away','tail','ask','askWait','sulk','eye1','eye2','eye3');
+  asking=false;state='eat';patted=false;save.lastFed=Date.now();save.sulk=false;store();
+  $('say').classList.remove('on');
+  $('bowl').style.display='';$('food').style.opacity=1;eyes(0);
+  after('eat',.8,()=>turn('look',()=>{
+    const h=$('head');let n=0;
+    const bds=document.querySelectorAll('.bd'), flat=bds[0].getAttribute('d');
+    const neck=d=>bds.forEach(b=>b.setAttribute('d',d));
+    neck(flat.replace(' Z',' C325 225 275 225 255 255 Z'));
+    const bite=()=>{
+      if(n===6){h.style.transform='';after('eat',.8,()=>{neck(flat);
+        $('bowl').style.display='none';state='look';
+        lookBack(wasSulk?'……ゆるす。':'……まあまあ。');});return}
+      h.style.transform=n%2?'translate(-120px,150px) rotate(-14deg)':'translate(-125px,170px) rotate(-18deg)';
+      $('food').style.opacity=1-n/6;n++;after('eat',.7,bite);
+    };
+    bite();
+  }));
+}
+$('feed').addEventListener('click',feed);
+$('cat').addEventListener('click',()=>{
+  if(state==='gone'||state==='eat'||busy)return;
+  if(state==='look'){startLater('……あとで。')}
+  else if(state==='later'){
+    if(!nagged){nagged=true;pat();say('……あとでって言った。');after('later',LATER_WAIT,()=>lookBack('……ん。'))}
+    else leave();
+  }
+  else if(save.sulk){pat();if(!T.sulk)after('sulk',6,()=>forgive('……なに。'))}
+  else if(close()||patted){lookBack()}
+  else{patted=true;pat();after('pat',8,()=>patted=false)}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)countDay()});
+
+// ---- 開いたとき ----
+if(save.gone){
+  save.gone=false;store();
+  if(Math.random()<.5){show('look');state='look';after('away',5,goAway)}   // 何事もなかったように
+}
+if(save.sulk)after('heal',SULK_WAIT,()=>{if(save.sulk&&state==='away')forgive('……べつに、怒ってない。')});
+scheduleAsk();
+</script></body></html>
