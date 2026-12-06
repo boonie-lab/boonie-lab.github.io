@@ -14,7 +14,8 @@ svg{width:100%;height:100%;display:block}
 <button id="cat" aria-label="ねこにさわる（長押しもできる）"><svg id="stage" viewBox="40 40 520 520"></svg></button>
 <div class="row"><button id="feed">ごはん</button><button id="play">じゃらす</button></div>
 <script>
-// ツンデレねこ 第3版（2026-12-06）：触るたびに変わる反応・昼寝・夜のつつき3段階・寝顔ω・香箱
+// ツンデレねこ 第4版（2026-12-07）：きげん（仲良しだけど気まぐれ）・寝ているときのツン反応・そっとなでる・香箱からじゃれてゴロン
+// （第3版：触るたびに変わる反応・昼寝・夜のつつき・寝顔ω・香箱）
 const INK='#403a36',BG='#f9f6ec',LW=9;
 const $=i=>document.getElementById(i);
 const r1=v=>Math.round(v*10)/10;
@@ -201,7 +202,7 @@ const A={
 };
 // 素に戻る顔
 let blankV=2;const BLANKS=[{eyes:'flat',mouth:'none'},{eyes:'dot',mouth:'none'},{eyes:'dot',mouth:'small'}];
-function playMore(t){ // じゃれる：ツンのまま片足→だんだん回数が増える→ゴロン→仰向けで両足
+function playMore(t,toLoaf){ // じゃれる：ツンのまま片足→だんだん回数が増える→ゴロン→仰向けで両足（toLoaf：終わったら香箱に戻る）
   const ROLL=10,LIE=ROLL+.45,STOP=LIE+4;
   if(t<ROLL){
     const tx=150+70*Math.sin(t*2.1),ty=292+16*Math.sin(t*4.2);
@@ -227,7 +228,8 @@ function playMore(t){ // じゃれる：ツンのまま片足→だんだん回�
   const j=env(t,BLANK,BLANK+.07,BLANK+.38,BLANK+.45);
   if(t<BLANK+.45){o.cx=j*6*Math.sin(t*75);o.eyes=BLANKS[blankV].eyes;o.mouth=BLANKS[blankV].mouth;o.whisk='normal';return o;}   // ぶるっ
   const still=t<BLANK+.85;   // 座った直後は一瞬、真顔のまま
-  return F({eyes:still?BLANKS[blankV].eyes:fBlink(t),ha:-12*ramp(t,BLANK+.9,BLANK+1.3),mouth:still?BLANKS[blankV].mouth:'small',say:t>BLANK+1.1&&t<BLANK+3.9?'……べ、べつに…':''});}
+  const fin={eyes:still?BLANKS[blankV].eyes:fBlink(t),ha:-12*ramp(t,BLANK+.9,BLANK+1.3),mouth:still?BLANKS[blankV].mouth:'small',say:t>BLANK+1.1&&t<BLANK+3.9?'……べ、べつに…':''};
+  return toLoaf?{...restLoaf(t),...fin}:F(fin);}
 // 歩き1回分：from→to（画面の横位置）、大きさ c0→c1。最後の1割はゆっくり止まる
 function walkSeg(t,dur,dir,from,to,c0,c1){const p=cl(t/dur),q=p<.85?p/.85*.85:.85+.15*sm((p-.85)/.15);
   const cs=c0+(c1-c0)*q,hsc=.88+(.92-.88)*cl((cs-.7)/.3);
@@ -240,8 +242,9 @@ function sitDown(t,o,look,dir){ // 止まって、ちらっと見て、くるっ
 
 /* ================= ゲーム（第3版） ================= */
 // ---- 調整する数値（秒など） ----
-const CLOSE_DAYS=3;          // この日数開くと「仲良し」
-const HUNGRY_HOURS=3;        // 食べてからこの時間でおなかがすく
+const MOOD_MIN=25*60,MOOD_MAX=60*60; // きげんが続く長さ（秒）。過ぎると、また決まりなおす
+const MOOD_P=[.35,.4,.25];   // きげんの出やすさ：ごきげん／ふつう／ごきげんななめ
+const HUNGRY_HOURS=3;       // 食べてからこの時間でおなかがすく
 const ASK_AFTER=10;          // 開いてから「おなか」と言うまで
 const ASK_WAIT=45;           // 応えないと拗ねるまで
 const SULK_WAIT=45;          // 拗ねが自然に直るまで
@@ -258,7 +261,7 @@ const POKE_RESET=60;         // 寝ているところをつつく回数を数え
 const LOAF_WAIT=45;          // 香箱で放っておくと、また寝る／離れるまで（秒）
 const LOAF_TAPS=5;           // 香箱でこれだけ触ると「もう、ねる」
 
-const q=new URLSearchParams(location.search), TEST=q.has('days')||q.has('hungry')||q.has('night')||q.has('nap')||q.has('loaf');
+const q=new URLSearchParams(location.search), TEST=q.has('days')||q.has('hungry')||q.has('night')||q.has('nap')||q.has('loaf')||q.has('mood');
 const KEY='tsundere-neko';
 let save={days:0,lastDay:'',lastFed:0,sulk:false,gone:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -267,7 +270,15 @@ function countDay(){const d=new Date().toDateString();if(d!==save.lastDay){save.
 countDay();
 if(q.has('days'))save.days=+q.get('days');
 if(q.has('hungry'))save.lastFed=0;
-const close=()=>save.days>=CLOSE_DAYS;
+// ---- きげん：仲良しが前提。ごきげん(0)／ふつう(1)／ごきげんななめ(2)。しばらく続いて、また変わる ----
+const MOODS=['good','normal','bad'];
+let mood='normal',moodUntil=0;
+function rollMood(){
+  let x=Math.random(),i=0;for(;i<2;i++){x-=MOOD_P[i];if(x<0)break;}
+  mood=MOODS[i];moodUntil=Date.now()+(MOOD_MIN+Math.random()*(MOOD_MAX-MOOD_MIN))*1000;}
+if(q.has('mood')){const v=q.get('mood');mood=MOODS.includes(v)?v:MOODS[+v]||'normal';moodUntil=Infinity;}else rollMood();
+const mi=()=>{if(Date.now()>moodUntil)rollMood();return MOODS.indexOf(mood);};   // 今のきげん（時間がたっていたら決めなおす）
+function moodUp(){if(q.has('mood'))return;mood=mood==='bad'?'normal':(mood==='normal'&&Math.random()<.5?'good':mood);}   // ごはんでごきげんが少し上がる
 const hungry=()=>Date.now()-save.lastFed>HUNGRY_HOURS*3600e3;
 const isNight=()=>{if(q.has('night'))return q.get('night')==='1';const h=new Date().getHours();return h>=NIGHT_FROM||h<NIGHT_TO;};
 
@@ -281,7 +292,7 @@ function hideSay(){stop('say');$('say').classList.remove('on')}
 // ---- 描く（毎コマ） ----
 let G=performance.now()/1000;           // 経過秒
 let cur={fn:()=>({}),t0:G,follow:false,fy:.45};
-let patT=-99,oneT=-99,oneLen=1.4,lookT0=G,actSay='';
+let patT=-99,lookT0=G,actSay='';
 function setPose(fn,opt={}){cur={fn,t0:G,follow:!!opt.follow,fy:opt.followY??.45};}
 function run(fn,dur,done,opt){setPose(fn,opt);after('seg',dur,done||(()=>{}));}
 const tipNow=()=>patC((G-patT)/.9);
@@ -306,9 +317,22 @@ let face='back';   // back=後ろ姿 turn=後ろ姿で顔だけ振り返り fron
 const restBack=t=>({tip:tipNow()});
 const restTurn=t=>{const u=G-lookT0;return{faceOn:true,eyes:fBlink(G),px:-13*env(u,.6,.78,2,2.18)+13*env(u,2.9,3.08,98,99),tip:tipNow()};};
 const restFront=t=>F({eyes:fBlink(G),tip:tipNow()});
-// 寝顔は閉じ目＋ω。つつくと片目だけあけて、口は小さく結ぶ
-const restSleep=t=>{const one=G-oneT<oneLen;return{pose:'sleep',faceOn:true,eyes:one?'one':'close',mouth:one?'small':'w',breathAmp:2.2,breathPer:5.2};};
-const restLoaf=t=>({pose:'loaf',faceOn:true,eyes:blink(G,5.5)?'close':(close()?'narrow':'jito'),mouth:'small',breathPer:5,tip:patC(((G+2)%8-4)/.9)});
+// 寝顔は閉じ目＋ω。つつかれたときの反応（sleepFx）：one=片目をあける／glare=片目でにらむ／talk=寝言でツン／mumble=寝言／ignore=耳がピクッ／tail=しっぽぺしっ／roll=寝返り
+// なでられている間（petting）は、寝息が深くなって、頭をあずけてゴロゴロ
+let sleepFx={k:'',t:-99,len:1,from:1},sleepDir=1,petting=false,petT=-99,petEnd=-99;
+const restSleep=t=>{
+  const u=G-sleepFx.t,k=u>=0&&u<sleepFx.len?sleepFx.k:'',p=cl(u/sleepFx.len);
+  const pk=petting?ramp(G-petT,0,.8):(G-petEnd<1.4?1-ramp(G-petEnd,0,1.4):0);
+  const o={pose:'sleep',faceOn:true,eyes:'close',mouth:'w',breathAmp:2.2+1.6*pk,breathPer:5.2-1.6*pk,fx:sleepDir,
+    ha:6*pk,hy:2*pk,cx:.7*pk*Math.sin(G*58),tip:22*Math.sin(G*1.6)*pk};
+  if(k==='one'||k==='glare'){o.eyes='one';o.mouth=k==='glare'?'normal':'small';}
+  else if(k==='talk'){o.mouth='normal';o.ha=-2;}
+  else if(k==='mumble'){o.hy=2;o.ha=3*Math.sin(u*9);}
+  else if(k==='ignore'){o.mouth='small';o.ears=p<.3?'ika':'up';o.ha=3.5*Math.sin(u*38)*(1-p);}
+  else if(k==='tail'){o.mouth='small';o.tip=70*Math.max(0,Math.sin(u*13))*(1-p);}
+  else if(k==='roll'){const f=sleepFx.from*Math.cos(p*Math.PI);o.fx=f>=0?Math.max(.05,f):Math.min(-.05,f);o.rot=6*Math.sin(p*Math.PI);o.mouth='small';}
+  return o;};
+const restLoaf=t=>({pose:'loaf',faceOn:true,eyes:blink(G,5.5)?'close':(mood==='bad'?'jito':'narrow'),mouth:'small',breathPer:5,tip:patC(((G+2)%8-4)/.9)});
 function setRest(){setPose(face==='front'?restFront:face==='turn'?restTurn:restBack);}
 
 // ---- 向きの切りかえ ----
@@ -340,39 +364,43 @@ function fadeTo(fn,done){   // 寝る・起きるときは、ふっと入れか�
 }
 
 // ---- 触るたびに変わる反応（台詞＋顔のセット） ----
-// tier: cold=仲良し前／warm=仲良し。w=出やすさ。kind:'later'は「あとで」（いったん向こうを向いて、あとで戻る）
+// w=[ごきげん,ふつう,ごきげんななめ]のときの出やすさ（0は出ない）。kind:'later'は「あとで」（いったん向こうを向いて、あとで戻る）
 // eyes/mouth/ha（頭の傾き）/hy（頭の上下）/px（黒目の向き）で顔をつくる。口は normal=への字 straight=まっすぐ w=ω small=小さく結ぶ
 const REACT=[
-  {id:'nani',tier:'cold',say:'……なに。',eyes:'jito',mouth:'normal',ha:-3,hy:-2,w:3},
-  {id:'sawatta',tier:'cold',say:'……さわった？',eyes:'round',mouth:'small',ha:4,w:2},
-  {id:'betsuni',tier:'cold',say:'……べつに、いいけど。',eyes:'jito',mouth:'straight',px:-12,ha:-5,w:2},
-  {id:'fun',tier:'cold',say:'……ふん。',eyes:'flat',mouth:'normal',hy:-5,ha:5,w:2},
-  {id:'dots',tier:'cold',say:'……。',eyes:'dot',mouth:'none',w:1.5},
-  {id:'later1',tier:'cold',say:'……あとで。',kind:'later',eyes:'jito',mouth:'small',px:12,w:2.5},
-  {id:'n',tier:'warm',say:'……ん。',eyes:'jito',mouth:'small',ha:4,w:3},
-  {id:'naani',tier:'warm',say:'……なあに。',eyes:'round',mouth:'w',ha:6,w:2.5},
-  {id:'shouganai',tier:'warm',say:'……しょうがないな。',eyes:'narrow',mouth:'small',ha:-4,w:2},
-  {id:'mouchotto',tier:'warm',say:'……もうちょっと。',eyes:'close',mouth:'w',ha:12,hy:3,w:2},
-  {id:'kyou',tier:'warm',say:'……きょうは、さわっていいよ。',eyes:'narrow',mouth:'w',ha:8,hy:2,w:1.5},
-  {id:'betsuni2',tier:'warm',say:'……べつに、いいけど。',eyes:'jito',mouth:'normal',ha:-4,w:1.5},
-  {id:'fufu',tier:'warm',say:'……ふふ。',eyes:'close',mouth:'w',ha:5,w:1.5},
-  {id:'later2',tier:'warm',say:'……あとで。',kind:'later',eyes:'jito',mouth:'normal',px:12,w:1}
+  {id:'nani',say:'……なに。',eyes:'jito',mouth:'normal',ha:-3,hy:-2,w:[1,3,3]},
+  {id:'sawatta',say:'……さわった？',eyes:'round',mouth:'small',ha:4,w:[1,2,2]},
+  {id:'betsuni',say:'……べつに、いいけど。',eyes:'jito',mouth:'straight',px:-12,ha:-5,w:[.5,2,3]},
+  {id:'fun',say:'……ふん。',eyes:'flat',mouth:'normal',hy:-5,ha:5,w:[.3,1.5,3]},
+  {id:'dots',say:'……。',eyes:'dot',mouth:'none',w:[.5,1.5,2.5]},
+  {id:'urusai',say:'……うるさい。',eyes:'tsuri',mouth:'small',ha:-3,w:[0,.6,2]},
+  {id:'shiranai',say:'……しらない。',eyes:'jito',mouth:'small',px:12,ha:-5,w:[0,.8,2]},
+  {id:'mushi',say:'',eyes:'flat',mouth:'none',hy:-2,px:12,w:[0,1,2.5]},
+  {id:'later1',say:'……あとで。',kind:'later',eyes:'jito',mouth:'small',px:12,w:[.5,2,3]},
+  {id:'n',say:'……ん。',eyes:'jito',mouth:'small',ha:4,w:[3,3,1]},
+  {id:'naani',say:'……なあに。',eyes:'round',mouth:'w',ha:6,w:[3,2.5,.5]},
+  {id:'shouganai',say:'……しょうがないな。',eyes:'narrow',mouth:'small',ha:-4,w:[2,2,1]},
+  {id:'mouchotto',say:'……もうちょっと。',eyes:'close',mouth:'w',ha:12,hy:3,w:[3,1.5,0]},
+  {id:'kyou',say:'……きょうは、さわっていいよ。',eyes:'narrow',mouth:'w',ha:8,hy:2,w:[2.5,1,0]},
+  {id:'betsuni2',say:'……べつに、いいけど。',eyes:'jito',mouth:'normal',ha:-4,w:[1,1.5,1]},
+  {id:'fufu',say:'……ふふ。',eyes:'close',mouth:'w',ha:5,w:[3,1,0]},
+  {id:'later2',say:'……あとで。',kind:'later',eyes:'jito',mouth:'normal',px:12,w:[1,1,.5]}
 ];
 let lastReact='';
+function wpick(pool,m){   // 重みつきで1つ選ぶ（m=きげんの番号）
+  let x=Math.random()*pool.reduce((a,r)=>a+r.w[m],0),pick=pool[pool.length-1];
+  for(const r of pool){x-=r.w[m];if(x<=0){pick=r;break;}}return pick;}
 function pickReact(allowLater=true){
-  const tier=close()?'warm':'cold';
-  const pool=REACT.filter(r=>r.tier===tier&&(allowLater||r.kind!=='later')&&r.id!==lastReact);   // 直前と同じは出さない
-  let x=Math.random()*pool.reduce((a,r)=>a+r.w,0),pick=pool[pool.length-1];
-  for(const r of pool){x-=r.w;if(x<=0){pick=r;break;}}
-  lastReact=pick.id;return pick;
+  const m=mi();
+  const pool=REACT.filter(r=>r.w[m]>0&&(allowLater||r.kind!=='later')&&r.id!==lastReact);   // 直前と同じは出さない
+  const pick=wpick(pool,m);lastReact=pick.id;return pick;
 }
 function showReaction(r){   // 今の向きのまま、顔と台詞を出す
   stop('away','w1','w2','rx');hideSay();state='look';patted=false;
   const base=face==='front'?restFront:restTurn,d=r.dur||2.8;
   setPose(t=>{const e=env(t,0,.2,d-.5,d);
     return{...base(t),eyes:r.eyes,mouth:r.mouth,ha:(r.ha||0)*e,hy:(r.hy||0)*e,hx:(r.hx||0)*e,...(r.px!==undefined?{px:r.px}:{})};});
-  say(r.say,d-.1);
-  after('rx',d,()=>{if(state!=='look')return;setRest();after('away',close()?5:3,goAway);});
+  if(r.say)say(r.say,d-.1);
+  after('rx',d,()=>{if(state!=='look')return;setRest();after('away',[5,4,3][mi()],goAway);});
 }
 function turnReact(){       // 後ろ向きのとき：こっちを向いて、反応する
   const r=pickReact(false);
@@ -387,7 +415,7 @@ let state='away',patted=false,nagged=false,asking=false,napping=false;
 function lookBack(word){
   stop('away','w1','w2','rx');state='look';patted=false;
   const go=()=>{lookT0=G;setRest();if(word)say(word);
-    after('away',close()?7:4.3,goAway);
+    after('away',[7,5.5,4.3][mi()],goAway);
     if(word==='……ん。'){          // 待てた人には、少しずつ心を開く
       after('w1',4,()=>say('……なに。'));
       after('w2',12,()=>say('……いいけど。'));
@@ -442,14 +470,14 @@ function feed(){
   if(!hungry()){if(state!=='later'){pat();say('……いまはいい。')}return}
   const wasSulk=save.sulk;
   stop('later','away','tail','ask','askWait','sulk','w1','w2','idle','rx');
-  asking=false;state='eat';patted=false;save.lastFed=Date.now();save.sulk=false;store();hideSay();
+  asking=false;state='eat';patted=false;save.lastFed=Date.now();save.sulk=false;moodUp();store();hideSay();
   faceTo('front',()=>run(t=>eatV(t,{hx:-85,hy:140,ha:-12,cx:216,rim:400,round:true,word:wasSulk?'……ゆるす。':'……まあまあ。'}),9,
     ()=>lookBack(),{follow:true,followY:.15}));
 }
 let playN=0,playLast=-1e9;
 function jarasu(){
   if(state==='sleep')return sleepPoke();
-  if(state==='loaf')return leaveLoaf(jarasu);
+  if(state==='loaf')return loafPlay();
   if(!canAct())return;
   if(state==='later'){pat();say('……あとで。');return}
   if(G-playLast>PLAY_RESET)playN=0;
@@ -461,11 +489,11 @@ function jarasu(){
     lookBack(wasSulk?'……べつに、怒ってない。':'');},{follow:!full}));
 }
 function longPress(){
-  if(state==='sleep')return sleepPoke();
+  if(state==='sleep')return sleepPet();
   if(state==='loaf')return loafPet();
   if(!canAct())return;
   stop('later','away','tail','w1','w2','idle','rx');hideSay();state='act';
-  if(close())return faceTo('front',()=>run(A.goro.f,5,()=>lookBack()));             // 仲良し：ゴロゴロ
+  if(Math.random()<[.95,.6,.1][mi()])return faceTo('front',()=>run(A.goro.f,5,()=>lookBack()));   // ごきげんだとゴロゴロ。ななめだと怒る・嫌がる
   if(face==='front'){const f=Math.random()<.5?A.angryA:A.angryB;return run(f.f,5.4,goAway,{follow:true});}  // 前向き：怒る
   faceTo('back',()=>run(A.iya.f,8.2,()=>{state='away';setRest();after('tail',1,pat);scheduleIdle();}));     // 後ろ向き：嫌がる
 }
@@ -484,37 +512,65 @@ function idleAct(){   // そっとしておくと、昼寝・あくび・毛づ�
 // ---- 寝る・起きる・香箱 ----
 function goSleep(nap){
   stop('idle','ask','askWait','away','w1','w2','later','tail','sulk','heal','rx','nap','loaf');asking=false;
-  state='sleep';face='back';napping=!!nap;pokeN=0;hideSay();fadeTo(restSleep);
+  state='sleep';face='back';napping=!!nap;pokeN=0;petting=false;sleepFx.t=-99;hideSay();fadeTo(restSleep);
   if(nap)after('nap',NAP_MIN+Math.random()*(NAP_MAX-NAP_MIN),napEnd);
 }
-function wake(){state='away';face='back';fadeTo(restBack,()=>{scheduleAsk();scheduleIdle();});}
-function wakeToFront(){     // 昼にしつこくされて起きる：前向きに座って、少ししたら後ろを向く
-  fadeTo(restFront,()=>{face='front';state='look';lookT0=G;after('away',4,goAway);scheduleAsk();});
-}
+function wake(){petting=false;state='away';face='back';fadeTo(restBack,()=>{scheduleAsk();scheduleIdle();});}
 function napEnd(){
   if(state!=='sleep'||!napping)return;
-  if(busy)return after('nap',5,napEnd);
+  if(busy||petting||G-petEnd<3)return after('nap',5,napEnd);
   napping=false;if(isNight())return;wake();
 }
-let pokeN=0,pokeLast=-1e9;
-function sleepPoke(){       // 寝ているところをつつく：1回目 片目→2回目 ひとこと→3回目 起きる
-  if(busy||G-oneT<1)return;
+let pokeN=0,pokeLast=-1e9,pokeNeed=3,pokeLock=0,lastSR='';
+// 寝ているところをつついたときの反応。w=[ごきげん,ふつう,ごきげんななめ]。first=1回目だけ／mid=2回目以降／night=1は夜、0は昼だけ
+// 最後のひとつ前は、ひとこと系（mid）が出やすい。規定の回数（きげんで変わる）つつくと、ひとこと言って起きて、香箱に
+const SLEEPR=[
+  {id:'eye1',k:'one',say:'……。',len:1.4,first:1,w:[3,2,1]},
+  {id:'ignore',k:'ignore',say:'',len:1.8,w:[1,2,3]},
+  {id:'tail',k:'tail',say:'',len:1.9,w:[.5,1.5,3]},
+  {id:'roll',k:'roll',say:'',len:.7,w:[.5,1.5,2.5]},
+  {id:'glare',k:'glare',say:'',len:1.8,w:[.5,1.5,3]},
+  {id:'urusai',k:'talk',say:'……うるさい。',len:2.2,w:[0,.8,3]},
+  {id:'shiranai',k:'talk',say:'……しらない。',len:2.2,w:[0,.8,2.5]},
+  {id:'munya',k:'mumble',say:'……むにゃ。',len:2.2,w:[1,1,.5]},
+  {id:'chotto',k:'one',say:'……ちょっとだけね。',len:2.6,mid:1,w:[2,1.5,0]},
+  {id:'iyoko',k:'one',say:'……いいよ、ここにいて。',len:2.6,mid:1,w:[3,2,0]},
+  {id:'nesoro',k:'one',say:'……もう寝る時間だよ。',len:2.6,mid:1,night:1,w:[0,.5,2.5]},
+  {id:'ima',k:'one',say:'……いま、ねてる。',len:2.6,mid:1,night:0,w:[0,.5,2.5]},
+  {id:'ato',k:'one',say:'……あとで。',len:2.2,mid:1,night:0,w:[0,.5,2]}
+];
+function doSleepFx(e){
+  sleepFx={k:e.k,t:G,len:e.len,from:sleepDir};
+  if(e.k==='roll')sleepDir=-sleepDir;
+  if(e.say)say(e.say,e.len);
+}
+function sleepPoke(){       // 寝ているところをつつく
+  if(busy||petting||G<pokeLock)return;
   if(G-pokeLast>POKE_RESET)pokeN=0;
   pokeN++;pokeLast=G;
-  const night=!napping,warm=close();
-  if(pokeN===1){oneT=G;oneLen=1.4;say('……。',1.6);return;}
-  if(pokeN===2){oneT=G;oneLen=2.6;
-    const l=warm?'……ちょっとだけね。':night?'……もう寝る時間だよ。':(Math.random()<.5?'……いま、ねてる。':'……あとで。');
-    say(l,2.4);return;}
-  pokeN=0;
-  const lines=night?['……なに、ねむれない？',warm?'……いいよ、ここにいて。':'……仕方ないな。']:(warm?['……いいよ、ここにいて。']:['……もう。']);
-  wakeBy(lines,night||warm);
+  const night=!napping,m=mi();
+  if(pokeN===1)pokeNeed=[3,3+(Math.random()<.5?1:0),4+(Math.random()<.5?1:0)][m];
+  if(pokeN>=pokeNeed){pokeN=0;return wakeBy(m===2?['……もう。','……仕方ないな。']:['……なに、ねむれない？','……仕方ないな。']);}
+  const nearEnd=pokeN===pokeNeed-1;
+  let pool=SLEEPR.filter(e=>e.w[m]>0&&e.id!==lastSR&&(!e.mid||pokeN>=2)&&(!e.first||pokeN===1)&&(e.night===undefined||(e.night===1)===night));
+  if(!pool.length)pool=[SLEEPR[0]];
+  const wp=pool.map(e=>({...e,w:e.w.map(v=>v*(nearEnd&&e.mid?2.5:1))}));
+  const e=wpick(wp,m);lastSR=e.id;pokeLock=G+.9;doSleepFx(e);
 }
-function wakeBy(lines,toLoaf){   // ひとこと言って、ゆっくり起きる。夜・仲良しは香箱座り、昼で仲良し前は前向きの座り
-  stop('nap','wk1','wk2');napping=false;busy=true;oneT=G;oneLen=lines.length*1.9+.4;
+function sleepPet(){        // 寝ているネコを、起こさずにそっとなでる（長押し）。ずっとなでていられる
+  if(busy||petting||G<pokeLock)return;
+  if(Math.random()<[0,.15,.45][mi()]){   // ごきげんだけは別。ななめだと、くるっと向こうを向いて寝続ける
+    pokeLock=G+1.2;doSleepFx(SLEEPR.find(e=>e.id==='roll'));
+    say(Math.random()<.5?'……しらない。':'……うるさい。',2.2);return;}
+  petting=true;petT=G;pokeN=0;
+  say(['……すぅ。','……んー。','……ふにゃ。'][Math.floor(Math.random()*3)],2.4);
+}
+function petStop(){if(petting){petting=false;petEnd=G;}}
+function wakeBy(lines){   // ひとこと言って、ゆっくり起きる。起こされたあとは、いつも香箱座り
+  stop('nap','wk1','wk2');napping=false;busy=true;petting=false;sleepFx={k:'one',t:G,len:lines.length*1.9+.4,from:sleepDir};
   say(lines[0],1.8);
   if(lines[1])after('wk1',1.9,()=>say(lines[1],1.8));
-  after('wk2',lines.length*1.9,()=>{busy=false;if(toLoaf)enterLoaf();else wakeToFront();});
+  after('wk2',lines.length*1.9,()=>{busy=false;enterLoaf();});
 }
 function enterLoaf(){
   stop('loaf');state='loaf';face='loaf';loafTaps=0;
@@ -536,8 +592,8 @@ function loafPet(){         // 香箱でなでる：ゴロゴロ。何回か続�
     after('loaf',1.6,()=>{busy=false;state='sleep';face='back';pokeN=0;napping=!isNight();fadeTo(restSleep);
       if(napping)after('nap',NAP_MIN+Math.random()*(NAP_MAX-NAP_MIN),napEnd);});
     return;}
-  const lines=close()?['……ごろ。','……ごろごろ。','……ふふ。']:['……ごろ。','……べつに。','……ん。'];
-  const line=lines[Math.floor(Math.random()*lines.length)],w=close();
+  const w=mood!=='bad',lines=w?['……ごろ。','……ごろごろ。','……ふふ。']:['……ごろ。','……べつに。','……ん。'];
+  const line=lines[Math.floor(Math.random()*lines.length)];
   run(t=>{const a=ramp(t,.1,.6)*(1-ramp(t,3.2,3.8));
     return{...restLoaf(t),eyes:'narrow',mouth:w?'w':'small',ha:7*a,hy:2*a,breathAmp:1+1.4*a,cx:a*.8*Math.sin(t*58),say:t>.4&&t<3.2?line:''};},3.8,
     ()=>{setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
@@ -546,8 +602,33 @@ function leaveLoaf(done){   // 香箱のところへ「ごはん」「じゃら�
   stop('loaf','seg');state='look';
   fadeTo(restFront,()=>{face='front';lookT0=G;after('away',4,goAway);done&&done();});
 }
-function nightCheck(){
+// ---- 香箱のまま、じゃらす：目で追う→まんまる目→おしりフリフリ。3回目はゴロン（終わったら香箱に戻る） ----
+function loafPre(t,roll){
+  const tx=140+40*Math.sin(t*2.1),ty=368+14*Math.sin(t*4.2);
+  const look=ramp(t,.2,.8),keen=ramp(t,3,3.8),wig=ramp(t,4.4,5.6)*(roll?1:.6),on=keen>.45;
+  return{...restLoaf(t),eyes:on?'round':'jito',whisk:on?'forward':'normal',mouth:'small',
+    px:look*(tx-150)/70*12,ha:-4+look*(tx-150)/70*5,hx:-look*5,hy:2*keen,cx:wig*6*Math.sin(t*16),tip:keen*28*Math.sin(t*9),
+    front:toy(tx,ty,10*Math.cos(t*2.1)),
+    say:roll?(t>6.6?'……っ':''):(t>3.8&&t<5.7?'……別に。':'')};
+}
+function loafPlayRoll(t){
+  const R=7.4;
+  if(t<R)return loafPre(t,true);
+  if(t<R+.3){const k=cl((t-R)/.3);return{...loafPre(R,true),fx:Math.max(.05,1-k),rot:-35*k};}   // ゴロン（転がり始め）
+  return playMore(t-(R+.3)+10,true);
+}
+function loafPlay(){
   if(busy)return;
+  if(G-playLast>PLAY_RESET)playN=0;
+  playN++;playLast=G;const full=playN>=PLAY_GORO;if(full)playN=0;
+  const wasSulk=save.sulk;
+  stop('loaf','seg');state='act';hideSay();
+  run(full?loafPlayRoll:(t=>loafPre(t,false)),full?23.8:6.2,()=>{
+    playLast=G;if(wasSulk){save.sulk=false;store();}
+    state='loaf';face='loaf';loafTaps=0;setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
+}
+function nightCheck(){
+  if(busy||petting)return;
   if(state==='sleep'&&!isNight()&&!napping)wake();
   else if(state==='sleep'&&napping&&isNight()){napping=false;stop('nap');}
   else if(state==='away'&&isNight()&&!asking)goSleep();
@@ -557,7 +638,7 @@ function nightCheck(){
 let lpFired=false;
 const catEl=$('cat');
 catEl.addEventListener('pointerdown',()=>{lpFired=false;after('lp',LONG_PRESS,()=>{lpFired=true;longPress();});});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>catEl.addEventListener(ev,()=>stop('lp')));
+['pointerup','pointercancel','pointerleave'].forEach(ev=>catEl.addEventListener(ev,()=>{stop('lp');petStop();}));
 catEl.addEventListener('contextmenu',e=>e.preventDefault());
 catEl.addEventListener('click',()=>{
   if(lpFired){lpFired=false;return}
@@ -570,7 +651,7 @@ catEl.addEventListener('click',()=>{
     else leave();
   }
   else if(save.sulk){pat();if(!T.sulk)after('sulk',6,()=>forgive('……なに。'))}
-  else if(close()||patted){turnReact()}
+  else if(mi()<2||patted){turnReact()}   // ごきげんななめだと、1回目はしっぽだけ
   else{patted=true;pat();after('pat',8,()=>patted=false)}
 });
 $('feed').addEventListener('click',feed);
