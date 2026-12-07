@@ -14,7 +14,8 @@ svg{width:100%;height:100%;display:block}
 <button id="cat" aria-label="ねこにさわる（長押しもできる）"><svg id="stage" viewBox="40 40 520 520"></svg></button>
 <div class="row"><button id="feed">ごはん</button><button id="play">じゃらす</button></div>
 <script>
-// ツンデレねこ 第5版（2026-12-07）：きげんの階段（低→ふつう→高）・時間のあいさつ
+// ツンデレねこ 第6版（2026-12-07）：記録（1日1行）・誕生日
+// （第5版：きげんの階段（低→ふつう→高）・時間のあいさつ）
 // （第4版：きげん・寝ているときのツン反応・そっとなでる・香箱からじゃれてゴロン／第3版：触るたびに変わる反応・昼寝・夜のつつき・寝顔ω・香箱）
 const INK='#403a36',BG='#f9f6ec',LW=9;
 const $=i=>document.getElementById(i);
@@ -266,7 +267,7 @@ const LOAF_TAPS=5;           // 香箱でこれだけ触ると「もう、ねる
 
 const q=new URLSearchParams(location.search), TEST=q.has('days')||q.has('hungry')||q.has('night')||q.has('nap')||q.has('loaf')||q.has('mood')||q.has('hour')||q.has('gap')||q.has('first');
 const KEY='tsundere-neko';
-let save={days:0,lastDay:'',lastFed:0,sulk:false,gone:false,moodLv:1,moodAt:0,moodVar:0,lastSeen:0};
+let save={days:0,lastDay:'',lastFed:0,sulk:false,gone:false,moodLv:1,moodAt:0,moodVar:0,lastSeen:0,born:'',log:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const store=()=>{if(TEST)return;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 function countDay(){const d=new Date().toDateString();if(d!==save.lastDay){save.lastDay=d;save.days++;store()}}
@@ -278,13 +279,29 @@ countDay();
 if(q.has('days'))save.days=+q.get('days');
 if(q.has('hungry'))save.lastFed=0;
 
+// ---- 記録（1日1行）：いつ開いて、何をしたか。あとで「いつもの時間」などに使う。古い分は90日で捨てる ----
+// first=最初に開いた時刻 last=最後に開いていた時刻 opens=開いた回数 feeds=ごはんの時刻 taps=さわった回数 pats=なでた回数（長押し・香箱・寝ているとき）
+// plays=じゃらした回数 nos=嫌がられた・怒られた・しつこいと言われた回数 wakes=夜に起こした回数 secs=開いていた秒数 mood=その日の最後のきげんの段（0低 1ふつう 2高）
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+if(!save.log||typeof save.log!=='object')save.log={};
+function today(){
+  const k=dkey(new Date());let e=save.log[k];
+  if(!e){const n=Date.now();e=save.log[k]={first:n,last:n,opens:0,feeds:[],taps:0,pats:0,plays:0,nos:0,wakes:0,secs:0,mood:1};
+    const ks=Object.keys(save.log).sort();while(ks.length>90)delete save.log[ks.shift()];}
+  return e;}
+// ---- 誕生日：初めて開いた日が誕生日。?born=2026-12-04 を付けて開くと、その日に書きかえて保存する ----
+const bornQ=q.get('born');
+if(bornQ&&/^\d{4}-\d{2}-\d{2}$/.test(bornQ)){save.born=bornQ;store();}
+else if(!save.born){save.born=dkey(new Date());store();}
+const ageDays=()=>Math.floor((new Date(dkey(new Date())+'T00:00:00')-new Date(save.born+'T00:00:00'))/864e5);
+
 // ---- きげんの階段：低(0)→ふつう(1)→高(2)。なでると上がる／放っておくと「ふつう」へ戻る／しつこいと下がる ----
 // 低と高は、その段に入るたびに2種類の顔のどちらか（mvar 0か1）。mi() は反応の表（REACT）の番号：0=高 1=ふつう 2=低
 const MOODS=['good','normal','bad'];
 let lv=1,mvar=0,mood='normal',moodAt=Date.now(),lastPatAt=-99;
 const fixedMood=q.has('mood');
 const applyMood=()=>{mood=MOODS[2-lv];};
-function saveMood(){save.moodLv=lv;save.moodVar=mvar;save.moodAt=moodAt;store();}
+function saveMood(){save.moodLv=lv;save.moodVar=mvar;save.moodAt=moodAt;today().mood=lv;store();}
 function setLv(n){
   if(fixedMood)return;
   n=Math.max(0,Math.min(2,n));moodAt=Date.now();
@@ -303,7 +320,7 @@ function moodDecay(){   // 開いたまま放っておくと、5分ごとに1段
 const mi=()=>2-lv;
 const moodUp=()=>setLv(lv+1);   // ごはんで1段上がる
 function moodTouched(){moodAt=Date.now();saveMood();}
-function moodPat(){if(G-lastPatAt>PAT_COOLDOWN){lastPatAt=G;setLv(lv+1);}else moodTouched();}   // 長押し・香箱・寝ているときのなでなで
+function moodPat(){today().pats++;if(G-lastPatAt>PAT_COOLDOWN){lastPatAt=G;setLv(lv+1);}else moodTouched();}   // 長押し・香箱・寝ているときのなでなで
 // 気分の顔：低はぷんぷん(0)／ツンツン(1)、高はほっこり(0)／にこにこ(1)。ふつうは null
 function moodFace(){
   if(lv===0)return mvar===0?{eyes:'tsuri',mouth:'small',ears:'ika',whisk:'forward',ha:-3}:{eyes:'flat',mouth:'normal',ha:-5,hy:-2};
@@ -425,7 +442,7 @@ function wpick(pool,m){   // 重みつきで1つ選ぶ（m=きげんの番号）
 function pickReact(allowLater=true){
   // さわると1段上がる。短い間にしつこくさわると「うるさい」と言って1段下がる。上がった（下がった）あとの段で反応を選ぶ
   tapHist=tapHist.filter(x=>G-x<NAG_SEC);tapHist.push(G);
-  if(tapHist.length>=NAG_TAPS){tapHist=[];setLv(lv-1);lastReact='urusai';return REACT.find(r=>r.id==='urusai');}
+  if(tapHist.length>=NAG_TAPS){tapHist=[];today().nos++;setLv(lv-1);lastReact='urusai';return REACT.find(r=>r.id==='urusai');}
   setLv(lv+1);
   const m=mi();
   const pool=REACT.filter(r=>r.w[m]>0&&(allowLater||r.kind!=='later')&&r.id!==lastReact);   // 直前と同じは出さない
@@ -507,7 +524,7 @@ function feed(){
   if(!hungry()){if(state!=='later'){pat();say('……いまはいい。')}return}
   const wasSulk=save.sulk;
   stop('later','away','tail','ask','askWait','sulk','w1','w2','idle','rx');
-  asking=false;state='eat';patted=false;save.lastFed=Date.now();save.sulk=false;moodUp();store();hideSay();
+  asking=false;state='eat';patted=false;save.lastFed=Date.now();today().feeds.push(save.lastFed);save.sulk=false;moodUp();store();hideSay();
   faceTo('front',()=>run(t=>eatV(t,{hx:-85,hy:140,ha:-12,cx:216,rim:400,round:true,word:wasSulk?'……ゆるす。':'……まあまあ。'}),9,
     ()=>lookBack(),{follow:true,followY:.15}));
 }
@@ -517,6 +534,7 @@ function jarasu(){
   if(state==='loaf')return loafPlay();
   if(!canAct())return;
   if(state==='later'){pat();say('……あとで。');return}
+  today().plays++;
   if(G-playLast>PLAY_RESET)playN=0;
   playN++;playLast=G;const full=playN>=PLAY_GORO;if(full)playN=0;
   const wasSulk=save.sulk;
@@ -531,7 +549,7 @@ function longPress(){
   if(!canAct())return;
   stop('later','away','tail','w1','w2','idle','rx');hideSay();state='act';
   if(Math.random()<[.95,.6,.1][mi()])return faceTo('front',()=>{moodPat();run(A.goro.f,5,()=>lookBack());});   // ごきげんだとゴロゴロ。低いと怒る・嫌がる
-  setLv(lv-1);   // 嫌がられたら、1段下がる
+  today().nos++;setLv(lv-1);   // 嫌がられたら、1段下がる
   if(face==='front'){const f=Math.random()<.5?A.angryA:A.angryB;return run(f.f,5.4,goAway,{follow:true});}  // 前向き：怒る
   faceTo('back',()=>run(A.iya.f,8.2,()=>{state='away';setRest();after('tail',1,pat);scheduleIdle();}));     // 後ろ向き：嫌がる
 }
@@ -605,6 +623,7 @@ function sleepPet(){        // 寝ているネコを、起こさずにそっと�
 }
 function petStop(){if(petting){petting=false;petEnd=G;}}
 function wakeBy(lines){   // ひとこと言って、ゆっくり起きる。起こされたあとは、いつも香箱座り
+  today().wakes++;
   stop('nap','wk1','wk2');napping=false;busy=true;petting=false;sleepFx={k:'one',t:G,len:lines.length*1.9+.4,from:sleepDir};
   say(lines[0],1.8);
   if(lines[1])after('wk1',1.9,()=>say(lines[1],1.8));
@@ -657,6 +676,7 @@ function loafPlayRoll(t){
 }
 function loafPlay(){
   if(busy)return;
+  today().plays++;
   if(G-playLast>PLAY_RESET)playN=0;
   playN++;playLast=G;const full=playN>=PLAY_GORO;if(full)playN=0;
   const wasSulk=save.sulk;
@@ -665,8 +685,11 @@ function loafPlay(){
     playLast=G;if(wasSulk){save.sulk=false;store();}
     state='loaf';face='loaf';loafTaps=0;setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
 }
+let lastTick=Date.now();
 function nightCheck(){
-  save.lastSeen=Date.now();store();   // 「最後に開いていた時刻」（次に開いたときの、あいさつの材料）
+  const n=Date.now(),e=today();
+  save.lastSeen=n;e.last=n;e.mood=lv;if(!document.hidden)e.secs+=Math.min(60,(n-lastTick)/1000);lastTick=n;   // 「最後に開いていた時刻」と開いていた時間（あいさつや記録の材料）
+  store();
   moodDecay();
   if(busy||petting)return;
   if(state==='sleep'&&!isNight()&&!napping)wake();
@@ -706,6 +729,7 @@ catEl.addEventListener('pointerdown',()=>{lpFired=false;after('lp',LONG_PRESS,()
 catEl.addEventListener('contextmenu',e=>e.preventDefault());
 catEl.addEventListener('click',()=>{
   if(lpFired){lpFired=false;return}
+  today().taps++;
   if(state==='sleep')return sleepPoke();
   if(state==='loaf')return loafPet();
   if(!canAct())return;
@@ -722,9 +746,9 @@ $('feed').addEventListener('click',feed);
 $('play').addEventListener('click',jarasu);
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();save.lastSeen=hiddenAt;store();return;}
+  if(document.hidden){hiddenAt=Date.now();save.lastSeen=hiddenAt;today().last=hiddenAt;store();return;}
   const first=save.lastDay!==new Date().toDateString(),gap=hiddenAt?(Date.now()-hiddenAt)/3600e3:0;
-  countDay();settleMood();nightCheck();
+  countDay();settleMood();lastTick=Date.now();{const e=today();e.last=Date.now();if(gap>=1/60)e.opens++;}nightCheck();
   if(gap>=GREET_GAP_H)after('greet',1.8,()=>revisit(first,gap));
 });
 setInterval(nightCheck,30000);
@@ -743,6 +767,16 @@ else{
   if(save.sulk)after('heal',SULK_WAIT,()=>{if(save.sulk&&state==='away')forgive('……べつに、怒ってない。')});
   scheduleAsk();
 }
+{const e=today();e.opens++;e.last=Date.now();e.mood=lv;}
 save.lastSeen=Date.now();store();
+function showLog(){   // ?log=1 で、記録を画面の下に出す（確認用）
+  const hm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const ks=Object.keys(save.log).sort().slice(-14).reverse();
+  const lines=[`誕生日 ${save.born}（生まれて${ageDays()+1}日目）／開いた日数 ${save.days}日`,'月日 初 終 開(回) 飯 さわ なで 遊 嫌 起 分 気(0低1ふつう2高)'];
+  ks.forEach(k=>{const e=save.log[k];lines.push(`${k.slice(5)} ${hm(e.first)} ${hm(e.last)} 開${e.opens} 飯[${e.feeds.map(hm).join(',')}] さわ${e.taps} なで${e.pats} 遊${e.plays} 嫌${e.nos} 起${e.wakes} ${Math.round(e.secs/60)}分 気${e.mood}`);});
+  const pre=document.createElement('pre');pre.textContent=lines.join('\n');
+  pre.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;margin:0;padding:8px 10px;font-size:11px;line-height:1.5;background:rgba(249,246,236,.95);border-top:1px solid #403a36;white-space:pre-wrap;user-select:text;-webkit-user-select:text';
+  document.body.appendChild(pre);}
+if(q.has('log'))showLog();
 requestAnimationFrame(frame);
 </script></body></html>
