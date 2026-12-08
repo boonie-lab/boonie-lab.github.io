@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- おしゃべりツンデレねこ v0.1 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="author" content="boonie-lab"><meta name="copyright" content="© 2026 boonie-lab"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f9f6ec"><title>おしゃべりツンデレねこ</title><style>
+html,body{margin:0;height:100%;background:#f9f6ec;color:#403a36;font-family:"Hiragino Maru Gothic ProN",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;height:100dvh;box-sizing:border-box;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+header{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:3px solid #403a36;border-radius:999px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4}
+#more{border:0;font-size:26px;padding:4px 10px;opacity:.5}
+#say{width:100%;max-width:420px;min-height:3.2em;margin:4px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;line-height:1.6;overflow-wrap:anywhere}
+#stage{flex:1;min-height:80px;width:100%;max-width:420px}
+#mine{min-height:1.4em;margin:4px 0;font-size:13px;opacity:.6;max-width:420px;overflow-wrap:anywhere;text-align:center}
+form{width:100%;max-width:520px;display:flex;gap:8px}
+input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:3px solid #403a36;border-radius:14px;background:#fff}
+#note{font-size:11px;opacity:.7;margin:6px 0 8px;text-align:center}
+#menu{position:fixed;inset:0;background:#f9f6ec;display:flex;flex-direction:column;align-items:center;gap:10px;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 24px}
+#menu[hidden]{display:none}
+#menu label{width:100%;max-width:340px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+#menu input{flex:none}
+#menuMsg{min-height:1.4em;margin:0;font-size:13px;text-align:center}
+#about{font-size:12px;line-height:1.8;text-align:center;opacity:.75;white-space:pre-line}
+</style></head><body>
+<header><span id="left"></span><button id="more" aria-label="メニュー">…</button></header>
+<div id="say" role="status" aria-live="polite">……なに。</div>
+<svg id="stage" viewBox="-165 -150 330 250" aria-hidden="true"></svg>
+<div id="mine"></div>
+<form id="form"><input id="text" maxlength="200" placeholder="話しかける" autocomplete="off" aria-label="話しかける"><button id="send">送る</button></form>
+<div id="note">お試し中。個人的な話は入れないでね（内容はGoogleに送られ、人が読むこともあります）。18歳以上向け。</div>
+<div id="menu" hidden role="dialog" aria-label="設定">
+<h2>設定</h2>
+<label>中継のアドレス<input id="url" type="url" placeholder="https://〇〇.workers.dev" autocapitalize="off" autocorrect="off"></label>
+<label>合言葉<input id="pass" type="password" autocomplete="off"></label>
+<button id="saveBtn">保存</button>
+<button id="forget">この端末の合言葉を消す</button>
+<button id="upd">最新版にする</button>
+<p id="menuMsg" role="status"></p>
+<div id="about"></div>
+<button id="close">とじる</button>
+</div>
+<script>
+const INK='#403a36',BG='#f9f6ec',LW=9,VERSION='v0.1',KEY='neko-talk';
+const $=i=>document.getElementById(i);
+/* ---------- 顔（ツンデレねこと同じ形） ---------- */
+const P=(d,e='')=>`<path d="${d}" ${e}/>`;
+const pupil=(x,r,h)=>`<path d="M${x-r} 0 A${r} ${h} 0 0 0 ${x+r} 0 Z" fill="${INK}" stroke="none"/>`;
+const EYES={
+  jito:x=>P(`M${x-24} -2 L${x+24} -2`)+pupil(x,11,14),
+  close:x=>P(`M${x-24} -2 Q${x} 7 ${x+24} -2`),
+  flat:x=>P(`M${x-24} 0 L${x+24} 0`),
+  narrow:x=>P(`M${x-22} 3 Q${x} -11 ${x+22} 3`),
+  tsuri:(x,s)=>P(`M${x+s*24} -12 L${x-s*22} 1`),
+  round:x=>`<circle cx="${x}" cy="2" r="18"/><circle cx="${x+2}" cy="4" r="12" fill="${INK}" stroke="none"/><circle cx="${x+6}" cy="-1" r="4" fill="${BG}" stroke="none"/>`
+};
+const MOUTHS={normal:'M-26 51 L-14 46 L-2 51',straight:'M-28 49 L0 49',w:'M-30 46 Q-22 54 -14 43 Q-6 54 2 46',small:'M-20 49 L-8 49',o:'M-23 53 A9 10 0 1 0 -5 53 A9 10 0 1 0 -23 53 Z'};
+const EAR_UP=[[102,-132],[60,-117],[36,-85]],EAR_IKA=[[146,-92],[96,-104],[52,-82]];
+const FACE={
+  normal:{eyes:'jito',mouth:'normal',a:0},
+  jito:{eyes:'flat',mouth:'normal',a:-5},
+  tsun:{eyes:'tsuri',mouth:'small',a:-3,ika:true},
+  dere:{eyes:'close',mouth:'w',a:10,blush:true},
+  happy:{eyes:'narrow',mouth:'w',a:6},
+  surprise:{eyes:'round',mouth:'o',a:3},
+  sleepy:{eyes:'close',mouth:'small',a:-8},
+  think:{eyes:'flat',mouth:'small',a:7}
+};
+let face='normal',blinking=false;
+function draw(){
+  const s=FACE[face]||FACE.normal,E=s.ika?EAR_IKA:EAR_UP;
+  const L=E.map(([x,y])=>[-x,y]),pt=p=>p.join(' ');
+  const H=`M-95 -35 L${pt(L[0])} Q${pt(L[1])} ${pt(L[2])} Q0 -96 ${pt(E[2])} Q${pt(E[1])} ${pt(E[0])} L95 -35 C130 15 110 85 0 85 C-110 85 -130 15 -95 -35 Z`;
+  const eyes=[[-1,-56],[1,28]].map(([sd,x])=>EYES[blinking&&s.eyes==='jito'?'close':s.eyes](x,sd)).join('');
+  const blush=s.blush?'<g fill="#e2b3a6" stroke="none" opacity=".8"><ellipse cx="-78" cy="30" rx="18" ry="10"/><ellipse cx="50" cy="30" rx="18" ry="10"/></g>':'';
+  const wh='M-92 28 L-140 20 M-92 40 L-142 44 M58 26 L104 16 M58 38 L106 40';
+  $('stage').innerHTML=`<g fill="none" stroke="${INK}" stroke-width="${LW}" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${s.a})">
+<path d="${H}" fill="${BG}"/><clipPath id="hc"><path d="${H}"/></clipPath><g clip-path="url(#hc)"><ellipse cx="-88" cy="-98" rx="52" ry="66" transform="rotate(35 -88 -98)" fill="#e3cdac" stroke="none"/></g>
+${P(H)}${blush}${eyes}${P('M-23 26 L-14 34 L-5 26 M-14 34 L-14 42')}${P(MOUTHS[s.mouth],s.mouth==='o'?'fill="#e2b3a6"':'')}<path d="${wh}" stroke-width="3.4"/></g>`;
+}
+const show=(f,t)=>{face=f;draw();if(t!==undefined)$('say').textContent=t;};
+setInterval(()=>{blinking=true;draw();setTimeout(()=>{blinking=false;draw()},160)},4300);
+
+/* ---------- 設定（この端末にだけ保存） ---------- */
+let cfg={url:'',pass:''};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+const menuMsg=t=>{$('menuMsg').textContent=t};
+const openMenu=()=>{$('url').value=cfg.url;$('pass').value=cfg.pass;menuMsg('');$('menu').hidden=false;};
+$('more').onclick=openMenu;
+$('close').onclick=()=>{$('menu').hidden=true;};
+$('saveBtn').onclick=()=>{
+  const u=$('url').value.trim(),p=$('pass').value.trim();
+  if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/i.test(u)){menuMsg('アドレスは https://〇〇.workers.dev の形で入れてね。');return}
+  if(!p){menuMsg('合言葉を入れてね。');return}
+  cfg={url:u,pass:p};store();menuMsg('保存したよ。');
+};
+$('forget').onclick=()=>{cfg.pass='';$('pass').value='';store();menuMsg('消したよ。');};
+$('upd').onclick=()=>{
+  if(location.hostname!=='boonie-lab.github.io'){menuMsg('公開版（GitHub）で使えるボタンです。');return}
+  if(navigator.onLine===false){menuMsg('ネットにつながってから押してね。');return}
+  menuMsg('読み込み中…');location.replace(location.pathname+'?v='+Date.now());
+};
+$('about').textContent=`おしゃべりツンデレねこ ${VERSION}\n© 2026 boonie-lab\nこのアプリは boonie-lab がつくりました。`;
+
+/* ---------- 会話（保存しない。閉じると忘れる） ---------- */
+let history=[],busy=false;
+const ERR={
+  pass:['jito','……合言葉がちがう。'],
+  limit:['sleepy','……今日はもう寝る。'],
+  setup:['jito','……中継の設定がたりない。'],
+  origin:['jito','……このページからは使えない。'],
+  input:['jito','……うまく読めない。']
+};
+async function talk(text){
+  busy=true;$('send').disabled=true;$('mine').textContent='あなた：'+text;show('think','……。');
+  const next=[...history,{role:'user',text}].slice(-7);
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const res=await fetch(cfg.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass:cfg.pass,history:next}),signal:ctl.signal});
+    const d=await res.json();
+    if(typeof d.left==='number')$('left').textContent=`今日はあと ${d.left} 回`;
+    if(res.ok&&d.say){
+      show(d.face,d.say);
+      history=[...next,{role:'model',text:d.say}];
+      return true;
+    }
+    if(d.error==='ai')show('sleepy',(d.status===429?'……ちょっと待って。':'……いま、頭がまわらない。')+`（AIエラー ${d.status}：${d.detail}）`);
+    else{const [f,t]=ERR[d.error]||['jito','……なにか変。'];show(f,t);}
+  }catch(e){show('jito','……つながらない。（アドレスと電波を見て）');}
+  finally{clearTimeout(timer);busy=false;$('send').disabled=false;}
+  return false;
+}
+$('text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault();});
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const text=$('text').value.trim();
+  if(!text||busy)return;
+  if(!cfg.url||!cfg.pass){openMenu();menuMsg('はじめに、アドレスと合言葉を入れてね。');return}
+  $('text').value='';
+  if(!await talk(text)&&!$('text').value)$('text').value=text;
+};
+draw();
+</script></body></html>
