@@ -1,0 +1,285 @@
+<!doctype html>
+<!-- モフ・フ（おしゃべり）v0.1 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="author" content="boonie-lab"><meta name="copyright" content="© 2026 boonie-lab"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f6f1e4"><title>モフ・フ</title><style>
+html,body{margin:0;height:100%;background:#f6f1e4;color:#3a2f2a;font-family:"Hiragino Maru Gothic ProN",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;height:100dvh;box-sizing:border-box;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+header{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.7}
+button,input{font:inherit;color:inherit}
+button{background:none;border:3px solid #3a2f2a;border-radius:999px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4}
+#more{border:0;font-size:26px;padding:4px 10px;opacity:.6}
+#say{width:100%;max-width:420px;min-height:3.2em;margin:4px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;line-height:1.6;overflow-wrap:anywhere}
+#stage{flex:1;min-height:80px;width:100%;max-width:360px}
+#mine{min-height:1.4em;margin:4px 0;font-size:13px;opacity:.6;max-width:420px;overflow-wrap:anywhere;text-align:center}
+form{width:100%;max-width:520px;display:flex;gap:8px}
+input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:3px solid #3a2f2a;border-radius:14px;background:#fff}
+#note{font-size:11px;opacity:.7;margin:6px 0 8px;text-align:center}
+#menu{position:fixed;inset:0;background:#f6f1e4;display:flex;flex-direction:column;align-items:center;gap:10px;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 24px}
+#menu[hidden]{display:none}
+#menu label{width:100%;max-width:340px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+#menu input{flex:none}
+#menuMsg{min-height:1.4em;margin:0;font-size:13px;text-align:center}
+#today{font-size:12px;line-height:1.7;opacity:.75;text-align:center;white-space:pre-line}
+#about{font-size:12px;line-height:1.8;text-align:center;opacity:.75;white-space:pre-line}
+</style></head><body>
+<header><span id="left"></span><button id="more" aria-label="メニュー">…</button></header>
+<div id="say" role="status" aria-live="polite"></div>
+<svg id="stage" viewBox="-112 -140 280 372" aria-hidden="true"></svg>
+<div id="mine"></div>
+<form id="form"><input id="text" maxlength="200" placeholder="話しかける" autocomplete="off" aria-label="話しかける"><button id="send">送る</button></form>
+<div id="note">お試し中。個人的な話は入れないでね（内容はAnthropic（Claude）に送られます）。18歳以上向け。</div>
+<div id="menu" hidden role="dialog" aria-label="設定">
+<h2>設定</h2>
+<label>中継のアドレス<input id="url" type="url" placeholder="https://〇〇.workers.dev" autocapitalize="off" autocorrect="off"></label>
+<label>合言葉<input id="pass" type="password" autocomplete="off"></label>
+<button id="saveBtn">保存</button>
+<button id="forget">この端末の合言葉を消す</button>
+<button id="wipe">会話を消す（モフが忘れる）</button>
+<button id="upd">最新版にする</button>
+<p id="menuMsg" role="status"></p>
+<div id="today"></div>
+<div id="about"></div>
+<button id="close">とじる</button>
+</div>
+<script>
+const VERSION='v0.1',KEY='mofu-talk',HIST_MAX=20,GAP_MIN=30;
+const $=i=>document.getElementById(i);
+
+/* ---------- 絵（モフ・フ 決定版v6） ---------- */
+const INK='#3a2f2a',PINK='#f3a9a0',BLU='#7d92b8',RED='#8c3f3a',TONGUE='#f08c86',SW=5,FUR='#dacbf0',SEED=11;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const f=n=>n.toFixed(1);
+function fluff(cx,cy,rx,ry,seed,base=.36,amp=8,bul=0){
+  const g=a=>{let t=0;for(const a0 of [.95,Math.PI-.95]){let d=Math.atan2(Math.sin(a-a0),Math.cos(a-a0));t+=Math.exp(-(d/.42)*(d/.42));}return bul*t;};
+  const R=rng(seed);
+  const pt=(a,k=1)=>{const m=1+g(a);return [cx+rx*k*m*Math.cos(a),cy+ry*k*m*Math.sin(a)];};
+  const start=R()*6,end=start+Math.PI*2;let a=start,p0=pt(a),d=`M${f(p0[0])} ${f(p0[1])}`;
+  while(a<end-.05){
+    let step=base*(1+(R()*2-1)*.2);if(a+step>end-.12)step=end-a;
+    const a1=a+step,am=a+step/2,A=amp*(1+(R()*2-1)*.3);
+    const c=pt(am,1+A/Math.max(rx,ry)*1.9);
+    const p1=(a1>=end-.01)?p0:pt(a1);
+    d+=` Q${f(c[0])} ${f(c[1])} ${f(p1[0])} ${f(p1[1])}`;a=a1;
+  }
+  return d+' Z';
+}
+const ln=(d,w=4.4,c=INK)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dot=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/>`;
+const cheeks=(r=11,o=1,c=PINK,dy=0)=>`<ellipse cx="-62" cy="${34+dy}" rx="${r}" ry="${r*.95}" fill="${c}" opacity="${o}"/><ellipse cx="62" cy="${34+dy}" rx="${r}" ry="${r*.95}" fill="${c}" opacity="${o}"/>`;
+const omega=(y=32,w=11)=>ln(`M${-w} ${y} Q${-w/2} ${y+9} 0 ${y} Q${w/2} ${y+9} ${w} ${y}`,4);
+const drop=(x,y,s=1,c='#cfe0f2')=>`<path d="M${x} ${y} q${8*s} ${14*s} 0 ${22*s} q${-9*s} ${-8*s} 0 ${-22*s} Z" fill="${c}" stroke="${BLU}" stroke-width="2.4" stroke-linejoin="round"/>`;
+const FACES={
+  normal: cheeks()+dot(-34,16,6.5)+dot(34,16,6.5)+omega(),
+  blink:  cheeks()+ln('M-42 17 L-26 17',5)+ln('M26 17 L42 17',5)+omega(),
+  happy:  cheeks(12)+ln('M-46 20 Q-34 4 -22 20',5)+ln('M22 20 Q34 4 46 20',5)+omega(31,13),
+  laugh:  cheeks(12)+ln('M-46 4 L-24 14 L-46 24',5)+ln('M46 4 L24 14 L46 24',5)
+          +`<path d="M-17 30 Q0 33 17 30 Q16 56 0 56 Q-16 56 -17 30 Z" fill="${RED}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="0" cy="50" rx="8" ry="4.5" fill="${TONGUE}"/>`,
+  surprise: cheeks(10,.7)+dot(-34,14,8.5)+dot(34,14,8.5)
+          +ln('M-46 -8 Q-34 -17 -22 -8',3.6)+ln('M22 -8 Q34 -17 46 -8',3.6)
+          +`<ellipse cx="0" cy="40" rx="6.5" ry="9" fill="${RED}" stroke="${INK}" stroke-width="4"/>`,
+  gaan:   cheeks(9,.35)
+          +[-44,-24,-4,16,36].map((x,i)=>ln(`M${x} -48 L${x} ${-48+[22,32,18,30,20][i]}`,3.6,BLU)).join('')
+          +`<circle cx="-34" cy="18" r="13" fill="#fff" stroke="${INK}" stroke-width="3.6"/><circle cx="34" cy="18" r="13" fill="#fff" stroke="${INK}" stroke-width="3.6"/>`+dot(-34,18,3.8)+dot(34,18,3.8)
+          +drop(84,-10,1),
+  sabishii: cheeks(9,.5)+dot(-34,26,7.5)+dot(34,26,7.5)+ln('M-9 46 Q0 38 9 46',4)+drop(-47,34,.9),
+  sune:   cheeks(16,1,PINK,6)+ln('M-47 17 L-23 22',5)+ln('M47 17 L23 22',5)+ln('M-2 41 Q4 33 10 40',4),
+  dere:   cheeks(14,1,'#f08c86')
+          +[-72,-62,-52].map(x=>ln(`M${x} 30 l5 -9`,2.6,'#e0675f')).join('')+[52,62,72].map(x=>ln(`M${x} 30 l5 -9`,2.6,'#e0675f')).join('')
+          +ln('M-46 18 Q-34 30 -22 18',5)+ln('M22 18 Q34 30 46 18',5)
+          +omega(33,11),
+  sleepy: cheeks(10,.6)+ln('M-46 18 Q-34 30 -22 18',5)+ln('M22 18 Q34 30 46 18',5)
+          +`<ellipse cx="0" cy="38" rx="4.4" ry="5.8" fill="${RED}" stroke="${INK}" stroke-width="3.4"/>`
+          +`<text x="96" y="-40" font-size="30" font-weight="bold" fill="${BLU}" font-family="sans-serif">z</text><text x="112" y="-66" font-size="22" font-weight="bold" fill="${BLU}" font-family="sans-serif">z</text>`
+};
+const BUL={sune:.24};
+const EAR={o:[[-86,-22],[-74,-92],[-28,-66]],i:[[-70,-66],[-67,-82],[-50,-70]],c:[-57,-44]};
+function earPts(pts,side,s){const c=[EAR.c[0]*side,EAR.c[1]];return pts.map(p=>[c[0]+(p[0]*side-c[0])*s,c[1]+(p[1]-c[1])*s]);}
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1]],vlen=v=>Math.hypot(v[0],v[1]);
+function roundPoly(pts,rs){
+  const n=pts.length,V1=[],V2=[];
+  pts.forEach((p,i)=>{const pr=pts[(i+n-1)%n],nx=pts[(i+1)%n];
+    const a=vsub(pr,p),b=vsub(nx,p),la=vlen(a),lb=vlen(b),r=rs[i];
+    const ra=Math.min(r,la*.45),rb=Math.min(r,lb*.45);
+    V1.push([p[0]+a[0]/la*ra,p[1]+a[1]/la*ra]);V2.push([p[0]+b[0]/lb*rb,p[1]+b[1]/lb*rb]);});
+  let d='M'+f(V2[0][0])+' '+f(V2[0][1]);
+  [1,2,0].forEach(i=>{d+=` L${f(V1[i][0])} ${f(V1[i][1])} Q${f(pts[i][0])} ${f(pts[i][1])} ${f(V2[i][0])} ${f(V2[i][1])}`;});
+  return d+' Z';
+}
+function outward(p,q,cen){let dx=q[0]-p[0],dy=q[1]-p[1];const m=Math.hypot(dx,dy)||1;let nx=dy/m,ny=-dx/m;const mx=(p[0]+q[0])/2-cen[0],my=(p[1]+q[1])/2-cen[1];if(nx*mx+ny*my<0){nx=-nx;ny=-ny;}return [nx,ny];}
+function scallop(pts,amp,seg){
+  const cen=[(pts[0][0]+pts[1][0]+pts[2][0])/3,(pts[0][1]+pts[1][1]+pts[2][1])/3];
+  let d='M'+f(pts[0][0])+' '+f(pts[0][1]);
+  for(let e=0;e<3;e++){const p=pts[e],q=pts[(e+1)%3],n=outward(p,q,cen),L=vlen(vsub(q,p)),k=Math.max(2,Math.round(L/seg));
+    for(let t=0;t<k;t++){const a=[p[0]+(q[0]-p[0])*t/k,p[1]+(q[1]-p[1])*t/k],b=[p[0]+(q[0]-p[0])*(t+1)/k,p[1]+(q[1]-p[1])*(t+1)/k];
+      const c=[(a[0]+b[0])/2+n[0]*amp,(a[1]+b[1])/2+n[1]*amp];d+=` Q${f(c[0])} ${f(c[1])} ${f(b[0])} ${f(b[1])}`;}}
+  return d+' Z';
+}
+const ear=(side,sw)=>`<path d="${scallop(earPts(EAR.o,side,1.3),3.6,13)}" fill="${FUR}" ${sw}/><path d="${roundPoly(earPts(EAR.i,side,1.3),[4,7,4])}" fill="${PINK}"/>`;
+const TAIL=[[74,178],[128,192],[150,150],[134,100]];
+function bez4(P,n){const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push([u*u*u*P[0][0]+3*u*u*t*P[1][0]+3*u*t*t*P[2][0]+t*t*t*P[3][0],u*u*u*P[0][1]+3*u*u*t*P[1][1]+3*u*t*t*P[2][1]+t*t*t*P[3][1]]);}return o;}
+function tailFull(hw,amp,sp,sw){
+  let c=bez4(TAIL,60);
+  {const tx=TAIL[1][0]-TAIL[0][0],ty=TAIL[1][1]-TAIL[0][1],m=Math.hypot(tx,ty);for(let k=1;k<=6;k++)c.unshift([TAIL[0][0]-tx/m*7*k,TAIL[0][1]-ty/m*7*k]);}
+  const N=c.length-1,L=[],R=[];
+  for(let i=0;i<=N;i++){const a=c[Math.max(0,i-1)],b=c[Math.min(N,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;
+    L.push({p:[c[i][0]-dy*hw,c[i][1]+dx*hw],n:[-dy,dx]});R.push({p:[c[i][0]+dy*hw,c[i][1]-dx*hw],n:[dy,-dx]});}
+  const pick=S=>{const out=[S[0]];let acc=0;for(let i=1;i<S.length;i++){acc+=Math.hypot(S[i].p[0]-S[i-1].p[0],S[i].p[1]-S[i-1].p[1]);if(acc>=sp){out.push(S[i]);acc=0;}}if(out[out.length-1]!==S[S.length-1])out.push(S[S.length-1]);return out;};
+  const side=S=>{const A=pick(S);let d='';for(let k=1;k<A.length;k++){const a=A[k-1],b=A[k];const cx=(a.p[0]+b.p[0])/2+(a.n[0]+b.n[0])/2*amp,cy=(a.p[1]+b.p[1])/2+(a.n[1]+b.n[1])/2*amp;d+=` Q${f(cx)} ${f(cy)} ${f(b.p[0])} ${f(b.p[1])}`;}return d;};
+  const tip=c[N],tl=L[N].p,ang0=Math.atan2(tl[1]-tip[1],tl[0]-tip[0]);
+  let cap='';const K=5;
+  for(let k=1;k<=K;k++){const a=ang0-Math.PI*k/K,q=[tip[0]+hw*Math.cos(a),tip[1]+hw*Math.sin(a)];
+    const am=ang0-Math.PI*(k-.5)/K,cx=tip[0]+(hw+amp)*Math.cos(am),cy=tip[1]+(hw+amp)*Math.sin(am);cap+=` Q${f(cx)} ${f(cy)} ${f(q[0])} ${f(q[1])}`;}
+  const d=`M${f(L[0].p[0])} ${f(L[0].p[1])}`+side(L)+cap+side(R.slice().reverse())+' Z';
+  return `<path d="${d}" fill="${FUR}" ${sw}/>`;
+}
+const sw=`stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"`;
+const BODY=`<ellipse cx="0" cy="210" rx="108" ry="10" fill="#000" opacity=".12"/>${tailFull(15,2.8,13,sw)}<path d="${fluff(0,124,92,70,SEED+5)}" fill="${FUR}" ${sw}/>`
+  +`<path d="${fluff(-36,194,25,14,SEED+11,.75,3.2)}" fill="${FUR}" ${sw}/><path d="${fluff(46,194,25,14,SEED+12,.75,3.2)}" fill="${FUR}" ${sw}/>`+ear(-1,sw)+ear(1,sw);
+const HEAD={};
+let face='normal',blinking=false;
+function draw(){
+  const k=FACES[face]?face:'normal',fk=blinking&&k==='normal'?'blink':k,b=BUL[k]||0;
+  HEAD[b]=HEAD[b]||fluff(0,0,100,84,SEED,.36,8,b);
+  $('stage').innerHTML=BODY+`<path d="${HEAD[b]}" fill="${FUR}" ${sw}/>`+FACES[fk];
+}
+const show=(fc,t)=>{face=fc;draw();if(t!==undefined)$('say').textContent=t;};
+setInterval(()=>{blinking=true;draw();setTimeout(()=>{blinking=false;draw()},160)},4300);
+
+/* ---------- 種（へんな出来事のつぶやきのもと） ---------- */
+// s:季節（'冬'など。なし＝いつでも）／ev:行事の期間（月日 MMDD〜MMDD）
+const SEEDS=[
+  {t:'霜柱を踏んだ（サクッ）',s:'冬'},{t:'息がしろい',s:'冬'},{t:'水たまりが固まってた',s:'冬'},{t:'木の葉っぱがなくなってた（はだか）',s:'冬'},
+  {t:'しっぽが勝手に動いた'},{t:'毛がふくらんだ（パチッ）'},{t:'口笛が吹けない（スーとしか出ない）'},
+  {t:'電線に鳥が並んでた（ごはん待ち？）'},{t:'自動販売機が夜も光ってる'},{t:'窓（中なのに外が見える）'},
+  {t:'アリの引っこしを見た'},{t:'カラスに見られた'},{t:'本物のねこと会った（仲間と思われなかった）'},
+  {t:'こたつに上から座った'},{t:'ジャンプに失敗して、見られてないか確認した'},{t:'自分のしっぽを本気で追いかけた'},
+  {t:'得意の葉っぱのスープを作った（自信満々）'},{t:'がんばって浮いてみせた（ほんの少し）'}
+];
+const XMAS=[1201,1225],NEWYEAR=[1228,110];
+const EVENTS=[
+  ...['家の中に木が入ってた（引っこしてきた？）','木に光るものがぶら下がってた（実？ 食べられる？）','窓の光がチカチカしてた（家が何か言ってる？）',
+     '赤い服のおじいさんが夜に来るらしい（どこから入るの？）','大きな靴下が吊るしてあった（片方だけ）','ドアに葉っぱの輪っかがついてた',
+     'どこかで鈴の音がしてた','甘いにおいの白い箱を持った人が歩いてた','「メリークリスマス」って言い合ってた（呪文？）'].map(t=>({t,ev:XMAS})),
+  {t:'おもち（のびる。どこまでも？）',ev:NEWYEAR}
+];
+const SEASON=m=>[12,1,2].includes(m)?'冬':[3,4,5].includes(m)?'春':[6,7,8].includes(m)?'夏':'秋';
+const inEv=(ev,md)=>ev[0]<=ev[1]?(md>=ev[0]&&md<=ev[1]):(md>=ev[0]||md<=ev[1]);
+
+/* ---------- くじ ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function weighted(list){let r=Math.random()*list.reduce((s,x)=>s+x[1],0);for(const x of list){if((r-=x[1])<0)return x[0];}return list[0][0];}
+function rollMood(away){
+  const sune=away>=3?20:3;  // しばらく来なかったら拗ねやすい
+  return weighted([['なし',40],['のんびり',15],['笑い',10],['しみじみ',10],['驚き',10],['夢中',10],['拗ね',sune]]);
+}
+function rollSeed(now){
+  const md=(now.getMonth()+1)*100+now.getDate(),season=SEASON(now.getMonth()+1);
+  const ev=EVENTS.filter(x=>inEv(x.ev,md)),usual=SEEDS.filter(x=>!x.s||x.s===season);
+  let pool=(ev.length&&Math.random()<.4)?ev:usual;
+  const fresh=pool.filter(x=>!st.used.includes(x.t));if(fresh.length)pool=fresh;
+  const t=pick(pool).t;st.used=[t,...st.used].slice(0,8);return t;
+}
+
+/* ---------- 時間 ---------- */
+const jst=d=>new Date(d.getTime()+(9*60+d.getTimezoneOffset())*60000);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const band=h=>h>=5&&h<10?'朝':h>=10&&h<16?'昼':h>=16&&h<19?'夕方':'夜';
+function ago(ms){const m=Math.round(ms/60000);if(m<60)return m+'分';const h=Math.round(m/60);if(h<48)return h+'時間';return Math.round(h/24)+'日';}
+const dayDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
+
+/* ---------- 保存（この端末にだけ） ---------- */
+let st={url:'',pass:'',hist:[],last:0,lastDate:'',day:{date:'',mood:'なし'},visit:{},used:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+/* ---------- 開いたとき：今回の出方を決める ---------- */
+function startVisit(){
+  const now=jst(new Date()),today=ymd(now);
+  const away=st.lastDate?Math.max(0,dayDiff(st.lastDate,today)-1):-1;
+  if(st.day.date!==today)st.day={date:today,mood:rollMood(away)};
+  const mode=Math.random()<.6?'声かけ':'へんな出来事';
+  st.visit={mode,seed:mode==='へんな出来事'?rollSeed(now):'',since:st.last?ago(Date.now()-st.last):'はじめて',away:away<0?'はじめて会う':away+'日'};
+  st.lastDate=today;store();showToday();
+}
+function ctx(){
+  const now=jst(new Date()),W='日月火水木金土'[now.getDay()];
+  return {mode:st.visit.mode,seed:st.visit.seed,mood:st.day.mood,band:band(now.getHours()),
+    now:`${ymd(now)}（${W}）${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`,since:st.visit.since,away:st.visit.away};
+}
+function showToday(){const v=st.visit;$('today').textContent=`（試験用）今回の出方：${v.mode||'-'}${v.seed?'\n種：'+v.seed:''}\n今日の下地：${st.day.mood}／前回から：${v.since||'-'}／来なかった日数：${v.away||'-'}`;}
+
+/* ---------- メニュー ---------- */
+const menuMsg=t=>{$('menuMsg').textContent=t};
+const openMenu=()=>{$('url').value=st.url;$('pass').value=st.pass;menuMsg('');showToday();$('menu').hidden=false;};
+$('more').onclick=openMenu;
+$('close').onclick=()=>{$('menu').hidden=true;if(pending&&st.url&&st.pass)greet();};
+$('saveBtn').onclick=()=>{
+  const u=$('url').value.trim(),p=$('pass').value.trim();
+  if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/i.test(u)){menuMsg('アドレスは https://〇〇.workers.dev の形で入れてね。');return}
+  if(!p){menuMsg('合言葉を入れてね。');return}
+  st.url=u;st.pass=p;store();menuMsg('保存したよ。');
+};
+$('forget').onclick=()=>{st.pass='';$('pass').value='';store();menuMsg('消したよ。');};
+$('wipe').onclick=()=>{if(!confirm('会話を消すと、モフは今までの話を忘れるよ。消す？'))return;st.hist=[];store();$('mine').textContent='';show('normal','');menuMsg('会話を消したよ。');};
+$('upd').onclick=()=>{
+  if(location.hostname!=='boonie-lab.github.io'){menuMsg('公開版（GitHub）で使えるボタンです。');return}
+  if(navigator.onLine===false){menuMsg('ネットにつながってから押してね。');return}
+  menuMsg('読み込み中…');location.replace(location.pathname+'?v='+Date.now());
+};
+$('about').textContent=`モフ・フ ${VERSION}\n© 2026 boonie-lab\nこのアプリは boonie-lab がつくりました。`;
+
+/* ---------- 会話 ---------- */
+let busy=false,pending=false;
+const ERR={
+  pass:['gaan','……合言葉がちがうみたい。'],
+  limit:['sleepy','……今日はもう、ねむい。'],
+  setup:['normal','……中継の設定がたりないみたい。'],
+  origin:['normal','……このページからは使えないみたい。'],
+  input:['normal','……うまく読めない。']
+};
+async function talk(text,hide){
+  busy=true;$('send').disabled=true;
+  if(!hide)$('mine').textContent='ひとちん：'+text;
+  show('normal','……');
+  const next=[...st.hist,{role:'user',text,hide}].slice(-HIST_MAX);
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),25000);
+  try{
+    const res=await fetch(st.url,{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({pass:st.pass,history:next.map(m=>({role:m.role,text:m.text})),ctx:ctx()}),signal:ctl.signal});
+    const d=await res.json();
+    if(typeof d.left==='number')$('left').textContent=`今日はあと ${d.left} 回`;
+    if(res.ok&&d.say){
+      show(d.face,d.say);
+      st.hist=[...next,{role:'assistant',text:d.say,face:d.face}].slice(-HIST_MAX);st.last=Date.now();store();
+      return true;
+    }
+    if(d.error==='ai')show('sleepy',(d.status===429||d.status===529?'……ちょっと待って。':'……いま、頭がまわらない。')+`（AIエラー ${d.status}：${d.detail}）`);
+    else{const [fc,t]=ERR[d.error]||['normal','……なにか変。'];show(fc,t);}
+  }catch(e){show('normal','……つながらない。（アドレスと電波を見て）');}
+  finally{clearTimeout(timer);busy=false;$('send').disabled=false;}
+  return false;
+}
+async function greet(){pending=false;if(!await talk('（ひとちんが来た）',true))pending=true;}
+$('text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault();});
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const text=$('text').value.trim();
+  if(!text||busy)return;
+  if(!st.url||!st.pass){openMenu();menuMsg('はじめに、アドレスと合言葉を入れてね。');return}
+  $('text').value='';
+  if(!await talk(text)&&!$('text').value)$('text').value=text;
+};
+
+/* ---------- はじめ ---------- */
+(function boot(){
+  const lastM=[...st.hist].reverse().find(m=>m.role==='assistant'),lastU=[...st.hist].reverse().find(m=>m.role==='user'&&!m.hide);
+  if(lastM)show(lastM.face||'normal',lastM.text);else show('normal','');
+  if(lastU)$('mine').textContent='ひとちん：'+lastU.text;
+  const isNew=!st.last||Date.now()-st.last>GAP_MIN*60000||!st.visit.mode;
+  if(isNew){
+    startVisit();
+    if(st.url&&st.pass)greet();
+    else{pending=true;openMenu();menuMsg('はじめに、アドレスと合言葉を入れてね。');}
+  }
+})();
+</script></body></html>
