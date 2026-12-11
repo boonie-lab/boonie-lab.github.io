@@ -1,108 +1,135 @@
 <!doctype html>
-<!-- 漢字入力の試験ページ v1（ツンデレねこ第12版の準備）/ © 2026 boonie-lab（このページは boonie-lab がつくりました） -->
+<!-- 漢字入力の試験ページ v2（ツンデレねこ第12版の準備・容疑者さがし）/ © 2026 boonie-lab（このページは boonie-lab がつくりました） -->
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="boonie-lab"><meta name="theme-color" content="#f9f6ec">
-<title>漢字入力の試験</title>
+<title>漢字入力の試験 v2</title>
 <style>
 html,body{margin:0;height:100%;background:#f9f6ec;color:#403a36;font-family:"Hiragino Maru Gothic ProN",sans-serif}
-/* ツンデレねこ第11版と同じ並べ方（まん中寄せ・はみ出しは隠す） */
-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden}
-#modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding-top:env(safe-area-inset-top)}
-#modes a{font-size:14px;color:inherit;text-decoration:none;border:2px solid #403a36;border-radius:999px;padding:5px 11px}
-#modes a.on{background:#403a36;color:#f9f6ec}
-#desc{font-size:12px;opacity:.75;text-align:center;max-width:94vw;margin:0}
-#log{width:min(94vw,560px);height:7.5em;overflow:auto;font-size:11px;line-height:1.45;border:1px solid #403a36;border-radius:10px;padding:4px 8px;box-sizing:border-box;background:#fff;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
-/* ねこのかわり（第11版と同じ大きさの決め方） */
-#cat{width:min(100vw,calc(var(--vh,1vh)*42),600px);aspect-ratio:1;border:3px dashed #c9bfb3;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.6;flex-shrink:1;min-height:60px}
-#say{min-height:1.4em;font-size:16px;max-width:94vw;text-align:center}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}
+#sw{display:flex;flex-direction:column;gap:2px;font-size:13px;width:min(94vw,560px);padding-top:env(safe-area-inset-top)}
+#sw label{display:flex;gap:6px;align-items:center}
+#sw .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#sw button{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid #403a36;border-radius:999px;padding:3px 10px}
+#log{width:min(94vw,560px);height:6.5em;overflow:auto;font-size:11px;line-height:1.45;border:1px solid #403a36;border-radius:10px;padding:4px 8px;box-sizing:border-box;background:#fff;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+/* ねこ（第11版と同じ大きさの決め方・同じボタンの作り） */
+#cat{all:unset;width:min(100vw,calc(var(--vh,1vh)*40),600px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;border:3px dashed #c9bfb3;border-radius:24px;box-sizing:border-box;flex-shrink:1;min-height:60px}
+#cat svg{width:100%;height:100%;display:block}
+/* セリフ欄（第11版と同じ） */
+#say{height:2.8em;max-width:min(94vw,600px);display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.4;transition:opacity .4s;opacity:1;overflow-y:auto}
+#say.off{opacity:0}
 #mine{min-height:1.2em;font-size:13px;opacity:.6;max-width:94vw;text-align:center;overflow-wrap:anywhere}
+#row{display:flex;gap:10px}
+#row[hidden],#bar[hidden]{display:none}
+#row button{font:inherit;color:inherit;background:none;border:3px solid #403a36;border-radius:999px;padding:9px 18px;font-size:16px}
 #bar{display:flex;gap:6px;width:min(94vw,560px);align-items:flex-end}
 #in{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border:3px solid #403a36;border-radius:22px;background:#fff;color:inherit;box-sizing:border-box}
 textarea#in{resize:none;line-height:1.4;overflow-y:hidden;display:block}
 #bar button{font:inherit;color:inherit;background:none;border:3px solid #403a36;border-radius:999px;padding:9px 13px;font-size:15px;white-space:nowrap}
-#opts{font-size:12px;display:flex;gap:12px;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
-#opts button{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid #403a36;border-radius:999px;padding:3px 10px}
+#foot{font-size:11px;opacity:.6;padding-bottom:env(safe-area-inset-bottom)}
 </style></head><body>
-<nav id="modes"></nav>
-<p id="desc"></p>
+<div id="sw">
+<label><input type="checkbox" data-k="anim"> 容疑者1：ねこを動かす（毎コマ、絵を丸ごと描き直す）</label>
+<label><input type="checkbox" data-k="live"> 容疑者2：セリフ欄を読み上げ用にして、ときどきセリフを変える</label>
+<label><input type="checkbox" data-k="btn"> 容疑者3：「おしゃべり」ボタンでカーソルを入れる</label>
+<div class="row"><label><input type="checkbox" data-k="one"> 入力欄を1行（第11版と同じ）にする</label><button type="button" id="copy">記録をコピー</button><button type="button" id="clear">記録を消す</button></div>
+</div>
 <div id="log"></div>
-<div id="cat">🐈</div>
+<button id="cat" aria-label="ねこ"><svg id="stage" viewBox="0 0 600 600"></svg></button>
 <div id="say">……なに。</div>
 <div id="mine"></div>
-<form id="bar"><span id="inBox" style="flex:1;display:flex;min-width:0"></span><button id="send">おくる</button></form>
-<div id="opts"><label><input type="checkbox" id="closeAfter" checked> 送ったらキーボードを閉じる</label><button type="button" id="copy">記録をコピー</button></div>
+<div id="row" hidden><button id="talk">おしゃべり</button><button id="end2">（ほかのボタン）</button></div>
+<form id="bar"><span id="inBox" style="flex:1;display:flex;min-width:0"></span><button id="send">おくる</button><button type="button" id="endBtn" hidden>おしまい</button></form>
+<div id="foot">試験ページ v2 / © 2026 boonie-lab（画面の調整は ③ 高さ＋戻す）</div>
 <script>
-const VERSION='v1';
-const MODES={
-  1:['①調整なし','画面の高さに合わせる処理なし。いちばん素の状態'],
-  2:['②高さだけ','キーボードで画面が変わるたびに、高さだけ合わせる（モフに近い）'],
-  3:['③高さ＋戻す','高さを合わせて、画面を上に戻す（ツンデレねこ第11版と同じ）'],
-  4:['④③＋のびる欄','③と同じ調整で、入力欄が3行までのびる（改行キー＝送る）']
-};
-const q=new URLSearchParams(location.search),mode=MODES[q.get('mode')]?+q.get('mode'):1;
-document.getElementById('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<a href="?mode=${k}&t=${Date.now()}" class="${+k===mode?'on':''}">${v[0]}</a>`).join('');
-document.getElementById('desc').textContent=`${MODES[mode][1]}（試験ページ ${VERSION} / © 2026 boonie-lab）`;
+const VERSION='v2',$=i=>document.getElementById(i);
+const q=new URLSearchParams(location.search);
+const ON={anim:q.get('anim')==='1',live:q.get('live')==='1',btn:q.get('btn')==='1',one:q.get('one')==='1'};
+document.querySelectorAll('#sw input[data-k]').forEach(c=>{
+  c.checked=ON[c.dataset.k];
+  c.addEventListener('change',()=>{const p=new URLSearchParams();
+    document.querySelectorAll('#sw input[data-k]').forEach(x=>{if(x.checked)p.set(x.dataset.k,'1');});
+    p.set('t',Date.now());location.href='?'+p.toString();});
+});
 
-/* ---- 記録 ---- */
-const logEl=document.getElementById('log'),lines=[],t0=performance.now();
-function log(s){const t=((performance.now()-t0)/1000).toFixed(1);lines.push(`${t}s ${s}`);if(lines.length>200)lines.shift();
-  logEl.textContent=lines.slice(-60).join('\n');logEl.scrollTop=logEl.scrollHeight;}
-log(`はじめ：モード${mode}／画面の高さ ${innerHeight}`);
+/* ---- 記録（モードを変えても続く） ---- */
+const LKEY='kanji-test-log';let lines=[];
+try{lines=JSON.parse(sessionStorage.getItem(LKEY)||'[]')}catch(e){}
+const t0=performance.now(),logEl=$('log');
+function log(s){const t=((performance.now()-t0)/1000).toFixed(1);lines.push(`${t}s ${s}`);if(lines.length>400)lines=lines.slice(-400);
+  try{sessionStorage.setItem(LKEY,JSON.stringify(lines))}catch(e){}
+  logEl.textContent=lines.slice(-80).join('\n');logEl.scrollTop=logEl.scrollHeight;}
+const onNames=Object.entries({anim:'動く',live:'読み上げ',btn:'ボタン',one:'1行'}).filter(([k])=>ON[k]).map(([,v])=>v);
+log(`===== 読み込み：${onNames.length?onNames.join('＋'):'スイッチなし'}／画面の高さ ${innerHeight}`);
 
-/* ---- 入力欄（④だけ textarea） ---- */
-const inBox=document.getElementById('inBox');
-inBox.innerHTML=mode===4
-  ?'<textarea id="in" rows="1" maxlength="100" placeholder="ねこに話しかける" enterkeyhint="send" autocomplete="off"></textarea>'
-  :'<input id="in" maxlength="100" placeholder="ねこに話しかける" enterkeyhint="send" autocomplete="off">';
-const inEl=document.getElementById('in');
-let composing=false;
-function grow(){ // ④：3行までのびる
-  if(mode!==4)return;inEl.style.height='auto';
-  const lh=parseFloat(getComputedStyle(inEl).lineHeight)||22,pad=24,max=lh*3+pad;
+/* ---- 入力欄 ---- */
+$('inBox').innerHTML=ON.one
+  ?'<input id="in" maxlength="100" placeholder="ねこに話しかける" enterkeyhint="send" autocomplete="off">'
+  :'<textarea id="in" rows="1" maxlength="100" placeholder="ねこに話しかける" enterkeyhint="send" autocomplete="off"></textarea>';
+const inEl=$('in');let composing=false;
+function grow(){if(ON.one)return;inEl.style.height='auto';
+  const lh=parseFloat(getComputedStyle(inEl).lineHeight)||22,max=lh*3+24;
   inEl.style.height=Math.min(inEl.scrollHeight,max)+'px';inEl.style.overflowY=inEl.scrollHeight>max?'auto':'hidden';}
-inEl.addEventListener('focus',()=>log('入力欄：フォーカス（キーボードが出る）'));
+inEl.addEventListener('focus',()=>log('入力欄：フォーカス'));
 inEl.addEventListener('blur',()=>log('入力欄：フォーカスが外れた'));
 inEl.addEventListener('compositionstart',()=>{composing=true;log('変換：はじまり');});
 inEl.addEventListener('compositionupdate',e=>log(`変換中：「${e.data}」`));
 inEl.addEventListener('compositionend',e=>{composing=false;log(`変換：おわり「${e.data}」`);});
-inEl.addEventListener('input',()=>{grow();});
+inEl.addEventListener('input',grow);
 inEl.addEventListener('keydown',e=>{
-  if(e.key!=='Enter')return;
-  const c=e.isComposing||e.keyCode===229;
+  if(e.key!=='Enter')return;const c=e.isComposing||e.keyCode===229;
   log(`改行キー（変換中：${c?'はい':'いいえ'}）`);
-  if(mode===4){e.preventDefault();if(!c)send();}   // ④：改行キー＝送る。変換中の改行キーは変換の確定だけ
+  if(!ON.one){e.preventDefault();if(!c)send();}
 });
-
-/* ---- 送る ---- */
 function send(){
-  const text=inEl.value.trim();
-  log(`送る：「${text}」（変換中：${composing?'はい':'いいえ'}）`);
-  if(!text)return;
-  inEl.value='';grow();
-  document.getElementById('mine').textContent='あなた：'+text;
-  document.getElementById('say').textContent='……ふーん。';
-  if(document.getElementById('closeAfter').checked)inEl.blur();
+  const text=inEl.value.trim();log(`送る：「${text}」（変換中：${composing?'はい':'いいえ'}）`);
+  if(!text)return;inEl.value='';grow();$('mine').textContent='あなた：'+text;inEl.blur();
 }
-document.getElementById('bar').addEventListener('submit',e=>{e.preventDefault();send();});
+$('bar').addEventListener('submit',e=>{e.preventDefault();send();});
 
-/* ---- 画面の調整（モードごと） ---- */
-if(window.visualViewport){
-  const vv=visualViewport;
-  vv.addEventListener('resize',()=>{
-    log(`画面の高さが変わった：${Math.round(vv.height)}（変換中：${composing?'はい':'いいえ'}）`);
-    if(mode===1)return;
-    document.documentElement.style.setProperty('--vh',vv.height/100+'px');document.body.style.height=vv.height+'px';
-    if(mode>=3){scrollTo(0,0);log('　→ 画面を上に戻した');}
-  });
-  if(mode>=2){document.documentElement.style.setProperty('--vh',vv.height/100+'px');document.body.style.height=vv.height+'px';}
-}else log('visualViewport がない');
-addEventListener('scroll',()=>log(`ページがスクロールした：${Math.round(scrollY)}`));
+/* ---- 容疑者3：ボタンでカーソルを入れる（第11版と同じ流れ） ---- */
+if(ON.btn){
+  $('bar').hidden=true;$('row').hidden=false;$('endBtn').hidden=false;
+  $('talk').addEventListener('click',()=>{log('おしゃべりボタン → 入力欄を出してカーソルを入れる');
+    $('row').hidden=true;$('bar').hidden=false;inEl.value='';inEl.focus();});
+  $('endBtn').addEventListener('click',()=>{inEl.blur();$('bar').hidden=true;$('row').hidden=false;log('おしまい');});
+}
 
-/* ---- 記録をコピー ---- */
-document.getElementById('copy').addEventListener('click',async()=>{
-  const txt=`漢字入力の試験 ${VERSION} モード${mode}\n${navigator.userAgent}\n`+lines.join('\n');
-  try{await navigator.clipboard.writeText(txt);log('記録をコピーした');}
-  catch(e){log('コピーできなかった。記録の文字を長押しで選んでね');}
-});
+/* ---- 容疑者2：読み上げ用のセリフ欄。4秒ごとにセリフを変える ---- */
+if(ON.live){
+  const say=$('say');say.setAttribute('role','status');say.setAttribute('aria-live','polite');
+  const W=['……なに。','……ふーん。','……べつに。','……ん。','……ふふ。'];let i=0;
+  setInterval(()=>{say.classList.add('off');setTimeout(()=>{say.textContent=W[++i%W.length];say.classList.remove('off');
+    log(`セリフを変えた（変換中：${composing?'はい':'いいえ'}）`);},400);},4000);
+}
+
+/* ---- 容疑者1：毎コマ、ねこの絵を丸ごと描き直す（第11版と同じやり方：innerHTML） ---- */
+const INK='#403a36',BG='#f9f6ec';
+let cid=0;
+function catSvg(t){
+  const b=Math.sin(t*1.5),tip=20*Math.sin(t*2.2),ha=4*Math.sin(t*.9),id='hc'+(++cid);
+  const H='M-95 -35 L-102 -132 Q-60 -117 -36 -85 Q0 -96 36 -85 Q60 -117 102 -132 L95 -35 C130 15 110 85 0 85 C-110 85 -130 15 -95 -35 Z';
+  return `<g fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(300 507) scale(${(1000+6*b)/1000} ${(1000+12*b)/1000}) translate(-300 -507)">
+<path d="M170 470 C165 392 222 342 300 340 C392 338 442 392 440 470 C438 502 400 507 300 507 C200 507 172 502 170 470 Z" fill="${BG}"/>
+<ellipse cx="395" cy="425" rx="32" ry="38" fill="#c9d1d3" stroke="none" opacity=".8"/>
+<g transform="rotate(${tip.toFixed(1)} 436 470)"><path d="M436 468 C462 488 440 516 372 512"/></g>
+<g transform="translate(288 300) rotate(${(ha-4).toFixed(1)}) scale(.9)" stroke-width="10">
+<path d="${H}" fill="${BG}"/><clipPath id="${id}"><path d="${H}"/></clipPath><g clip-path="url(#${id})"><ellipse cx="-88" cy="-98" rx="52" ry="66" transform="rotate(35 -88 -98)" fill="#e3cdac" stroke="none"/></g>
+<path d="${H}"/><path d="M-80 -2 L-32 -2"/><path d="M4 -2 L52 -2"/><path d="M-67 0 A11 14 0 0 0 -45 0 Z" fill="${INK}" stroke="none"/><path d="M17 0 A11 14 0 0 0 39 0 Z" fill="${INK}" stroke="none"/>
+<path d="M-23 26 L-14 34 L-5 26 M-14 34 L-14 42"/><path d="M-20 49 L-8 49"/>
+<path d="M-92 28 L-140 20 M-92 40 L-142 44 M58 26 L104 16 M58 38 L106 40" stroke-width="3.8"/></g></g></g>`;
+}
+$('stage').innerHTML=catSvg(0);
+if(ON.anim){let n=0;const loop=now=>{cid=0;$('stage').innerHTML=catSvg(now/1000);n++;requestAnimationFrame(loop);};requestAnimationFrame(loop);}
+
+/* ---- 画面の調整：③ 高さ＋戻す（第11版と同じ） ---- */
+if(window.visualViewport){const vv=visualViewport,fit=()=>{document.documentElement.style.setProperty('--vh',vv.height/100+'px');document.body.style.height=vv.height+'px';scrollTo(0,0);};
+  vv.addEventListener('resize',()=>{log(`画面の高さ：${Math.round(vv.height)}（変換中：${composing?'はい':'いいえ'}）`);fit();});fit();}
+
+/* ---- 記録のボタン ---- */
+$('copy').addEventListener('click',async()=>{
+  const txt=`漢字入力の試験 ${VERSION}\n${navigator.userAgent}\n`+lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);log('記録をコピーした');}catch(e){log('コピーできなかった。記録の文字を長押しで選んでね');}});
+$('clear').addEventListener('click',()=>{lines=[];try{sessionStorage.removeItem(LKEY)}catch(e){};logEl.textContent='';log('記録を消した');});
 </script></body></html>
