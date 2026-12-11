@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- 漢字入力の試験ページ v1（ツンデレねこ第12版の準備）/ © 2026 boonie-lab（このページは boonie-lab がつくりました） -->
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="boonie-lab"><meta name="theme-color" content="#f9f6ec">
+<title>漢字入力の試験</title>
+<style>
+html,body{margin:0;height:100%;background:#f9f6ec;color:#403a36;font-family:"Hiragino Maru Gothic ProN",sans-serif}
+/* ツンデレねこ第11版と同じ並べ方（まん中寄せ・はみ出しは隠す） */
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+#modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding-top:env(safe-area-inset-top)}
+#modes a{font-size:14px;color:inherit;text-decoration:none;border:2px solid #403a36;border-radius:999px;padding:5px 11px}
+#modes a.on{background:#403a36;color:#f9f6ec}
+#desc{font-size:12px;opacity:.75;text-align:center;max-width:94vw;margin:0}
+#log{width:min(94vw,560px);height:7.5em;overflow:auto;font-size:11px;line-height:1.45;border:1px solid #403a36;border-radius:10px;padding:4px 8px;box-sizing:border-box;background:#fff;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+/* ねこのかわり（第11版と同じ大きさの決め方） */
+#cat{width:min(100vw,calc(var(--vh,1vh)*42),600px);aspect-ratio:1;border:3px dashed #c9bfb3;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.6;flex-shrink:1;min-height:60px}
+#say{min-height:1.4em;font-size:16px;max-width:94vw;text-align:center}
+#mine{min-height:1.2em;font-size:13px;opacity:.6;max-width:94vw;text-align:center;overflow-wrap:anywhere}
+#bar{display:flex;gap:6px;width:min(94vw,560px);align-items:flex-end}
+#in{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border:3px solid #403a36;border-radius:22px;background:#fff;color:inherit;box-sizing:border-box}
+textarea#in{resize:none;line-height:1.4;overflow-y:hidden;display:block}
+#bar button{font:inherit;color:inherit;background:none;border:3px solid #403a36;border-radius:999px;padding:9px 13px;font-size:15px;white-space:nowrap}
+#opts{font-size:12px;display:flex;gap:12px;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
+#opts button{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid #403a36;border-radius:999px;padding:3px 10px}
+</style></head><body>
+<nav id="modes"></nav>
+<p id="desc"></p>
+<div id="log"></div>
+<div id="cat">🐈</div>
+<div id="say">……なに。</div>
+<div id="mine"></div>
+<form id="bar"><span id="inBox" style="flex:1;display:flex;min-width:0"></span><button id="send">おくる</button></form>
+<div id="opts"><label><input type="checkbox" id="closeAfter" checked> 送ったらキーボードを閉じる</label><button type="button" id="copy">記録をコピー</button></div>
+<script>
+const VERSION='v1';
+const MODES={
+  1:['①調整なし','画面の高さに合わせる処理なし。いちばん素の状態'],
+  2:['②高さだけ','キーボードで画面が変わるたびに、高さだけ合わせる（モフに近い）'],
+  3:['③高さ＋戻す','高さを合わせて、画面を上に戻す（ツンデレねこ第11版と同じ）'],
+  4:['④③＋のびる欄','③と同じ調整で、入力欄が3行までのびる（改行キー＝送る）']
+};
+const q=new URLSearchParams(location.search),mode=MODES[q.get('mode')]?+q.get('mode'):1;
+document.getElementById('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<a href="?mode=${k}&t=${Date.now()}" class="${+k===mode?'on':''}">${v[0]}</a>`).join('');
+document.getElementById('desc').textContent=`${MODES[mode][1]}（試験ページ ${VERSION} / © 2026 boonie-lab）`;
+
+/* ---- 記録 ---- */
+const logEl=document.getElementById('log'),lines=[],t0=performance.now();
+function log(s){const t=((performance.now()-t0)/1000).toFixed(1);lines.push(`${t}s ${s}`);if(lines.length>200)lines.shift();
+  logEl.textContent=lines.slice(-60).join('\n');logEl.scrollTop=logEl.scrollHeight;}
+log(`はじめ：モード${mode}／画面の高さ ${innerHeight}`);
+
+/* ---- 入力欄（④だけ textarea） ---- */
+const inBox=document.getElementById('inBox');
+inBox.innerHTML=mode===4
+  ?'<textarea id="in" rows="1" maxlength="100" placeholder="ねこに話しかける" enterkeyhint="send" autocomplete="off"></textarea>'
+  :'<input id="in" maxlength="100" placeholder="ねこに話しかける" enterkeyhint="send" autocomplete="off">';
+const inEl=document.getElementById('in');
+let composing=false;
+function grow(){ // ④：3行までのびる
+  if(mode!==4)return;inEl.style.height='auto';
+  const lh=parseFloat(getComputedStyle(inEl).lineHeight)||22,pad=24,max=lh*3+pad;
+  inEl.style.height=Math.min(inEl.scrollHeight,max)+'px';inEl.style.overflowY=inEl.scrollHeight>max?'auto':'hidden';}
+inEl.addEventListener('focus',()=>log('入力欄：フォーカス（キーボードが出る）'));
+inEl.addEventListener('blur',()=>log('入力欄：フォーカスが外れた'));
+inEl.addEventListener('compositionstart',()=>{composing=true;log('変換：はじまり');});
+inEl.addEventListener('compositionupdate',e=>log(`変換中：「${e.data}」`));
+inEl.addEventListener('compositionend',e=>{composing=false;log(`変換：おわり「${e.data}」`);});
+inEl.addEventListener('input',()=>{grow();});
+inEl.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const c=e.isComposing||e.keyCode===229;
+  log(`改行キー（変換中：${c?'はい':'いいえ'}）`);
+  if(mode===4){e.preventDefault();if(!c)send();}   // ④：改行キー＝送る。変換中の改行キーは変換の確定だけ
+});
+
+/* ---- 送る ---- */
+function send(){
+  const text=inEl.value.trim();
+  log(`送る：「${text}」（変換中：${composing?'はい':'いいえ'}）`);
+  if(!text)return;
+  inEl.value='';grow();
+  document.getElementById('mine').textContent='あなた：'+text;
+  document.getElementById('say').textContent='……ふーん。';
+  if(document.getElementById('closeAfter').checked)inEl.blur();
+}
+document.getElementById('bar').addEventListener('submit',e=>{e.preventDefault();send();});
+
+/* ---- 画面の調整（モードごと） ---- */
+if(window.visualViewport){
+  const vv=visualViewport;
+  vv.addEventListener('resize',()=>{
+    log(`画面の高さが変わった：${Math.round(vv.height)}（変換中：${composing?'はい':'いいえ'}）`);
+    if(mode===1)return;
+    document.documentElement.style.setProperty('--vh',vv.height/100+'px');document.body.style.height=vv.height+'px';
+    if(mode>=3){scrollTo(0,0);log('　→ 画面を上に戻した');}
+  });
+  if(mode>=2){document.documentElement.style.setProperty('--vh',vv.height/100+'px');document.body.style.height=vv.height+'px';}
+}else log('visualViewport がない');
+addEventListener('scroll',()=>log(`ページがスクロールした：${Math.round(scrollY)}`));
+
+/* ---- 記録をコピー ---- */
+document.getElementById('copy').addEventListener('click',async()=>{
+  const txt=`漢字入力の試験 ${VERSION} モード${mode}\n${navigator.userAgent}\n`+lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);log('記録をコピーした');}
+  catch(e){log('コピーできなかった。記録の文字を長押しで選んでね');}
+});
+</script></body></html>
