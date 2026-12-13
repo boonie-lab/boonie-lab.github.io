@@ -13,6 +13,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;user-s
 .row button{background:none;border:3px solid #403a36;border-radius:999px;padding:10px 18px;font-size:16px}
 #talkBar{display:flex;gap:6px;width:min(94vw,560px);align-items:flex-end}
 #talkBar[hidden]{display:none}
+.row button[hidden]{display:none}
 #talkIn{flex:1;min-width:0;box-sizing:border-box;height:44px;max-height:92px;resize:none;overflow-y:auto;font:inherit;font-size:16px;line-height:1.4;padding:8px 12px;border:3px solid #403a36;border-radius:18px;background:#fff;color:inherit}
 #talkBar button{background:none;border:3px solid #403a36;border-radius:999px;height:44px;padding:0 11px;font-size:14px;white-space:nowrap}
 #talkBar button:disabled,#talkIn:disabled{opacity:.4}
@@ -89,7 +90,7 @@ body.talk #cat{width:var(--tsz,60vw)}
 <button class="item s" id="profSave">保存</button>
 <details id="logDet"><summary>くわしい記録</summary><pre id="logPre"></pre><button class="item s" id="logCopy">コピーする</button></details>
 </div>
-<button class="item" id="mTalk">おしゃべりの設定</button>
+<button class="item" id="mTalk">おしゃべりの設定（任意）</button>
 <div class="sub" id="talkBox" hidden>
 <dl id="tset">
 <dt>worker URL</dt><dd><div class="fld"><input id="tUrl" type="url" placeholder="https://….workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ok" id="tUrlOk"></span><button type="button" class="clr" id="tUrlClr">消す</button></div></dd>
@@ -101,7 +102,7 @@ body.talk #cat{width:var(--tsz,60vw)}
 </dl>
 <button class="item s" id="tSave">保存</button>
 <button class="item s" id="tForget">話した内容を消す</button>
-<p id="tNote">この端末だけに保存します。空欄のまま保存しても、前の設定は消えません（消すときは「消す」）。<br>合言葉が入っていないと、ねこは話してくれません。<br>話した内容は、この端末に最大16件まで残り（12時間以内なら続きから話せる）、AI（Gemini 無料枠）に送られます。個人的なことは書かないでね。</p>
+<p id="tNote">設定しなくても遊べます。URLと合言葉を入れると「おしゃべり」ボタンが出ます。<br>この端末だけに保存します。空欄のまま保存しても、前の設定は消えません（消すときは「消す」）。<br>合言葉が入っていないと、ねこは話してくれません。<br>話した内容は、この端末に最大16件まで残り（12時間以内なら続きから話せる）、AI（Gemini 無料枠）に送られます。個人的なことは書かないでね。</p>
 </div>
 <button class="item" id="mSnd"></button>
 <button class="item" id="mUpd">最新版にする</button>
@@ -110,7 +111,8 @@ body.talk #cat{width:var(--tsz,60vw)}
 <button class="item" id="mClose">とじる</button>
 </div>
 <script>
-// ツンデレねこ 第12版 v0.12.7（2026-12-12）© 2026 boonie-lab：v0.12.7 おしまいのセリフを5通りに（「たのしくなかった」をやめた）。「あなた：」の欄を会話ログの欄に（最新の1行が見える・ねこが返事している間はハチの発言のまま、大きいセリフが消えたら「ねこ：」に切りかわる・上にスクロールすると前の会話・2行分の高さ）。保存は40件（AIに送るのは直近16件のまま）。 v0.12.6 入力中の目は「ぱっちり」に決定（切りかえスイッチは削除）／入力が2.5秒止まったら首をかしげる（右か左・約7度。耳が画面の上で切れないよう、かしげるときは少し下げる）。 v0.12.5 入力中の反応（入力欄にカーソル→頭をまっすぐ／文字が入る→耳がぴくっ・ぱっちりした目・ときどきまばたき・視線を下へ／6秒止まったら戻る）。 v0.12.4 おしゃべりの記憶（会話をこの端末に保存・12時間以内なら続きから・「前に話したのは○時間前」をAIに・メニューに「話した内容を消す」・AIに送る件数は16件）／口調は worker v0.3 側。 v0.12.3 ゴロゴロの音（最初オフ・メニューで入切）／新しいツンとプンプン／耳が切れる件／みんなの残り回数／メニュー上部にようす常時表示／おしゃべりは8〜12回でねむくなる。 v0.12.2 おしゃべり中の寄りを、全身が入るぎりぎりに（胴の下としっぽが切れないように）／v0.12.1 おしゃべり中はカメラが香箱ねこに寄る・送ったらキーボードを閉じる・のびる入力欄（改行キーで送る）・「あなた：○○」・返事待ちの「・・・」・さいごのエラー・メニュー（✕・消す・✓・なし（管理者用））
+// ツンデレねこ 第13版 v0.13（2026-12-13）© 2026 boonie-lab：v0.13 香箱の撫でる場所（胸でゴロン・頭ですりっ・しっぽはツン）、寝る前の予告あくび、香箱から毛づくろいの寄り道、おしゃべりボタンは設定がある端末だけ。
+// v0.12.7：v0.12.7 おしまいのセリフを5通りに（「たのしくなかった」をやめた）。「あなた：」の欄を会話ログの欄に（最新の1行が見える・ねこが返事している間はハチの発言のまま、大きいセリフが消えたら「ねこ：」に切りかわる・上にスクロールすると前の会話・2行分の高さ）。保存は40件（AIに送るのは直近16件のまま）。 v0.12.6 入力中の目は「ぱっちり」に決定（切りかえスイッチは削除）／入力が2.5秒止まったら首をかしげる（右か左・約7度。耳が画面の上で切れないよう、かしげるときは少し下げる）。 v0.12.5 入力中の反応（入力欄にカーソル→頭をまっすぐ／文字が入る→耳がぴくっ・ぱっちりした目・ときどきまばたき・視線を下へ／6秒止まったら戻る）。 v0.12.4 おしゃべりの記憶（会話をこの端末に保存・12時間以内なら続きから・「前に話したのは○時間前」をAIに・メニューに「話した内容を消す」・AIに送る件数は16件）／口調は worker v0.3 側。 v0.12.3 ゴロゴロの音（最初オフ・メニューで入切）／新しいツンとプンプン／耳が切れる件／みんなの残り回数／メニュー上部にようす常時表示／おしゃべりは8〜12回でねむくなる。 v0.12.2 おしゃべり中の寄りを、全身が入るぎりぎりに（胴の下としっぽが切れないように）／v0.12.1 おしゃべり中はカメラが香箱ねこに寄る・送ったらキーボードを閉じる・のびる入力欄（改行キーで送る）・「あなた：○○」・返事待ちの「・・・」・さいごのエラー・メニュー（✕・消す・✓・なし（管理者用））
 // （v0.12：顔の温度計（ふふっ・照れかくし・ニコニコにほっぺ。ふだんの顔は、すまし・ふーん・じと目のくじ）。なでた跡はほんのりピンク
 // （第11版：「おしゃべり」（香箱のときだけ、AIで話せる。8回話すと寝る。1日の回数はセリフで知らせる）
 // （第10版：「ねこのプロフィール」（なまえ・あなたの呼び名・誕生日・きょうの気分などをことばで）。なまえがないあいだは1日1回、ねこが聞いてくる
@@ -495,7 +497,7 @@ function addNatsu(d,love=true){   // なつき度を上げ下げする（love：
   natsuAt=Date.now();if(love&&d>0)loveG=G;
   const e=today();e.nmax=Math.max(e.nmax||0,Math.round(natsu));saveNatsu();}
 function natsuDecay(){   // 起きて座っているのに、かまってもらえないと少しずつ冷める
-  if(state==='sleep'||state==='loaf'){natsuAt=Date.now();return;}
+  if(state==='sleep'||state==='loaf'||state==='groom'){natsuAt=Date.now();return;}
   if(Date.now()-natsuAt<NATSU_IDLE_SEC*1000||natsu<=0)return;
   natsu=Math.max(0,natsu-NATSU_DROP);saveNatsu();}
 
@@ -793,6 +795,7 @@ function comeBack(){
 function scheduleAsk(){
   after('ask',ASK_AFTER,()=>{
     if(!hungry()||save.sulk||state==='sleep'||state==='loaf')return;
+    if(state==='groom')return scheduleAsk();
     if(state!=='away'||busy)return scheduleAsk();
     asking=true;pat();say('……おなか。',6);
     after('askWait',ASK_WAIT,sulkNow);
@@ -808,6 +811,7 @@ const canAct=()=>!(state==='gone'||state==='eat'||state==='act'||busy);
 
 function feed(){
   if(state==='sleep')return sleepPoke();
+  if(state==='groom')quitGroom();
   if(state==='loaf')return leaveLoaf(feed);
   if(!canAct())return;
   if(!hungry()){if(state!=='later'){pat();say('……いまはいい。')}return}
@@ -820,6 +824,7 @@ function feed(){
 let playN=0,playLast=-1e9;
 function jarasu(){
   if(state==='sleep')return sleepPoke();
+  if(state==='groom')quitGroom();
   if(state==='loaf')return loafPlay();
   if(!canAct())return;
   if(state==='later'){pat();say('……あとで。');return}
@@ -848,6 +853,7 @@ function angryNow(){  // 予告したのに、またなでた：怒る
 function longPress(){
   if(talking)return;
   if(state==='sleep')return sleepPet();
+  if(state==='groom')return enterLoaf();
   if(state==='loaf')return loafPet();
   if(!canAct())return;
   stop('later','away','tail','w1','w2','idle','rx','settle');hideSay();state='act';
@@ -870,7 +876,8 @@ function strokeStart(){
   strokeAmt=0;strokeUnits=0;
   if(talking){stroking='done';return;}
   if(state==='sleep'){stroking='sleep';return sleepPet();}
-  if(state==='loaf'){if(busy){stroking='done';return;}stroking='loaf';stop('loaf','seg','strokeEnd');moodPat();setPose(loafPurr);return;}
+  if(state==='groom'){stroking='done';return enterLoaf();}
+  if(state==='loaf'){if(busy){stroking='done';return;}stroking='loaf';stop('loaf','seg','strokeEnd');petFresh();zone=zoneAt(lastP);tailAmt=0;headK=zone==='head'?1:0;if(zone!=='tail')moodPat();setPose(loafStroke);return;}
   if(lpGoro&&state==='act'){stroking='awake';lpGoro=false;stop('seg','strokeEnd');setPose(strokeGoro);return;}   // 長押しのゴロゴロから、なでるへ
   if(state==='act'&&stroking===''&&T.strokeEnd){stroking='awake';stop('strokeEnd');setPose(strokeGoro);return;}   // 指を離してすぐ、またなでた
   if(!canAct()){stroking='done';return;}
@@ -885,15 +892,99 @@ function strokeMove(w){
   if(!stroking||stroking==='done')return;
   decayPetAmt();petAmt+=w;strokeAmt+=w;
   if(stroking==='awake'){if(state!=='act')return;if(petAmt>PET_LIMIT[mi()]){stroking='done';return warnNow();}}
-  if(stroking==='loaf'&&strokeAmt>LOAF_STROKE_SLEEP){stroking='done';return loafSleep();}
+  if(stroking==='loaf'){
+    if(state!=='loaf')return;
+    zone=zoneAt(lastP);lastStrokeAt=G;
+    if(zone==='tail'){tailAmt+=w;if(tailAmt>TAIL_AT){stroking='done';return tailFlick();}return;}
+    sleepAmt+=w;if(zone==='chest')chestAmt+=w;
+    if(goroReady()){stroking='done';return loafGoro();}
+    if(!yawned&&sleepAmt>=YAWN_AT){yawned=true;yawnAt=G;}
+    if(sleepAmt>LOAF_STROKE_SLEEP&&G-yawnAt>=YAWN_HOLD){stroking='done';return loafSleep('……ねむい……');}
+  }
   if(stroking==='sleep'&&!petting)return;
   const u=Math.floor(strokeAmt/STROKE_UNIT);if(u>strokeUnits){strokeUnits=u;moodPat();}
 }
 function strokeEnd(){
   const k=stroking;stroking='';
   if(k==='awake')after('strokeEnd',1.4,()=>{if(state==='act'&&!stroking)lookBack();});
-  else if(k==='loaf')after('strokeEnd',1.6,()=>{if(state==='loaf'&&!stroking){setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);}});
+  else if(k==='loaf')lastStrokeAt=G,after('strokeEnd',1.6,()=>{if(state==='loaf'&&!stroking){setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);}});
 }
+// ---- v0.13：香箱の撫でる場所（胸・頭・しっぽ・ほか） ----
+const PET_FORGET=6;          // 手を止めてこの秒数がたつと、なでた量を数え直す
+const YAWN_AT=8;             // なでた量がこれで「……ふぁ。」（寝るのは LOAF_STROKE_SLEEP）
+const YAWN_HOLD=1.8;         // あくびから、この秒数は寝ない（手を止める間）
+const GORO_CHEST=1.5;        // 胸をこれだけなでるとゴロン（なつき度40以上）
+const GORO_OTHER=6;          // 胸以外は、これだけなでるとゴロン（なつき度75以上）
+const GORO_COOL=[120,180];   // ゴロンのあと、次のゴロンまでの秒数
+const TAIL_AT=.05;           // しっぽは、少し触れたら反応
+let zone='body',zoneDir=1,headK=0,sleepAmt=0,chestAmt=0,tailAmt=0,lastStrokeAt=-99,yawned=false,yawnAt=-99,goroNext=-99;
+function zoneAt(p){   // 香箱の絵の座標で、どこを触っているか
+  const v=p&&toSvg(p);if(!v)return 'body';const [x,y]=v;
+  if(x>=365&&x<=490&&y>=455&&y<=535)return 'tail';
+  zoneDir=x<288?-1:1;
+  if(y<376&&((x-288)/130)**2+((y-285)/120)**2<=1)return 'head';
+  if(x>=238&&x<=338&&y>=376&&y<=515)return 'chest';
+  return 'body';
+}
+function petFresh(){   // しばらく手を止めていたら、数え直し
+  if(G-lastStrokeAt>PET_FORGET){sleepAmt=0;chestAmt=0;loafTaps=0;yawned=false;}
+}
+const yawnLoaf=(base,u)=>{const y=env(u,.1,.55,1.4,1.9);return{...base,...FB,eyes:'close',yawnO:y,hy:-11*y,ha:5*y,say:u<2.1?'……ふぁ。':''};};
+function headPose(base,k){   // 目を細めて、指のほうへ、すりっと寄せる
+  const wob=Math.sin(G*2.6);
+  return{...base,eyes:'narrow',mouth:'w',cheek:CHEEK,ears:'up',yawnO:0,
+    hx:(base.hx||0)*(1-k)+zoneDir*(12+3*wob)*k,ha:(base.ha||0)*(1-k)+zoneDir*(10+3*wob)*k,hy:(base.hy||0)*(1-k)+4*k};
+}
+const loafStroke=t=>{
+  const o=loafPurr(t);
+  headK+=((zone==='head'?1:0)-headK)*.12;
+  if(G-yawnAt<2.1)return{...yawnLoaf(o,G-yawnAt),cx:0};
+  if(headK<.03)return o;
+  const h=headPose(o,headK);
+  if(zone==='head')h.say=t>.4&&t<3?'……ごろ。':(purr>.9&&t>6&&t<8.6?'……ごろごろ。':'');
+  return h;
+};
+function goroReady(){
+  if(G<goroNext||natsu<LOAF_AT)return false;
+  if(chestAmt>=GORO_CHEST)return true;
+  return natsu>=SLEEP_AT&&sleepAmt>=GORO_OTHER;
+}
+function goroPose(t){   // ゴロン → 仰向けで喜ぶ → ゴロゴロ → すっと真顔 → ぶるっ → 香箱
+  const ROLL=.3,HAPPY=3.2,STOP=14.45;
+  if(t<ROLL){const k=cl(t/ROLL);return{...restLoaf(t),...FB,eyes:'narrow',mouth:'w',cheek:CHEEK,fx:Math.max(.05,1-k),rot:-35*k};}
+  const u=t-ROLL;
+  if(u<HAPPY){const k=cl(u/.45),f=ramp(u,2.2,HAPPY);
+    return{pose:'lie',faceOn:true,eyes:'narrow',mouth:'w',cheek:CHEEK,px:4,fold:f,bat:.55*(1-f),breathAmp:1+1.5*f,
+      cx:f*.7*Math.sin(t*58),fx:k<1?Math.max(.05,k):1,rot:k<1?35*(1-k):0,snd:.75*ramp(u,.8,1.8),say:u>1&&u<2.8?'……ごろごろ。':''};}
+  const t2=STOP+1.2+(u-HAPPY),o=playMore(t2,true);o.front='';
+  return o;
+}
+function loafGoro(){
+  stop('loaf','seg','strokeEnd');busy=false;state='act';hideSay();
+  goroNext=G+GORO_COOL[0]+Math.random()*(GORO_COOL[1]-GORO_COOL[0]);
+  sleepAmt=0;chestAmt=0;loafTaps=0;yawned=false;
+  run(goroPose,13.6,()=>{state='loaf';face='loaf';loafTaps=0;setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
+}
+function tailFlick(){   // しっぽ：ぺしっ＋ツン。後ろは向かない
+  stop('loaf','seg','strokeEnd');
+  run(t=>{const p=cl(t/1.3);return{...restLoaf(t),...FACES.tsun(),tip:t<1.3?85*Math.abs(Math.sin(p*Math.PI*2))*(1-.35*p):0,say:t>.25?'……そこは、だめ。':''};},2.4,
+    ()=>{if(state!=='loaf')return;setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
+}
+// ---- v0.13：香箱から、ときどき毛づくろいへ寄り道 ----
+const GROOM_EVERY=[120,180];   // 香箱でいる時間の合計が、この秒数になったら
+const rollGroom=()=>GROOM_EVERY[0]+Math.random()*(GROOM_EVERY[1]-GROOM_EVERY[0]);
+let loafSec=0,groomNeed=rollGroom();
+function goGroom(){
+  stop('loaf','settle','strokeEnd');state='groom';hideSay();loafSec=0;groomNeed=rollGroom();
+  fadeTo(restFront,()=>{face='front';run(A.groom.f,7,()=>enterLoaf(),{follow:true});});
+}
+function quitGroom(){   // ボタンを押されたら、すぐ香箱へ
+  stop('seg');busy=false;state='loaf';face='loaf';loafTaps=0;setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);
+}
+setInterval(()=>{
+  if(document.hidden||state!=='loaf'||busy||talking||stroking||fingerDown||!menuEl.hidden||isNight())return;
+  if(++loafSec>=groomNeed)goGroom();
+},1000);
 function scheduleIdle(){after('idle',IDLE_MIN+Math.random()*(IDLE_MAX-IDLE_MIN),idleAct);}
 function idleAct(){   // そっとしておくと、昼寝・あくび・毛づくろい
   if(state==='away'&&!busy&&!asking){
@@ -987,17 +1078,24 @@ function loafEnd(){         // 香箱で放っておかれた：夜はまた寝�
 }
 function loafPet(){         // 香箱でなでる：ゴロゴロ。何回か続けると「もう、ねる」
   if(busy)return;
-  stop('loaf');loafTaps++;moodPat();
-  if(loafTaps>=LOAF_TAPS)return loafSleep();
+  const z=zoneAt(lastP);
+  if(z==='tail')return tailFlick();
+  petFresh();
+  if(loafTaps>=LOAF_TAPS-1&&G-yawnAt<YAWN_HOLD)return;   // あくびの直後は、寝ない
+  stop('loaf');loafTaps++;lastStrokeAt=G;moodPat();
+  if(loafTaps>=LOAF_TAPS)return loafSleep('……ねむい……');
+  if(loafTaps===LOAF_TAPS-1){yawned=true;yawnAt=G;return run(t=>yawnLoaf(restLoaf(t),t),2.2,()=>{setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});}
   const w=mood!=='bad',lines=w?['……ごろ。','……ごろごろ。','……ふふ。']:['……ごろ。','……べつに。','……ん。'];
   const line=lines[Math.floor(Math.random()*lines.length)];
   run(t=>{const a=ramp(t,.1,.6)*(1-ramp(t,3.2,3.8));
     const pf=petFace(a,false);
-    return{...restLoaf(t),...pf,ha:petHa(pf,a,7),hy:2*a,breathAmp:1+1.4*a,cx:a*.8*Math.sin(t*58),say:t>.4&&t<3.2?line:''};},3.8,
+    const o={...restLoaf(t),...pf,ha:petHa(pf,a,7),hy:2*a,breathAmp:1+1.4*a,cx:a*.8*Math.sin(t*58),say:t>.4&&t<3.2?line:''};
+    if(z!=='head')return o;
+    const h=headPose(o,a);if(a<.3){h.eyes=o.eyes;h.mouth=o.mouth;h.cheek=o.cheek;}h.say=t>.4&&t<3.2?'……ごろ。':'';return h;},3.8,
     ()=>{setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
 }
-function loafSleep(){       // 香箱で「……もう、ねる。」と寝てしまう
-  stop('loaf','strokeEnd');busy=true;say('……もう、ねる。',2.2);
+function loafSleep(line='……もう、ねる。'){   // 香箱で寝てしまう（撫ですぎは「……ねむい……」、おしゃべりの疲れは「……もう、ねる。」）
+  stop('loaf','strokeEnd');busy=true;say(line,2.2);sleepAmt=0;chestAmt=0;yawned=false;
   setPose(t=>({...restLoaf(t),...FB,eyes:'close',ha:-4}));
   after('loaf',1.6,()=>{busy=false;state='sleep';face='back';pokeN=0;napping=!isNight();fadeTo(restSleep);
     if(napping)after('nap',NAP_MIN+Math.random()*(NAP_MAX-NAP_MIN),napEnd);});
@@ -1090,6 +1188,7 @@ catEl.addEventListener('click',()=>{
   if(talking){pat();return;}
   today().taps++;
   if(state==='sleep')return sleepPoke();
+  if(state==='groom')return enterLoaf();
   if(state==='loaf')return loafPet();
   if(!canAct())return;
   if(state==='look'){const r=pickReact();if(r.kind==='later')startLater(r.say);else showReaction(r);}
@@ -1135,7 +1234,7 @@ else{
 {const e=today();e.opens++;e.last=Date.now();e.mood=lv;}
 save.lastSeen=Date.now();store();
 // ---- 「…」メニュー ----
-const VERSION='v0.12.7';
+const VERSION='v0.13';
 const DM_JA={good:'ごきげん',normal:'ふつう',bad:'ななめ'};
 function logText(){   // 誕生日と、直近14日ぶんの記録
   const hm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -1153,6 +1252,7 @@ function nowJa(){
   if(asking||hungry())return 'おなかがすいてるみたい';
   if(G<warnUntil)return 'なですぎて、ちょっとピリピリ';
   if(state==='loaf')return '香箱で、のんびり';
+  if(state==='groom')return 'けづくろい中';
   return ['きげん、ななめ','ふつう','きげん、いい'][lv];}
 // v0.12.1：空欄のまま保存しても消さない。消すときは「消す」ボタン（かならず確かめる）。保存されている欄には ✓
 const FIELDS={
@@ -1301,6 +1401,7 @@ function showTalkBar(on){$('row').hidden=on;$('talkBar').hidden=!on;document.bod
 function talkBtn(){
   if(talking)return;
   if(state==='sleep')return sleepPoke();                      // 寝ているときは、つつくのと同じ
+  if(state==='groom')quitGroom();
   if(!talkReady()||state!=='loaf'||busy){pat();say('……いまは、いい。');return;}
   if(talkLeft()<=0){say('……きょうは、もうしゃべりつかれた。',3.5);return;}
   stop('loaf','seg','strokeEnd');talking=true;talkTurns=0;talkFace='';talkWait=false;
@@ -1374,7 +1475,7 @@ if(window.visualViewport){const vv=visualViewport,fit=()=>{document.documentElem
 // ---- おしゃべりの設定（メニュー） ----
 let capShown=false;
 function capOpts(show){const s=$('tCap'),v=s.value;s.innerHTML='<option value="30">ふつう（30回）</option>'+(show?'<option value="none">なし（管理者用）</option>':'');s.value=show&&v==='none'?'none':'30';}
-function updTalkBtn(){$('mTalk').textContent='おしゃべりの設定'+(talkReady()?'　✓ 保存ずみ':'');}
+function updTalkBtn(){const ok=talkReady();$('mTalk').textContent='おしゃべりの設定（任意）'+(ok?'　✓ 保存ずみ':'');$('talk').hidden=!ok;}
 function refreshTalkSet(){$('tUrl').value=talkCfg.url;$('tPass').value=talkCfg.pass;capOpts(capShown||talkCfg.cap==='none');$('tCap').value=talkCfg.cap==='none'?'none':'30';
   okMark('tUrl');okMark('tPass');$('tErr').textContent=talkCfg.lastErr||'なし';
   $('tUsed').textContent=`${talkUsed()}回`+(talkCfg.cap==='none'?'':`（あと${Math.max(0,talkLeft())}回）`);
