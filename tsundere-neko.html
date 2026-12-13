@@ -111,7 +111,8 @@ body.talk #cat{width:var(--tsz,60vw)}
 <button class="item" id="mClose">とじる</button>
 </div>
 <script>
-// ツンデレねこ 第13版 v0.13（2026-12-13）© 2026 boonie-lab：v0.13 香箱の撫でる場所（胸でゴロン・頭ですりっ・しっぽはツン）、寝る前の予告あくび、香箱から毛づくろいの寄り道、おしゃべりボタンは設定がある端末だけ。
+// ツンデレねこ 第13版 v0.13.1（2026-12-13）© 2026 boonie-lab：頭は目を閉じてうっとり。胸のゴロンまでの量を2倍。ゴロンは撫でている間つづく。しっぽの反応を大きく。
+// v0.13：v0.13 香箱の撫でる場所（胸でゴロン・頭ですりっ・しっぽはツン）、寝る前の予告あくび、香箱から毛づくろいの寄り道、おしゃべりボタンは設定がある端末だけ。
 // v0.12.7：v0.12.7 おしまいのセリフを5通りに（「たのしくなかった」をやめた）。「あなた：」の欄を会話ログの欄に（最新の1行が見える・ねこが返事している間はハチの発言のまま、大きいセリフが消えたら「ねこ：」に切りかわる・上にスクロールすると前の会話・2行分の高さ）。保存は40件（AIに送るのは直近16件のまま）。 v0.12.6 入力中の目は「ぱっちり」に決定（切りかえスイッチは削除）／入力が2.5秒止まったら首をかしげる（右か左・約7度。耳が画面の上で切れないよう、かしげるときは少し下げる）。 v0.12.5 入力中の反応（入力欄にカーソル→頭をまっすぐ／文字が入る→耳がぴくっ・ぱっちりした目・ときどきまばたき・視線を下へ／6秒止まったら戻る）。 v0.12.4 おしゃべりの記憶（会話をこの端末に保存・12時間以内なら続きから・「前に話したのは○時間前」をAIに・メニューに「話した内容を消す」・AIに送る件数は16件）／口調は worker v0.3 側。 v0.12.3 ゴロゴロの音（最初オフ・メニューで入切）／新しいツンとプンプン／耳が切れる件／みんなの残り回数／メニュー上部にようす常時表示／おしゃべりは8〜12回でねむくなる。 v0.12.2 おしゃべり中の寄りを、全身が入るぎりぎりに（胴の下としっぽが切れないように）／v0.12.1 おしゃべり中はカメラが香箱ねこに寄る・送ったらキーボードを閉じる・のびる入力欄（改行キーで送る）・「あなた：○○」・返事待ちの「・・・」・さいごのエラー・メニュー（✕・消す・✓・なし（管理者用））
 // （v0.12：顔の温度計（ふふっ・照れかくし・ニコニコにほっぺ。ふだんの顔は、すまし・ふーん・じと目のくじ）。なでた跡はほんのりピンク
 // （第11版：「おしゃべり」（香箱のときだけ、AIで話せる。8回話すと寝る。1日の回数はセリフで知らせる）
@@ -612,7 +613,7 @@ function setCam(){const k=sm(camK),v=[40+(ZOOM[0]-40)*k,40+(ZOOM[1]-40)*k,520+(Z
 function frame(now){
   G=now/1000;const t=Math.max(0,G-cur.t0);
   {const dt=Math.max(0,G-lastFG);lastFG=G;camK+=((talking?1:0)-camK)*Math.min(1,dt*2.2);setCam();
-   const tgt=((stroking==='awake'&&state==='act')||(stroking==='loaf'&&state==='loaf'))?cl(strokeAmt/PURR_FULL):petting?ramp(G-petT,.5,2.5):(lpGoro&&state==='act')?.7:0;
+   const tgt=((stroking==='awake'&&state==='act')||(stroking==='loaf'&&state==='loaf'))?cl(strokeAmt/PURR_FULL):petting?ramp(G-petT,.5,2.5):(goroOn&&goroEnd<0&&goroPetting())?.8:(lpGoro&&state==='act')?.7:0;
    purr+=(tgt-purr)*Math.min(1,dt*2.5);
    if(fingerDown&&lpFired&&lastP&&G-lastMarkG>.22)addMark(lastP,true);}   // 押さえているところも、ぬくもる
   const s={...DEF,...cur.fn(t)};s.time=t;s.sh=[0,0];s.bk=[0,0];
@@ -876,6 +877,7 @@ function strokeStart(){
   strokeAmt=0;strokeUnits=0;
   if(talking){stroking='done';return;}
   if(state==='sleep'){stroking='sleep';return sleepPet();}
+  if(goroOn){stroking='goro';return goroTouch();}
   if(state==='groom'){stroking='done';return enterLoaf();}
   if(state==='loaf'){if(busy){stroking='done';return;}stroking='loaf';stop('loaf','seg','strokeEnd');petFresh();zone=zoneAt(lastP);tailAmt=0;headK=zone==='head'?1:0;if(zone!=='tail')moodPat();setPose(loafStroke);return;}
   if(lpGoro&&state==='act'){stroking='awake';lpGoro=false;stop('seg','strokeEnd');setPose(strokeGoro);return;}   // 長押しのゴロゴロから、なでるへ
@@ -890,6 +892,7 @@ function strokeStart(){
 }
 function strokeMove(w){
   if(!stroking||stroking==='done')return;
+  if(stroking==='goro'){if(!goroOn)return;goroTouch();return;}
   decayPetAmt();petAmt+=w;strokeAmt+=w;
   if(stroking==='awake'){if(state!=='act')return;if(petAmt>PET_LIMIT[mi()]){stroking='done';return warnNow();}}
   if(stroking==='loaf'){
@@ -906,6 +909,7 @@ function strokeMove(w){
 }
 function strokeEnd(){
   const k=stroking;stroking='';
+  if(k==='goro')goroLast=G;
   if(k==='awake')after('strokeEnd',1.4,()=>{if(state==='act'&&!stroking)lookBack();});
   else if(k==='loaf')lastStrokeAt=G,after('strokeEnd',1.6,()=>{if(state==='loaf'&&!stroking){setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);}});
 }
@@ -913,9 +917,10 @@ function strokeEnd(){
 const PET_FORGET=6;          // 手を止めてこの秒数がたつと、なでた量を数え直す
 const YAWN_AT=8;             // なでた量がこれで「……ふぁ。」（寝るのは LOAF_STROKE_SLEEP）
 const YAWN_HOLD=1.8;         // あくびから、この秒数は寝ない（手を止める間）
-const GORO_CHEST=1.5;        // 胸をこれだけなでるとゴロン（なつき度40以上）
+const GORO_CHEST=3;          // 胸をこれだけなでるとゴロン（なつき度40以上）
 const GORO_OTHER=6;          // 胸以外は、これだけなでるとゴロン（なつき度75以上）
 const GORO_COOL=[120,180];   // ゴロンのあと、次のゴロンまでの秒数
+const GORO_IDLE=3;           // ゴロンのあと、手が止まってこの秒数で起きる
 const TAIL_AT=.05;           // しっぽは、少し触れたら反応
 let zone='body',zoneDir=1,headK=0,sleepAmt=0,chestAmt=0,tailAmt=0,lastStrokeAt=-99,yawned=false,yawnAt=-99,goroNext=-99;
 function zoneAt(p){   // 香箱の絵の座標で、どこを触っているか
@@ -930,14 +935,14 @@ function petFresh(){   // しばらく手を止めていたら、数え直し
   if(G-lastStrokeAt>PET_FORGET){sleepAmt=0;chestAmt=0;loafTaps=0;yawned=false;}
 }
 const yawnLoaf=(base,u)=>{const y=env(u,.1,.55,1.4,1.9);return{...base,...FB,eyes:'close',yawnO:y,hy:-11*y,ha:5*y,say:u<2.1?'……ふぁ。':''};};
-function headPose(base,k){   // 目を細めて、指のほうへ、すりっと寄せる
-  const wob=Math.sin(G*2.6);
-  return{...base,eyes:'narrow',mouth:'w',cheek:CHEEK,ears:'up',yawnO:0,
-    hx:(base.hx||0)*(1-k)+zoneDir*(12+3*wob)*k,ha:(base.ha||0)*(1-k)+zoneDir*(10+3*wob)*k,hy:(base.hy||0)*(1-k)+4*k};
+function headPose(base,k){   // 目を閉じて、うっとり。頭は、ほんの少しゆっくり傾くだけ
+  const o={...base,yawnO:0,hx:(base.hx||0)*(1-k)+zoneDir*2*k,ha:(base.ha||0)*(1-k)+zoneDir*4*k,hy:(base.hy||0)*(1-k)+3*k,cx:(base.cx||0)*(1-k)};
+  if(k>.3)Object.assign(o,{eyes:'close',mouth:'w',cheek:CHEEK,ears:'up',whisk:'normal',px:0});
+  return o;
 }
 const loafStroke=t=>{
   const o=loafPurr(t);
-  headK+=((zone==='head'?1:0)-headK)*.12;
+  headK+=((zone==='head'?1:0)-headK)*.05;
   if(G-yawnAt<2.1)return{...yawnLoaf(o,G-yawnAt),cx:0};
   if(headK<.03)return o;
   const h=headPose(o,headK);
@@ -949,25 +954,47 @@ function goroReady(){
   if(chestAmt>=GORO_CHEST)return true;
   return natsu>=SLEEP_AT&&sleepAmt>=GORO_OTHER;
 }
-function goroPose(t){   // ゴロン → 仰向けで喜ぶ → ゴロゴロ → すっと真顔 → ぶるっ → 香箱
-  const ROLL=.3,HAPPY=3.2,STOP=14.45;
-  if(t<ROLL){const k=cl(t/ROLL);return{...restLoaf(t),...FB,eyes:'narrow',mouth:'w',cheek:CHEEK,fx:Math.max(.05,1-k),rot:-35*k};}
-  const u=t-ROLL;
-  if(u<HAPPY){const k=cl(u/.45),f=ramp(u,2.2,HAPPY);
-    return{pose:'lie',faceOn:true,eyes:'narrow',mouth:'w',cheek:CHEEK,px:4,fold:f,bat:.55*(1-f),breathAmp:1+1.5*f,
-      cx:f*.7*Math.sin(t*58),fx:k<1?Math.max(.05,k):1,rot:k<1?35*(1-k):0,snd:.75*ramp(u,.8,1.8),say:u>1&&u<2.8?'……ごろごろ。':''};}
-  const t2=STOP+1.2+(u-HAPPY),o=playMore(t2,true);o.front='';
-  return o;
+let goroOn=false,goroT0=0,goroLast=0,goroEnd=-1,goroK=0;   // goroEnd：起きはじめた時刻（-1はまだ）
+const goroPetting=()=>stroking==='goro'||fingerDown;
+function goroPose(){   // ゴロン → 撫でている間はニコニコ → 手が止まると、点目 → ぶるっ → 起きて「べつに」
+  const u=G-goroT0,ROLL=.3;
+  if(u<ROLL){const k=cl(u/ROLL);return{...restLoaf(G),...FB,eyes:'narrow',mouth:'w',cheek:CHEEK,fx:Math.max(.05,1-k),rot:-35*k};}
+  const k=cl((u-ROLL)/.45),lie={pose:'lie',faceOn:true,px:4,fx:k<1?Math.max(.05,k):1,rot:k<1?35*(1-k):0};
+  if(goroEnd<0){
+    const on=goroPetting();goroK+=((on?1:0)-goroK)*.04;const f=.85*(1-goroK);   // 撫でると前足がふみふみ、止まるとたたむ
+    return{...lie,eyes:'narrow',mouth:'w',cheek:CHEEK,fold:f,bat:.5*goroK,breathAmp:1.3+.6*goroK,cx:.6*Math.sin(G*58),
+      snd:.75*ramp(u,.8,1.8),say:u>1&&(u-1)%6<1.8?'……ごろごろ。':''};
+  }
+  const x=G-goroEnd,still={...lie,eyes:'dot',mouth:'small',cheek:null,fold:1,bat:0,snd:.75*(1-ramp(x,0,1))};
+  if(x<1.5)return still;                                           // 点目で間をおく
+  if(x<1.95){const j=env(x,1.5,1.57,1.88,1.95);return{...still,cx:j*6*Math.sin(G*75)};}   // ぶるっ
+  const BLANK=21.95,o=playMore(BLANK+.45+(x-1.95),true);o.front='';o.snd=0;return o;
+}
+function goroTick(){
+  if(!goroOn)return;
+  if(goroEnd<0){if(goroPetting())goroLast=G;else if(G-goroLast>=GORO_IDLE)goroEnd=G;}
+  else if(G-goroEnd>=1.95+3.45)return goroFinish();
+  after('seg',.1,goroTick);
+}
+function goroTouch(){   // ゴロン中に触った。起き上がる前なら、またニコニコに戻る
+  if(goroEnd>=0&&G-goroEnd>=1.5)return;
+  goroEnd=-1;goroLast=G;natsuAt=Date.now();   // ゴロン中は、なつき度は増やさない
+}
+function goroFinish(){
+  goroOn=false;stroking='';goroNext=G+GORO_COOL[0]+Math.random()*(GORO_COOL[1]-GORO_COOL[0]);
+  state='loaf';face='loaf';loafTaps=0;sleepAmt=0;chestAmt=0;yawned=false;setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);
 }
 function loafGoro(){
   stop('loaf','seg','strokeEnd');busy=false;state='act';hideSay();
-  goroNext=G+GORO_COOL[0]+Math.random()*(GORO_COOL[1]-GORO_COOL[0]);
   sleepAmt=0;chestAmt=0;loafTaps=0;yawned=false;
-  run(goroPose,13.6,()=>{state='loaf';face='loaf';loafTaps=0;setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
+  goroOn=true;goroT0=G;goroEnd=-1;goroK=1;goroLast=G+1;setPose(goroPose);after('seg',.1,goroTick);
 }
-function tailFlick(){   // しっぽ：ぺしっ＋ツン。後ろは向かない
+function tailFlick(){   // しっぽ：大きく2回ぺしっ＋ツン。後ろは向かない
   stop('loaf','seg','strokeEnd');
-  run(t=>{const p=cl(t/1.3);return{...restLoaf(t),...FACES.tsun(),tip:t<1.3?85*Math.abs(Math.sin(p*Math.PI*2))*(1-.35*p):0,say:t>.25?'……そこは、だめ。':''};},2.4,
+  run(t=>{let tip=0,over='';
+    if(t<1.6){const p=(t%.8)/.8;tip=150*(p<.65?sm(p/.65):1-cl((p-.65)/.17));
+      if(p>.82&&t>.4)over='<path d="M352 526 L334 536 M392 532 L390 548 M476 508 L494 514 M466 526 L480 540" stroke-width="5"/>';}
+    return{...restLoaf(t),...FACES.tsun(),tip,over,say:t>.25?'……そこは、だめ。':''};},2.6,
     ()=>{if(state!=='loaf')return;setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
 }
 // ---- v0.13：香箱から、ときどき毛づくろいへ寄り道 ----
@@ -1187,6 +1214,7 @@ catEl.addEventListener('click',()=>{
   if(lpFired){lpFired=false;return}
   if(talking){pat();return;}
   today().taps++;
+  if(goroOn)return goroTouch();
   if(state==='sleep')return sleepPoke();
   if(state==='groom')return enterLoaf();
   if(state==='loaf')return loafPet();
@@ -1234,7 +1262,7 @@ else{
 {const e=today();e.opens++;e.last=Date.now();e.mood=lv;}
 save.lastSeen=Date.now();store();
 // ---- 「…」メニュー ----
-const VERSION='v0.13';
+const VERSION='v0.13.1';
 const DM_JA={good:'ごきげん',normal:'ふつう',bad:'ななめ'};
 function logText(){   // 誕生日と、直近14日ぶんの記録
   const hm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
