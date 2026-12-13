@@ -111,7 +111,8 @@ body.talk #cat{width:var(--tsz,60vw)}
 <button class="item" id="mClose">とじる</button>
 </div>
 <script>
-// ツンデレねこ 第13版 v0.13.3（2026-12-13）© 2026 boonie-lab：撫でると固まる不具合を直した。
+// ツンデレねこ 第13版 v0.13.4（2026-12-13）© 2026 boonie-lab：撫でている顔を安定させた。
+// v0.13.3：撫でると固まる不具合を直した。
 // v0.13.2：仰向けのゴロンでは、ゴロゴロの波線を出さない。
 // v0.13.1：頭は目を閉じてうっとり。胸のゴロンまでの量を2倍。ゴロンは撫でている間つづく。しっぽの反応を大きく。
 // v0.13：v0.13 香箱の撫でる場所（胸でゴロン・頭ですりっ・しっぽはツン）、寝る前の予告あくび、香箱から毛づくろいの寄り道、おしゃべりボタンは設定がある端末だけ。
@@ -321,10 +322,11 @@ function midFace(sleepy){
     midUntil=G+15+Math.random()*15;}
   return FACES[midK]();}
 // なでているときの顔：きげん 低=じと目／ふつう=ふふっ／高=照れかくし。ゴロゴロがいちばん深いときだけニコニコ
-function petFace(a,deep){
-  if(a<.3)return FACES.sumashi();
-  if(deep)return FACES.niko();
-  return FACES[['jito','fufu','tere'][lv]]();}
+/* v0.13.4：なでている顔は、撫で始めに決めて、手が止まるまで変えない（きげんが「ななめ」はじと目、それ以外は目をとじてうっとり） */
+const PET_HOLD=4;            /* 手が止まっても、この秒数は同じ顔 */
+let petLow=false,petFaceG=-99;
+function petBegin(){if(G-petFaceG>PET_HOLD)petLow=lv===0;petFaceG=G;}
+function petFace(){return petLow?FACES.jito():{...FB,eyes:'close',mouth:'w',cheek:CHEEK};}
 const petHa=(f,a,k)=>f.eyes==='flat'?-8*a:k*a;   // 照れかくしは、顔をそむける
 const A={
   iya:{f:t=>{const w=ramp(t,.6,.9)*(1-ramp(t,7.4,8)),lv2=env(t,3.4,3.7,7.2,7.8);   // 嫌がる（後ろ向き・だんだん強く）
@@ -855,6 +857,7 @@ function angryNow(){  // 予告したのに、またなでた：怒る
 }
 function longPress(){
   if(talking)return;
+  petBegin();
   if(state==='sleep')return sleepPet();
   if(state==='groom')return enterLoaf();
   if(state==='loaf')return loafPet();
@@ -876,7 +879,7 @@ const loafPurr=t=>{const a=ramp(t,.1,.6)*(.5+.5*purr),w=mood!=='bad',pf=petFace(
   return{...restLoaf(t),...pf,ha:petHa(pf,a,7),hy:2*a,breathAmp:1+1.2*a+purr,cx:purr*.8*Math.sin(t*58),
     say:t>.4&&t<3?'……ごろ。':(purr>.9&&t>6&&t<8.6?(w?'……ごろごろ。':'……べつに。'):'')};};
 function strokeStart(){
-  strokeAmt=0;strokeUnits=0;
+  petBegin();strokeAmt=0;strokeUnits=0;
   if(talking){stroking='done';return;}
   if(state==='sleep'){stroking='sleep';return sleepPet();}
   if(goroOn){stroking='goro';return goroTouch();}
@@ -910,10 +913,11 @@ function strokeMove(w){
   const u=Math.floor(strokeAmt/STROKE_UNIT);if(u>strokeUnits){strokeUnits=u;moodPat();}
 }
 function strokeEnd(){
+  petFaceG=G;
   const k=stroking;stroking='';
   if(k==='goro')goroLast=G;
-  if(k==='awake')after('strokeEnd',1.4,()=>{if(state==='act'&&!stroking)lookBack();});
-  else if(k==='loaf')lastStrokeAt=G,after('strokeEnd',1.6,()=>{if(state==='loaf'&&!stroking){setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);}});
+  if(k==='awake')after('strokeEnd',PET_HOLD,()=>{if(state==='act'&&!stroking)lookBack();});
+  else if(k==='loaf')lastStrokeAt=G,after('strokeEnd',PET_HOLD,()=>{if(state==='loaf'&&!stroking){setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);}});
 }
 // ---- v0.13：香箱の撫でる場所（胸・頭・しっぽ・ほか） ----
 const PET_FORGET=6;          // 手を止めてこの秒数がたつと、なでた量を数え直す
@@ -939,7 +943,6 @@ function petFresh(){   // しばらく手を止めていたら、数え直し
 const yawnLoaf=(base,u)=>{const y=env(u,.1,.55,1.4,1.9);return{...base,...FB,eyes:'close',yawnO:y,hy:-11*y,ha:5*y,say:u<2.1?'……ふぁ。':''};};
 function headPose(base,k){   // 目を閉じて、うっとり。頭は、ほんの少しゆっくり傾くだけ
   const o={...base,yawnO:0,hx:(base.hx||0)*(1-k)+zoneDir*2*k,ha:(base.ha||0)*(1-k)+zoneDir*4*k,hy:(base.hy||0)*(1-k)+3*k,cx:(base.cx||0)*(1-k)};
-  if(k>.3)Object.assign(o,{eyes:'close',mouth:'w',cheek:CHEEK,ears:'up',whisk:'normal',px:0});
   return o;
 }
 const loafStroke=t=>{
@@ -1107,11 +1110,11 @@ function loafEnd(){         // 香箱で放っておかれた：夜はまた寝�
 }
 function loafPet(){         // 香箱でなでる：ゴロゴロ。何回か続けると「もう、ねる」
   if(busy)return;
-  const z=zoneAt(lastP);
+  petBegin();const z=zoneAt(lastP);
   if(z==='tail')return tailFlick();
   petFresh();
   if(loafTaps>=LOAF_TAPS-1&&G-yawnAt<YAWN_HOLD)return;   // あくびの直後は、寝ない
-  stop('loaf');loafTaps++;lastStrokeAt=G;moodPat();
+  stop('loaf','strokeEnd');loafTaps++;lastStrokeAt=G;moodPat();
   if(loafTaps>=LOAF_TAPS)return loafSleep('……ねむい……');
   if(loafTaps===LOAF_TAPS-1){yawned=true;yawnAt=G;return run(t=>yawnLoaf(restLoaf(t),t),2.2,()=>{setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});}
   const w=mood!=='bad',lines=w?['……ごろ。','……ごろごろ。','……ふふ。']:['……ごろ。','……べつに。','……ん。'];
@@ -1120,8 +1123,9 @@ function loafPet(){         // 香箱でなでる：ゴロゴロ。何回か続�
     const pf=petFace(a,false);
     const o={...restLoaf(t),...pf,ha:petHa(pf,a,7),hy:2*a,breathAmp:1+1.4*a,cx:a*.8*Math.sin(t*58),say:t>.4&&t<3.2?line:''};
     if(z!=='head')return o;
-    const h=headPose(o,a);if(a<.3){h.eyes=o.eyes;h.mouth=o.mouth;h.cheek=o.cheek;}h.say=t>.4&&t<3.2?'……ごろ。':'';return h;},3.8,
-    ()=>{setPose(restLoaf);after('loaf',LOAF_WAIT,loafEnd);});
+    const h=headPose(o,a);h.say=t>.4&&t<3.2?'……ごろ。':'';return h;},3.8,
+    ()=>{setPose(t=>({...restLoaf(t),...petFace()}));petFaceG=G;
+    after('strokeEnd',PET_HOLD,()=>{if(state==='loaf'&&!stroking)setPose(restLoaf);});after('loaf',LOAF_WAIT,loafEnd);});
 }
 function loafSleep(line='……もう、ねる。'){   // 香箱で寝てしまう（撫ですぎは「……ねむい……」、おしゃべりの疲れは「……もう、ねる。」）
   stop('loaf','strokeEnd');busy=true;say(line,2.2);sleepAmt=0;chestAmt=0;yawned=false;
@@ -1264,7 +1268,7 @@ else{
 {const e=today();e.opens++;e.last=Date.now();e.mood=lv;}
 save.lastSeen=Date.now();store();
 // ---- 「…」メニュー ----
-const VERSION='v0.13.3';
+const VERSION='v0.13.4';
 const DM_JA={good:'ごきげん',normal:'ふつう',bad:'ななめ'};
 function logText(){   // 誕生日と、直近14日ぶんの記録
   const hm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
