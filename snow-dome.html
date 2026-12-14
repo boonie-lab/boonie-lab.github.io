@@ -34,14 +34,57 @@ button:disabled{opacity:.35}
 @keyframes pop{0%{opacity:0;transform:translateY(.3em) scale(1.7);text-shadow:0 0 30px #fff,0 0 14px #fff}45%{opacity:1;text-shadow:0 0 26px #fff6c8,0 0 10px #fff}}
 @keyframes spark{0%{opacity:0;transform:translate(-50%,0) scale(.2)}35%{opacity:1;transform:translate(-20%,-.35em) scale(1.3) rotate(60deg)}100%{opacity:0;transform:translate(10%,-.8em) scale(.3) rotate(160deg)}}
 @keyframes shine{40%{text-shadow:0 0 34px #fff,0 0 18px #ffd45a;color:#fff}}
-#demo{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:#f2c14e;color:#222;font-weight:bold;z-index:2}
+#demo{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);background:#f2c14e;color:#222;font-weight:bold;z-index:2}
+#door{position:fixed;inset:0;z-index:20;background:#14213d;overflow:hidden;transition:opacity 1s ease}
+#door svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#leaf{transform-origin:70px 0;transition:transform 2.2s ease-in-out;cursor:pointer;outline:none}
+#door.open #leaf{transform:scaleX(.08)}
+#bell{transform-origin:150px 186px;cursor:pointer;outline:none;transition:opacity .4s}
+#bell.ring{animation:sw .9s ease-in-out}
+@keyframes sw{20%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}70%{transform:rotate(6deg)}}
+#door.open #bell{opacity:0;pointer-events:none}
+#door.open #nosound,#door.open #help{display:none}
+#door.gone{opacity:0;pointer-events:none}
+#leaf:focus-visible path:first-child,#bell:focus-visible circle{stroke:#fff;stroke-width:3}
+#nosound{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:none;color:#33476b;font-size:13px}
+#help{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#fff;color:#222;border:1px solid #c8d3e6;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6}
+#help ol{margin:0 0 8px;padding-left:1.4em}
+#help p{margin:0 0 10px}
+#help div{text-align:center}
+#again{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:2;background:rgba(242,193,78,.92);color:#222;font-weight:bold}
+#nosound[hidden],#help[hidden],#again[hidden],#door[hidden]{display:none}
 </style>
 </head>
 <body>
 <div id="bg"></div>
+<div id="door">
+<svg viewBox="0 0 300 440" preserveAspectRatio="xMidYMid meet">
+<g fill="#fff"><circle cx="25" cy="40" r="2"/><circle cx="60" cy="90" r="1.5"/><circle cx="270" cy="60" r="2"/><circle cx="250" cy="150" r="1.5"/><circle cx="35" cy="200" r="1.5"/><circle cx="278" cy="260" r="2"/><circle cx="20" cy="310" r="2"/><circle cx="150" cy="10" r="1.5"/><circle cx="95" cy="-20" r="2"/><circle cx="230" cy="-35" r="1.5"/></g>
+<path d="M58 385V155Q58 70 150 70Q242 70 242 155V385Z" fill="#8a5a3c"/>
+<path d="M70 385V158Q70 84 150 84Q230 84 230 158V385Z" fill="#ffe8b0"/>
+<g id="leaf" role="button" tabindex="0" aria-label="扉を開ける">
+<path d="M70 385V158Q70 84 150 84Q230 84 230 158V385Z" fill="#b03a2e"/>
+<path d="M110 100V385M150 84V385M190 100V385" stroke="#8c2c23" stroke-width="3" fill="none"/>
+<circle cx="150" cy="150" r="34" fill="none" stroke="#2f7d4f" stroke-width="15"/>
+<g fill="#ffd166"><circle cx="124" cy="132" r="4"/><circle cx="180" cy="140" r="4"/><circle cx="128" cy="172" r="4"/></g>
+<circle cx="208" cy="265" r="8" fill="#e9b949"/>
+</g>
+<g id="bell" role="button" tabindex="0" aria-label="鈴を鳴らす">
+<circle cx="150" cy="204" r="40" fill="transparent"/>
+<path d="M150 186l-22-10v20ZM150 186l22-10v20Z" fill="#e63946" stroke="#fff" stroke-width="1.5"/>
+<circle cx="150" cy="208" r="20" fill="#f4c542" stroke="#a87b12" stroke-width="2"/>
+<path d="M132 208h36" stroke="#a87b12" stroke-width="2"/><path d="M150 212v13" stroke="#5c4308" stroke-width="4"/><circle cx="150" cy="214" r="4.5" fill="#5c4308"/>
+</g>
+<path d="M-600 385H0Q80 370 150 385T300 380L900 385V1000H-600Z" fill="#eef4fb"/>
+<text x="150" y="30" text-anchor="middle" fill="#fff" font-size="17">鈴の音が聞こえたら、</text>
+<text x="150" y="54" text-anchor="middle" fill="#fff" font-size="17">扉を開けてね</text>
+</svg>
+<button id="nosound">🔈 聞こえないときは</button>
+<div id="help" role="dialog" aria-label="音が聞こえないとき" hidden><ol><li>マナーモードを解除してね</li><li>音量を上げて、もう一度鈴を鳴らしてね</li><li>ホーム画面のアイコンから開いた人は、Safariで開いてみてね</li></ol><p>それでも聞こえなかったら、ゲームをつくった人に教えてね 🔔<br>（聞こえなくても遊べるよ）</p><div><button id="helpclose">とじる</button></div></div>
+</div>
 <div id="app">
 <header><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><div id="merry" aria-label="Merry Christmas"></div><button id="demo" hidden>演出を見る</button><span id="note">ドームを指でなぞると傾くよ</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="merry" aria-label="Merry Christmas"></div><button id="again" hidden>♪ もう一度鳴らす</button><button id="demo" hidden>演出を見る</button><span id="note">ドームを指でなぞると傾くよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
 <div id="tools"><button id="flip">押して倒す</button><button id="view">眺める</button><button id="reset">最初から</button></div>
 </div>
@@ -464,7 +507,7 @@ function wake(){
   }catch(e){}
 }
 ["touchend","pointerup","click","keydown"].forEach(function(n){window.addEventListener(n,wake,true)});
-function jingle(){   // ジングルベル(サビ)をオルゴール+鈴と低音で1回
+function jingle(delay){   // ジングルベル(サビ)をオルゴール+鈴と低音で1回
   if(!AC)return;
   var F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
   var head="E2 E2 E4 E2 E2 E4 E2 G2 C3 D1 E8 F2 F2 F3 F1 F2 E2 E2 E1 E1 ";
@@ -479,7 +522,7 @@ function jingle(){   // ジングルベル(サビ)をオルゴール+鈴と低�
     o.connect(g);g.connect(bus);o.start(at);o.stop(at+dec+.05);
   }
   var ROOT={C:261.63,D:293.66,F:349.23,G:392},CH="CCCCFCGGCCCCFCGC".split("");CH[6]="D";   // 1小節ごとの和音
-  var at=AC.currentTime+.1+PRE,pos=0;
+  var at=AC.currentTime+.1+(delay===undefined?PRE:delay),pos=0;
   song.forEach(function(x){
     var f=F[x[0]],n=+x.slice(1);
     tone(f*2,at,.8,2.2);tone(f*2*1.003,at,.35,1.8);tone(f*4,at,.12,.7);
@@ -488,22 +531,26 @@ function jingle(){   // ジングルベル(サビ)をオルゴール+鈴と低�
     at+=n*STEP;pos+=n;
   });
 }
-var STEP=.2,started=0,WAIT=1.5,DIM=2,PRE=WAIT+DIM;
+var STEP=.2,started=0,songAt=0,WAIT=1.5,DIM=2,PRE=WAIT+DIM;
+$("again").addEventListener("click",function(){
+  wake();if(master)master.disconnect();songAt=performance.now();this.hidden=true;jingle(.1);
+});
 var letters="Merry Christmas".split("").map(function(c){var e=document.createElement("span");e.textContent=c;$("merry").appendChild(e);return e});
 var LT=19.3,LGAP=.36,FIN=24.8;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
 function stopParty(){
-  started=0;party=-1;night=0;$("bg").style.filter="";$("merry").classList.remove("fin");
+  started=0;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
   if(master){master.disconnect();master=null}
 }
 function celebrate(){
   if(!done)return;
-  if(!started){started=performance.now();jingle()}
+  if(!started){started=performance.now();songAt=started+PRE*1000;jingle()}
   var sec=(performance.now()-started)/1000;
   party=Math.max(-1,sec-PRE);night=clamp((sec-WAIT)/DIM,0,1);   // party=曲が始まってからの秒
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
   if(party>FIN)$("merry").classList.add("fin");
+  $("again").hidden=!(party>FIN+2&&performance.now()-songAt>(FIN+2)*1000);
 }
 // そり: 右下から入り、大きく回りながら、らせんで上がって奥へ消える
 var FLY0=3,FLY=21,TURN=Math.PI*3.5;   // 1周と4分の3(終わりは奥側)
@@ -547,6 +594,44 @@ if(/[?&]demo=1/.test(location.search)){
     done=true;count();
   });
 }
+var chime=null;
+function hush(){   // 鈴の余韻をすっと消す
+  if(!chime)return;var g=chime,n=AC.currentTime;chime=null;
+  g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.4);
+  setTimeout(function(){g.disconnect()},600);
+}
+function bells(list){   // list=[[何秒後,大きさ],...]
+  wake();if(!AC)return;hush();
+  chime=AC.createGain();chime.gain.value=.8;chime.connect(AC.destination);
+  function tone(f,at,dec,vol){
+    var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+dec);
+    o.connect(g);g.connect(chime);o.start(at);o.stop(at+dec+.05);
+  }
+  var s=AC.currentTime+.03;
+  list.forEach(function(b){[0,.28].forEach(function(d){tone(2093,s+b[0]+d,1.1,b[1]*.22);tone(5630,s+b[0]+d,.4,b[1]*.07)})});
+}
+var opened=false;
+$("app").inert=true;
+function swing(){var b=$("bell");b.classList.remove("ring");void b.getBoundingClientRect();b.classList.add("ring")}
+function ringBell(){if(opened)return;bells([[0,1]]);swing()}
+function openDoor(){
+  if(opened)return;opened=true;
+  bells([[.1,.6],[1,.35],[1.9,.16]]);
+  $("door").classList.add("open");
+  setTimeout(function(){reset();$("door").classList.add("gone");$("app").inert=false},2300);
+  setTimeout(function(){$("door").hidden=true},3400);
+}
+function press(el,fn){
+  el.addEventListener("click",fn);
+  el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}});
+}
+press($("bell"),ringBell);press($("leaf"),openDoor);
+["pl","pr","flip","c","sensor","view","reset"].forEach(function(i){   // 遊び始めたら無音に
+  $(i).addEventListener("pointerdown",hush);$(i).addEventListener("click",hush);
+});
+$("nosound").addEventListener("click",function(){this.hidden=true;$("help").hidden=false});
+$("helpclose").addEventListener("click",function(){$("help").hidden=true;$("nosound").hidden=false});
 var last=0,t=0;
 function frame(now){
   var dt=Math.min((now-last)/1000||0,.05);last=now;t+=dt;
