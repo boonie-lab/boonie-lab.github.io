@@ -21,10 +21,9 @@ button{white-space:nowrap;font:inherit;border:0;border-radius:24px;background:#2
 #pumps{display:flex;gap:24px;padding:4px 20px 8px}
 .pump{flex:1;background:#d7443e;font-weight:bold;font-size:18px;padding:16px 0;box-shadow:0 5px 0 #8d241f}
 .pump.on{transform:translateY(4px);box-shadow:0 1px 0 #8d241f}
-#tools{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 14px 10px;font-size:11px}
+#tools{display:flex;justify-content:center;align-items:center;gap:6px;padding:4px 14px 10px;font-size:11px}
 #tools button{padding:10px 16px;font-size:13px}
-#flip{touch-action:none}
-#flip.on,#view.on,#sensor.on{background:#f2c14e;color:#222}
+#view.on,#sensor.on{background:#f2c14e;color:#222}
 #note{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.65;pointer-events:none}
 button:disabled{opacity:.35}
 header.all #sensor{display:none}
@@ -34,8 +33,8 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 #merry span{display:inline-block;position:relative;white-space:pre;opacity:0}
 #merry span.on{opacity:1;animation:pop 1s ease-out}
 #merry span.on::after{content:"✦";position:absolute;left:50%;top:-.35em;font-size:.6em;font-style:normal;color:#fff;opacity:0;animation:spark 1.1s ease-out}
-#merry.fin span.on{animation:shine 1.8s ease-in-out}
-#merry.fin span.on::after{animation:spark 1.8s ease-out}
+#merry.fin span.on{animation:shine 1.4s ease-in-out 2}
+#merry.fin span.on::after{animation:spark 1.4s ease-out 2}
 @keyframes pop{0%{opacity:0;transform:translateY(.3em) scale(1.7);text-shadow:0 0 30px #fff,0 0 14px #fff}45%{opacity:1;text-shadow:0 0 26px #fff6c8,0 0 10px #fff}}
 @keyframes spark{0%{opacity:0;transform:translate(-50%,0) scale(.2)}35%{opacity:1;transform:translate(-20%,-.35em) scale(1.3) rotate(60deg)}100%{opacity:0;transform:translate(10%,-.8em) scale(.3) rotate(160deg)}}
 @keyframes shine{40%{text-shadow:0 0 34px #fff,0 0 18px #ffd45a;color:#fff}}
@@ -99,9 +98,9 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 </div>
 <div id="app">
 <header><button id="reset">最初から</button><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="again" hidden>♪ もう一度鳴らす</button><button id="demo" hidden>演出を見る</button><span id="note">ドームを指でなぞると傾くよ</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="again" hidden>♪ もう一度鳴らす</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
-<div id="tools"><button id="flip">押して倒す</button><button id="view">眺める</button></div>
+<div id="tools"><button id="view">眺める</button></div>
 </div>
 <script>
 (function(){
@@ -196,6 +195,10 @@ rod([-.5,ground(-.5,.02)+.86,.02],[-.5,ground(-.5,.02)+1.1,.02],.016,0xf2c14e);b
   panel(0,.085,.048,.085,d+.003,wood);ball(P(.025,.08,d+.012),.009,0xffd45a,null,.5);
   ball(P(0,.205,d+.012),.026,0x2f7a4a,[1,1,.4]);ball(P(0,.182,d+.022),.01,0xff4438,null,.5);
   panel(0,.325,.032,.032,d+.003,lit,1);
+  // 裏の小窓
+  function back(cy,pw,ph,zz,col,e){quad(P(pw,cy-ph,-zz),P(-pw,cy-ph,-zz),P(-pw,cy+ph,-zz),P(pw,cy+ph,-zz),col,e)}
+  back(.15,.07,.066,d+.002,fr);back(.15,.058,.054,d+.004,lit,1);
+  back(.15,.005,.054,d+.006,wood);back(.15,.058,.005,d+.006,wood);back(.079,.08,.011,d+.012,snow);
   [w+.002,-w-.002].forEach(function(xx){var k=xx>0?1:-1;quad(P(xx,.1,.05*k),P(xx,.1,-.05*k),P(xx,.2,-.05*k),P(xx,.2,.05*k),lit,1)});
 })();
 // トナカイ
@@ -220,7 +223,15 @@ rod([-.5,ground(-.5,.02)+.86,.02],[-.5,ground(-.5,.02)+1.1,.02],.016,0xf2c14e);b
 (function(){
   var x=-.18,z=.55,y=ground(x,z);
   ball([x,y+.07,z],.085,0xf8fbff);ball([x,y+.19,z],.058,0xf8fbff);
-  lathe([x,y+.135,z],[[.052,0],[.055,.022],[.045,.03]],0xd0342c,{n:16});
+  // マフラー: 大きい輪と同じ赤白のしま(ヒント)
+  var SR=hex(0xd0342c),SW=hex(0xffffff),PR=[[.053,0],[.06,.007],[.058,.025],[.045,.033]],NS=24;
+  for(var i=0;i<NS;i++)for(var k=0;k<PR.length-1;k++){
+    var P=function(j,m){var a=j/NS*Math.PI*2;return [x+Math.cos(a)*PR[m][0],y+.133+PR[m][1],z+Math.sin(a)*PR[m][0]]};
+    quad(P(i,k),P(i,k+1),P(i+1,k+1),P(i+1,k),(i>>1)%2?SW:SR);
+  }
+  [[.024,.14,.054],[.032,.123,.074],[.038,.106,.083],[.043,.089,.089],[.047,.072,.092]].forEach(function(q,i,L){
+    if(i)rod([x+L[i-1][0],y+L[i-1][1],z+L[i-1][2]],[x+q[0],y+q[1],z+q[2]],.013,i%2?0xd0342c:0xffffff);
+  });
   ball([x-.018,y+.205,z+.052],.008,0x111111);ball([x+.022,y+.205,z+.052],.008,0x111111);
   rod([x,y+.188,z+.05],[x+.01,y+.183,z+.1],.008,0xff8c2a);
   lathe([x,y+.24,z],[[.052,0],[.052,.008],[.034,.008],[.034,.07],[0,.07]],0x26262e,{n:16});
@@ -267,6 +278,35 @@ var SLEIGH=V.length/10-SL;
 var BULB=V.length/10;ball([.36,ground(.52,.36)+.67,.28],.04,0x6b7590);
 var BN=V.length/10-BULB;ball([.36,ground(.52,.36)+.67,.28],.04,0xffd98a,null,1);
 
+var RAB=V.length/10;
+(function(){   // 家の裏のうさぎ。顔は裏側(-z)向き
+  var x=.05,z=-.47,y=ground(x,z),w=0xfff6ee,pink=0xf2a0ac,red=0xd0342c;
+  ball([x,y+.065,z],.07,w,[.95,1,1.15]);
+  ball([x,y+.165,z-.025],.052,w);
+  [-1,1].forEach(function(k){
+    ball([x+k*.026,y+.255,z-.015],.03,w,[.55,2.1,.45]);
+    ball([x+k*.026,y+.255,z-.028],.018,pink,[.5,2.3,.4]);
+    ball([x+k*.022,y+.178,z-.071],.009,0x2a1a1a);
+    ball([x+k*.04,y+.016,z-.065],.022,w,[.9,.7,1.4]);
+  });
+  ball([x,y+.158,z-.078],.008,pink);
+  ball([x,y+.055,z+.085],.026,w);
+  lathe([x,y+.108,z-.018],[[.048,0],[.052,.018],[.042,.028]],red,{n:18});
+  rod([x+.028,y+.115,z-.062],[x+.048,y+.055,z-.08],.012,red);
+})();
+var RABN=V.length/10-RAB;
+function rabbitModel(t){   // 右へ跳ぶ→止まってこっちを見る→左へ跳ぶ→止まる
+  var x0=.05,z0=-.47,PZ=-.43,A=.04,B=.19,M1=2,S1=2.2,M2=2,S2=1.8,u=t%(M1+S1+M2+S2),x,dir=0,k=0;
+  if(u<M1){k=u/M1;x=A+(B-A)*k;dir=1}
+  else if(u<M1+S1)x=B;
+  else if(u<M1+S1+M2){k=(u-M1-S1)/M2;x=B+(A-B)*k;dir=-1}
+  else x=A;
+  var turn=dir?Math.min(1,k*6,(1-k)*6):0,th=-dir*1.25*turn,c=Math.cos(th),n=Math.sin(th),
+    hop=dir?Math.abs(Math.sin(k*Math.PI*4))*.045:0;
+  return new Float32Array([c,0,-n,0, 0,1,0,0, n,0,c,0,
+    x-(c*x0+n*z0), ground(x,PZ)-ground(x0,z0)+hop, PZ-(-n*x0+c*z0), 1]);
+}
+
 // ---------- 描画 ----------
 function prog(vs,fs){var p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(function(s){
   var o=gl.createShader(s[0]);gl.shaderSource(o,"precision mediump float;\n"+s[1]);gl.compileShader(o);
@@ -281,6 +321,7 @@ PACK+"uniform sampler2D S;uniform vec3 eye;uniform float t,al,party,night,lampOn
 "vec3 s=vs.xyz/vs.w*.5+.5;float lit=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float d=unpack(texture2D(S,s.xy+vec2(i,j)/900.));lit+=s.z-.006>d?0.:1.;}lit/=9.;\n"+
 "lit=mix(.35,1.,lit);float dif=max(dot(n,l),0.)*lit;vec3 amb=mix(vec3(.17,.2,.33),vec3(.33,.41,.64),n.y*.5+.5);\n"+
 "vec3 spot=(lamp(vec3(-.12,.42,.86),n,1.9)*vec3(.85,1.25,2.6)+lamp(vec3(.36,.56,.72),n,2.1)*vec3(1.,1.25,1.7))*night;\n"+
+"spot+=lamp(vec3(.08,.34,-.68),n,2.0)*night;\n"+
 "vec3 col=vc*spot+vc*(amb+vec3(.66,.6,.56)*dif)*mix(vec3(1.),vec3(.33,.39,.62),night);\n"+
 "col+=vc*(lamp(vec3(.2,.2,.17),n,2.2)+lamp(vec3(.36,.72,.33),n,1.7)*lampOn)*(1.+night*.9);\n"+
 "col+=pow(max(dot(reflect(-l,n),v),0.),24.)*.18*lit;\n"+
@@ -344,12 +385,11 @@ function reset(){
 }
 
 // 重力の向き（x=右, y=上, z=手前）
-var drag=null,finger={x:0,z:0},flipped=false,sensor=false,ori={x:0,y:-1,z:0},zero=null;
+var drag=null,finger={x:0,z:0},sensor=false,ori={x:0,y:-1,z:0},zero=null;
 function gravity(){
   var g=sensor?ori:{x:0,y:-1,z:0};
   if(viewing)return {x:0,y:-1,z:0};          // 眺める間は水平のまま
   if(drag)g={x:finger.x,y:-1,z:finger.z};
-  if(flipped)g={x:g.x,y:2,z:g.z};
   return g;
 }
 function onOri(e){
@@ -365,7 +405,7 @@ function sensorLabel(on){$("sensor").textContent=on?"傾き：オン（切る）
 function say(t){if(viewing)hint=t;else $("note").textContent=t}   // 眺め中は戻った時に表示
 function sensorOff(){
   window.removeEventListener("deviceorientation",onOri);clearTimeout(wait);
-  listening=false;sensor=false;zero=null;ori={x:0,y:-1,z:0};sensorLabel(false);say("ドームを指でなぞると傾くよ");
+  listening=false;sensor=false;zero=null;ori={x:0,y:-1,z:0};sensorLabel(false);say("ドームは指で傾けられるよ");
 }
 $("sensor").addEventListener("click",function(){
   if(listening)return sensorOff();
@@ -474,20 +514,12 @@ function pump(side){
   ["pointerup","pointerleave","pointercancel"].forEach(function(n){el.addEventListener(n,function(){el.classList.remove("on")})});
   el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pump(b[1])}});
 });
-var viewing=false,yaw=0,pit=.36,tyaw=0,tpit=.36,leanX=0,leanZ=0,away=0;
-function setFlip(v){flipped=v&&!viewing;$("flip").classList.toggle("on",flipped)}
-var fb_=$("flip");
-fb_.addEventListener("pointerdown",function(e){e.preventDefault();fb_.setPointerCapture(e.pointerId);setFlip(true)});
-["pointerup","pointercancel","lostpointercapture","blur"].forEach(function(n){fb_.addEventListener(n,function(){setFlip(false)})});
-fb_.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();setFlip(true)}});
-fb_.addEventListener("keyup",function(){setFlip(false)});
-fb_.addEventListener("contextmenu",function(e){e.preventDefault()});
-window.addEventListener("blur",function(){setFlip(false)});
-var hint="ドームを指でなぞると傾くよ";
+var viewing=false,yaw=0,pit=.36,tyaw=0,tpit=.36,leanX=0,leanZ=0;
+var hint="ドームは指で傾けられるよ";
 function setView(v){
-  viewing=v;drag=null;setFlip(false);
+  viewing=v;drag=null;
   $("view").textContent=v?"遊ぶに戻る":"眺める";$("view").classList.toggle("on",v);
-  ["pl","pr","flip"].forEach(function(i){$(i).disabled=v});
+  ["pl","pr"].forEach(function(i){$(i).disabled=v});
   if(v){hint=$("note").textContent;$("note").textContent="なぞると回せるよ。上からも見られる"}else $("note").textContent=hint;
   tpit=.36;if(!v){tyaw=Math.round(yaw/(Math.PI*2))*Math.PI*2}
 }
@@ -518,7 +550,8 @@ var LAMP_AT=1.6,LIGHTS=[],party=-1,night=0,AC=null,master=null;
     {at:2.4,c:[1,.25,.2],s:.13,p:orn[0]},{at:2.7,c:[1,.8,.3],s:.13,p:orn[1]},{at:3,c:[.3,.75,1],s:.13,p:orn[2]},
     {at:3.3,c:[1,.9,.55],s:.2,p:[[-.5,ty+1.1,.02]]},
     {at:1.8,c:[1,.16,.1],s:.2,blink:2.2,p:[[.32,dy+.298,.472]]},                  // トナカイの鼻
-    {at:2.2,c:[1,.82,.38],s:.22,blink:1.7,p:[[.86,g(.86,.12)-.01+.3*.95,.12]]}];  // 右端の小さい木のてっぺん
+    {at:2.2,c:[1,.82,.38],s:.22,blink:1.7,p:[[.86,g(.86,.12)-.01+.3*.95,.12]]},  // 右端の小さい木のてっぺん
+    {at:1.3,c:[1,.62,.22],s:.3,p:[[.2,hy+.14,-.31]]}];                    // 裏の小窓
 })();
 // 音(消音スイッチに従う)。スマホは指で触ったときに準備しておく
 function wake(){
@@ -554,22 +587,35 @@ function jingle(delay){   // ジングルベル(サビ)をオルゴール+鈴と
     at+=n*STEP;pos+=n;
   });
 }
-var STEP=.2,started=0,songAt=0,WAIT=3.9,DIM=2,PRE=WAIT+DIM;
-// そろった合図: 輪がだんだん速く光る→全部光る→台に光が走る→暗くなる (秒)
-var since=-1,HOP=[.6,1.1,1.55,1.95,2.3,2.58,2.8,2.98],ALL=3.25,SWEEP=3.35;
+var twink=null;
+var STEP=.2,started=0,songAt=0,WAIT=1.7,DIM=2,HUSH=.8,PRE=WAIT+DIM+HUSH;   // HUSH: 暗くなってからの一拍
+// そろった合図: 輪が一斉にピカッ→台に光が走る→暗くなる (秒)
+var since=-1,FLASH=.1,SWEEP=.8;
 $("again").addEventListener("click",function(){
   wake();if(master)master.disconnect();songAt=performance.now();this.hidden=true;jingle(.1);
 });
 var letters="Merry Christmas".split("").map(function(c){var e=document.createElement("span");e.textContent=c;$("merry").appendChild(e);return e});
 var LT=19.3,LGAP=.36,FIN=24.8;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
+function kirakira(){   // 最後の輪がかかったら「シャラン」を1回
+  if(!AC)return;
+  twink=AC.createGain();twink.gain.value=.8;twink.connect(AC.destination);
+  var s=AC.currentTime+.02;
+  function tone(f,at,dec,vol){
+    var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+dec);
+    o.connect(g);g.connect(twink);o.start(at);o.stop(at+dec+.05);
+  }
+  [2093,2637,3136,4186,5274,6272].forEach(function(f,i){tone(f,s+.08+i*.07,1.1,.075)});
+}
 function stopParty(){
+  if(twink){twink.disconnect();twink=null}
   started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
   if(master){master.disconnect();master=null}
 }
 function celebrate(){
   if(!done)return;
-  if(!started){started=performance.now();songAt=started+PRE*1000;jingle()}
+  if(!started){started=performance.now();songAt=started+PRE*1000;jingle();kirakira()}
   var sec=(performance.now()-started)/1000;since=sec;
   party=Math.max(-1,sec-PRE);night=clamp((sec-WAIT)/DIM,0,1);   // party=曲が始まってからの秒
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
@@ -600,7 +646,7 @@ function pegGlow(M,eye,H,f){   // まだかけられる輪が残っている場�
   gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);attr(starP,"p",3,0,16);attr(starP,"z",1,12,16);
   gl.drawArrays(gl.POINTS,0,list.length);gl.depthMask(true);
 }
-function burstNow(){return party<0?0:Math.max(0,1-Math.abs(party-FIN-.7)/.8)}   // Merry Christmas が輝く瞬間
+function burstNow(){return party<0?0:Math.max(0,1-Math.abs(party-FIN-.6)/.65,1-Math.abs(party-FIN-2)/.65)}   // Merry Christmas が輝く瞬間
 function twinkle(n){return Math.pow(.5+.5*Math.sin(t*(1.5+((n*.618)%1)*2.6)+n*7.3),3)}   // 電球ごとにばらばらの明滅
 var SPOTS=[[.14,ground(.14,.56)+.1,.56],[.24,ground(.24,.64)+.09,.64],[.06,ground(.06,.7)+.08,.7]];
 [.2,.35,.5,.65,.8].forEach(function(u){SPOTS.push([Math.cos(Math.PI*u)*1.25,-.265,Math.sin(Math.PI*u)*1.25])});
@@ -623,13 +669,13 @@ function glow(M,eye,H,f){
   function dots(pts,c,k){var a=new Float32Array(pts.length*4);pts.forEach(function(q,i){a.set(q,i*4)});
     gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);attr(glowP,"p",3,0,16);attr(glowP,"z",1,12,16);
     gl.uniform3f(U(glowP,"c"),c[0]*k,c[1]*k,c[2]*k);gl.drawArrays(gl.POINTS,0,pts.length)}
-  // 輪が1つずつふんわり光る
-  rings.slice().sort(function(a,b){return PEGS.indexOf(a.peg)-PEGS.indexOf(b.peg)||a.slot-b.slot}).forEach(function(r,i){
-    var d=since-HOP[i],k=d<0?0:since<ALL?.45+.55*Math.max(0,1-d/.4):Math.max(0,1-(since-ALL)/1.1);
+  // 8個の輪が一斉に光る
+  rings.forEach(function(r){
+    var d=since-FLASH,k=d<0?0:Math.max(0,1-d/1.1);
     k=Math.max(k,burst);if(k<=.02)return;
     var m=lampPegRings(r),pts=[];
     for(var j=0;j<16;j++){var a=j/16*Math.PI*2,c=Math.cos(a),n=Math.sin(a);
-      pts.push([m[0]*c+m[8]*n+m[12],m[1]*c+m[9]*n+m[13],m[2]*c+m[10]*n+m[14],.04+(since<ALL?.08:.11)*k])}
+      pts.push([m[0]*c+m[8]*n+m[12],m[1]*c+m[9]*n+m[13],m[2]*c+m[10]*n+m[14],.04+.11*k])}
     dots(pts,r.big?[1,.86,.45]:[.4+r.c[0]*.6,.4+r.c[1]*.6,.3+r.c[2]*.6],1);
   });
   // 台の上を光がすっと走る(左から右へ)
@@ -700,7 +746,7 @@ function press(el,fn){
   el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}});
 }
 press($("bell"),ringBell);press($("leaf"),openDoor);
-["pl","pr","flip","c","sensor","view","reset"].forEach(function(i){   // 遊び始めたら無音に
+["pl","pr","c","sensor","view","reset"].forEach(function(i){   // 遊び始めたら無音に
   $(i).addEventListener("pointerdown",hush);$(i).addEventListener("click",hush);
 });
 $("nosound").addEventListener("click",function(){$("tips").hidden=true;$("help").hidden=false});
@@ -712,6 +758,7 @@ function doorText(heard){
 }
 // 最後まで見た後に一度離れたら、次は扉から
 document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&viewing){setView(false);yaw=tyaw;pit=tpit}   // 眺めるモードは持ち越さない
   if(!document.hidden||!opened||!done||party<FIN)return;
   var d=$("door"),l=$("leaf");
   hush();reset();opened=false;$("app").inert=true;
@@ -736,16 +783,14 @@ function frame(now){
   var d=Math.min(window.devicePixelRatio||1,2),W=Math.round(cv.clientWidth*d),H=Math.round(cv.clientHeight*d);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   var asp=W/H,fov=.62,f=1/Math.tan(fov/2),dist=Math.max(1.42*f/asp,1.45*f);
-  var ks=Math.min(1,dt*10);yaw+=(tyaw-yaw)*ks;pit+=(tpit+(flipped?.16:0)-pit)*ks;
+  var ks=Math.min(1,dt*10);yaw+=(tyaw-yaw)*ks;pit+=(tpit-pit)*ks;
   var tgt=[0,.52,0],eye=[Math.sin(yaw)*Math.cos(pit)*dist,tgt[1]+Math.sin(pit)*dist,Math.cos(yaw)*Math.cos(pit)*dist];
   var cam=look(eye,tgt),n=.5,far=20;
   var M=mul([f/asp,0,0,0, 0,f,0,0, 0,0,(far+n)/(n-far),-1, 0,0,2*far*n/(n-far),0],cam.m);
   // ドームごと少し傾いて見せる
   var G=gravity(),lk=Math.min(1,dt*7),sway=sensor&&!drag?1/3:1;
-  leanX+=((viewing?0:G.x*.17*sway)-leanX)*lk;leanZ+=((viewing?0:flipped?-.44:G.z*.14*sway)-leanZ)*lk;
+  leanX+=((viewing?0:G.x*.17*sway)-leanX)*lk;leanZ+=((viewing?0:G.z*.14*sway)-leanZ)*lk;
   var c1=Math.cos(leanX),s1=Math.sin(leanX),c2=Math.cos(leanZ),s2=Math.sin(leanZ);
-  away+=((flipped?1:0)-away)*lk;          // 倒す間は奥へ遠ざかる
-  M=mul(M,[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,-.12*away,-1.2*away,1]);
   M=mul(M,mul([c1,-s1,0,0, s1,c1,0,0, 0,0,1,0, 0,0,0,1],[1,0,0,0, 0,c2,s2,0, 0,-s2,c2,0, 0,0,0,1]));
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(mainP);off();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
@@ -760,6 +805,7 @@ function frame(now){
   });
   gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,I);
   gl.drawArrays(gl.TRIANGLES,party>LAMP_AT?BULB+BN:BULB,BN);
+  if(done&&night>=1){gl.uniformMatrix4fv(U(mainP,"m"),false,rabbitModel(t));gl.drawArrays(gl.TRIANGLES,RAB,RABN);gl.uniformMatrix4fv(U(mainP,"m"),false,I)}
   var fu=(party-FLY0)/FLY;
   if(fu>0&&fu<1){gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,sleighModel(sleighAt(fu)));gl.drawArrays(gl.TRIANGLES,SL,SLEIGH)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
