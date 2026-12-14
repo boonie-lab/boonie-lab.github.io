@@ -486,7 +486,7 @@ function jingle(){   // ジングルベル(サビ)をオルゴール+鈴と低�
 }
 var STEP=.2,started=0;
 var letters="Merry Christmas".split("").map(function(c){var e=document.createElement("span");e.textContent=c;$("merry").appendChild(e);return e});
-var LT=13,LGAP=.57,FIN=24.2;   // 文字: 曲の後半から / しめ: 最後の音
+var LT=19.3,LGAP=.36,FIN=24.8;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
 function stopParty(){
   party=-1;night=0;$("bg").style.filter="";$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
@@ -500,11 +500,13 @@ function celebrate(){
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
   if(party>FIN)$("merry").classList.add("fin");
 }
-// そり: 右から入ってドームの中を2周し、上へ消える
-var FLY0=3,FLY=20;
+// そり: 右下から入り、大きく回りながら、らせんで上がって奥へ消える
+var FLY0=3,FLY=21,TURN=Math.PI*3.5;   // 1周と4分の3(終わりは奥側)
 function sleighAt(u){
-  var a=u*Math.PI*4,size=.8*clamp(u/.06,0,1)*clamp((1-u)/.08,0,1);
-  return {a:a,s:size,x:Math.cos(a)*.55,y:1.3+Math.sin(a*2)*.025+clamp((u-.9)*1.5,0,1),z:Math.sin(a)*.55};
+  var a=u*TURN,far=clamp((u-.55)/.45,0,1);
+  var size=.8*clamp(u/.06,0,1)*(1-.55*far)*clamp((1-u)/.1,0,1);
+  var k=clamp((u-.35)/.65,0,1),r=.8-.25*k*k*(3-2*k);
+  return {a:a,s:size,r:r,x:Math.cos(a)*r,y:.74+.64*Math.pow(u,1.5),z:Math.sin(a)*r};
 }
 function sleighModel(q){
   var sa=Math.sin(q.a),ca=Math.cos(q.a),k=q.s;
@@ -522,8 +524,9 @@ function glow(M,eye,H,f){
     dots(L.p.map(function(p){return [p[0],p[1],p[2],L.s*(1+.08*Math.sin(t*3+i*2+p[0]*20)+burst*.9)]}),L.c,k)});
   var u=(party-FLY0)/FLY;
   if(u>0&&u<1){
-    var tail=[];for(var i=1;i<34;i++){var v=u-i*.0045;if(v<0)break;var q=sleighAt(v),w=sleighAt(u),r=.55-.0;
-      var back=.3*w.s;tail.push([Math.cos(q.a-back/r)*r,q.y-.03+Math.sin(i*2.1+t*8)*.025*i/34,Math.sin(q.a-back/r)*r,.085*w.s*(1-i/36)])}
+    var tail=[],w=sleighAt(u),lag=.3*w.s/(w.r*TURN);
+    for(var i=1;i<34;i++){var v=u-lag-i*.0028;if(v<0)break;var q=sleighAt(v);
+      tail.push([q.x,q.y-.03+Math.sin(i*2.1+t*8)*.025*i/34,q.z,.085*w.s*(1-i/36)])}
     if(tail.length)dots(tail,[1,.82,.4],1);
     var m=sleighModel(sleighAt(u)),nose=[-.427,-.187].map(function(x,i){var y=i?.103:.143;return [m[0]*x+m[4]*y+m[12],m[1]*x+m[5]*y+m[13],m[2]*x+m[6]*y+m[14],.09]});
     dots(nose,[1,.3,.2],1);
