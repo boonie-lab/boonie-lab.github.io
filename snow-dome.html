@@ -475,27 +475,29 @@ function jingle(){   // ジングルベル(サビ)をオルゴール+鈴と低�
     g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.005);g.gain.exponentialRampToValueAtTime(.001,at+dec);
     o.connect(g);g.connect(bus);o.start(at);o.stop(at+dec+.05);
   }
-  var at=AC.currentTime+.1,pos=0;
+  var ROOT={C:261.63,D:293.66,F:349.23,G:392},CH="CCCCFCGGCCCCFCGC".split("");CH[6]="D";   // 1小節ごとの和音
+  var at=AC.currentTime+.1+PRE,pos=0;
   song.forEach(function(x){
     var f=F[x[0]],n=+x.slice(1);
-    tone(f*2,at,.8,2.2);tone(f*2*1.003,at,.35,1.8);tone(f*4,at,.12,.7);tone(f*2*6.27,at,.06,.12);
-    if(pos%8===0){tone(f/2,at,.35,1.6);tone(f*.75,at+STEP,.18,1.2)}
-    if(pos%4===0)[5274,6645,7902].forEach(function(h,i){tone(h,at+i*.012,.025,.18)});
+    tone(f*2,at,.8,2.2);tone(f*2*1.003,at,.35,1.8);tone(f*4,at,.12,.7);
+    if(pos%8===0){var r=ROOT[CH[pos/8]];tone(r,at,.3,1.6);tone(r*1.5,at+STEP,.14,1.2)}
+    if(pos%4===0)[4186,5274,6272].forEach(function(h,i){tone(h,at+i*.012,.018,.18)});
     at+=n*STEP;pos+=n;
   });
 }
-var STEP=.2,started=0;
+var STEP=.2,started=0,WAIT=1.5,DIM=2,PRE=WAIT+DIM;
 var letters="Merry Christmas".split("").map(function(c){var e=document.createElement("span");e.textContent=c;$("merry").appendChild(e);return e});
 var LT=19.3,LGAP=.36,FIN=24.8;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
 function stopParty(){
-  party=-1;night=0;$("bg").style.filter="";$("merry").classList.remove("fin");
+  started=0;party=-1;night=0;$("bg").style.filter="";$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
   if(master){master.disconnect();master=null}
 }
 function celebrate(){
   if(!done)return;
-  if(party<0){started=performance.now();jingle()}
-  party=(performance.now()-started)/1000;night=clamp(party/2.5,0,1);
+  if(!started){started=performance.now();jingle()}
+  var sec=(performance.now()-started)/1000;
+  party=Math.max(-1,sec-PRE);night=clamp((sec-WAIT)/DIM,0,1);   // party=曲が始まってからの秒
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
   if(party>FIN)$("merry").classList.add("fin");
