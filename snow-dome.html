@@ -19,7 +19,7 @@ button{white-space:nowrap;font:inherit;border:0;border-radius:24px;background:#2
 #tools{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 14px 10px;font-size:11px}
 #tools button{padding:10px 16px;font-size:13px}
 #flip{touch-action:none}
-#flip.on,#view.on{background:#f2c14e;color:#222}
+#flip.on,#view.on,#sensor.on{background:#f2c14e;color:#222}
 #note{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.65;pointer-events:none}
 button:disabled{opacity:.35}
 </style>
@@ -259,12 +259,20 @@ function onOri(e){
   if(zero===null)zero=clamp(b,35,75);
   var depth=clamp((b-10)/20,0,1);      // 寝かせきる手前で奥行きの寄せを弱める
   ori={x:clamp(Math.sin(e.gamma*R)*1.8,-1,1),y:-clamp(Math.sin(b*R)*2.2,-1,1),z:clamp(Math.sin((b-zero)*R)*1.6,-.7,.7)*depth};
-  if(!sensor){sensor=true;$("sensor").textContent="傾き：使用中";$("note").textContent="向こうに倒して、起こそう"}
+  if(!sensor){sensor=true;sensorLabel(true);say("向こうに倒して、起こそう")}
+}
+var listening=false,wait=0;
+function sensorLabel(on){$("sensor").textContent=on?"傾き：オン（切る）":"端末の傾きを使う";$("sensor").classList.toggle("on",on)}
+function say(t){if(viewing)hint=t;else $("note").textContent=t}   // 眺め中は戻った時に表示
+function sensorOff(){
+  window.removeEventListener("deviceorientation",onOri);clearTimeout(wait);
+  listening=false;sensor=false;zero=null;ori={x:0,y:-1,z:0};sensorLabel(false);say("ドームを指でなぞると傾くよ");
 }
 $("sensor").addEventListener("click",function(){
+  if(listening)return sensorOff();
   var D=window.DeviceOrientationEvent,self=this;zero=null;
-  function no(){self.textContent="ここでは傾きが使えません"}
-  function go(){window.addEventListener("deviceorientation",onOri);setTimeout(function(){if(!sensor)no()},1200)}
+  function no(){sensorOff();self.textContent="ここでは傾きが使えません"}
+  function go(){listening=true;window.addEventListener("deviceorientation",onOri);clearTimeout(wait);wait=setTimeout(function(){if(!sensor)no()},1200)}
   if(!D)return no();
   if(typeof D.requestPermission==="function")D.requestPermission().then(function(s){s==="granted"?go():no()}).catch(no);else go();
 });
@@ -291,10 +299,12 @@ function floorFor(r){
   return need+r.R*.17;
 }
 
-var time=0;
+var time=0,RING_SPEED=.85;
 function step(dt){
   time+=dt;var G=gravity();
+  var rdt=dt*RING_SPEED;
   rings.forEach(function(r){
+    var dt=rdt;
     if(r.peg){
       var p=r.peg,k=Math.min(1,dt*6);
       r.x+=(p.x-r.x)*k;r.z+=(p.z-r.z)*k;r.ax-=r.ax*k;r.az-=r.az*k;
@@ -313,7 +323,7 @@ function step(dt){
     r.vz+=(G.z*.6+Math.cos(time*2.7+r.p)*.13-r.vz*2.2)*dt;
     PEGS.forEach(function(p){        // とんがりの少し上では、そっと吸い寄せる
       if(p.big!==r.big||r.vy>0||r.y<p.tip||r.y>p.tip+.4)return;
-      var dx=p.x-r.x,dz=p.z-r.z;if(Math.hypot(dx,dz)<r.R*2.6){r.vx+=dx*3.2*dt;r.vz+=dz*3.2*dt}
+      var dx=p.x-r.x,dz=p.z-r.z;if(Math.hypot(dx,dz)<r.R*2.6){var pull=sensor?1.6:3.2;r.vx+=dx*pull*dt;r.vz+=dz*pull*dt}
     });
     r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;
     contain(r,r.R*.8);
@@ -329,7 +339,7 @@ function step(dt){
   for(var i=0;i<rings.length;i++)for(var j=i+1;j<rings.length;j++){
     var a=rings[i],b=rings[j];if(a.peg||b.peg)continue;
     var dx=b.x-a.x,dyy=(b.y-a.y)*2.5,dz=b.z-a.z,d=Math.hypot(dx,dyy,dz)||.001,m=(a.R+b.R)*.8;
-    if(d<m){var f=(m-d)*1.8*dt/d;a.vx-=dx*f;a.vz-=dz*f;a.vy-=dyy*f*.4;b.vx+=dx*f;b.vz+=dz*f;b.vy+=dyy*f*.4}
+    if(d<m){var f=(m-d)*1.8*rdt/d;a.vx-=dx*f;a.vz-=dz*f;a.vy-=dyy*f*.4;b.vx+=dx*f;b.vz+=dz*f;b.vy+=dyy*f*.4}
   }
   bubbles=bubbles.filter(function(b){b.life-=dt;b.x+=(b.vx+Math.sin(time*7+b.p)*.05)*dt;b.y+=(b.vy-G.y*.35)*dt;b.z+=b.vz*dt;b.vy*=1-dt*1.5;contain(b,.03);return b.life>0});
   flakes.forEach(function(s){
