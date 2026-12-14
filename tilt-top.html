@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>こま玉ころがし</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#17263a;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#top{display:flex;justify-content:space-between;padding:10px 16px;font-size:15px}
+#stage{flex:1;min-height:0;position:relative}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+#bottom{padding:8px 16px 14px;font-size:14px}
+input[type=range]{width:100%;margin:8px 0}
+button{font:inherit;border:0;border-radius:22px;padding:10px 18px;background:#ffd166;color:#222;font-weight:bold}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(10,18,30,.72);padding:20px;line-height:1.7}
+#panel h1{font-size:26px;margin:0 0 6px}
+#panel button{font-size:18px;margin-top:14px;padding:12px 34px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><span id="time">0.0秒</span><span id="mode"></span><span id="best"></span></div>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="panel">
+      <h1 id="title">こま玉ころがし</h1>
+      <div id="msg">スマホを傾けて、玉を旗まで運ぼう。<br>穴と、ふちに注意。</div>
+      <button id="go">はじめる</button>
+    </div>
+  </div>
+  <div id="bottom">
+    <label for="w">玉の重みの効き具合：<b id="wv"></b></label>
+    <input id="w" type="range" min="0" max="100" value="40">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button id="cal">今の持ち方を水平にする</button><span style="opacity:.6">v0.1</span>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var cv=$("c"),g=cv.getContext("2d");
+var BALL=0.075,GOAL={x:0,y:-0.72,r:0.13};
+var HOLES=[{x:-0.24,y:0.38,r:0.12},{x:0.3,y:0.0,r:0.13},{x:-0.22,y:-0.38,r:0.12}];
+var EL=55*Math.PI/180;           // 見下ろす角度
+var W=0,H=0,S=1,cx=0,cy=0;
+var raw={b:0,g:0},zero={b:0,g:0},hasSensor=false,drag=null,finger={x:0,y:0};
+var tx=0,ty=0,vtx=0,vty=0;       // 盤の傾き（ラジアン）と、その速さ
+var ball,state="ready",t=0,fall=0,fallHole=null,last=0;
+
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+var wEl=$("w");
+if(load("komaW")!==null)wEl.value=load("komaW");
+function showW(){var v=+wEl.value;$("wv").textContent=v===0?"なし":v<34?"弱い":v<67?"ふつう":"強い";save("komaW",v)}
+wEl.addEventListener("input",showW);showW();
+
+function showBest(){var b=load("komaBest");$("best").textContent=b?"ベスト "+(+b).toFixed(1)+"秒":""}
+showBest();
+
+function resize(){
+  var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+  S=Math.min(W*0.45,H/2.6);cx=W/2;cy=H*0.43;
+}
+window.addEventListener("resize",resize);
+
+function reset(){ball={x:0,y:0.66,vx:0,vy:0};t=0;fall=0;fallHole=null;tx=ty=vtx=vty=0}
+
+function onOri(e){
+  if(e.beta===null||e.gamma===null)return;
+  raw.b=e.beta;raw.g=e.gamma;
+  if(!hasSensor){hasSensor=true;$("mode").textContent=""}
+}
+var listening=false;
+function listen(){if(!listening){window.addEventListener("deviceorientation",onOri);listening=true}}
+
+function start(){
+  $("panel").style.display="none";reset();state="play";
+  setTimeout(function(){if(!hasSensor)$("mode").textContent="指でなぞって傾ける"},1200);
+}
+$("go").addEventListener("click",function(){
+  var D=window.DeviceOrientationEvent;
+  if(D&&typeof D.requestPermission==="function"&&!hasSensor){
+    D.requestPermission().then(function(s){if(s==="granted")listen();start()}).catch(start);
+  }else{if(D)listen();start()}
+});
+$("cal").addEventListener("click",function(){zero.b=raw.b;zero.g=raw.g});
+
+cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  finger.x=clamp((e.clientX-drag.x)/90,-1,1)*0.3;
+  finger.y=clamp((e.clientY-drag.y)/90,-1,1)*0.3;
+});
+function release(){drag=null;finger.x=finger.y=0}
+cv.addEventListener("pointerup",release);cv.addEventListener("pointercancel",release);
+
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+
+function end(title,msg){
+  state="over";$("title").textContent=title;$("msg").innerHTML=msg;$("go").textContent="もう一回";
+  $("panel").style.display="flex";
+}
+
+function step(dt){
+  var ix=finger.x,iy=finger.y;
+  if(hasSensor&&!drag){
+    ix=clamp((raw.g-zero.g)*Math.PI/180,-0.45,0.45);
+    iy=clamp((raw.b-zero.b)*Math.PI/180,-0.45,0.45);
+  }
+  var k=(state==="play")?(+wEl.value/100)*0.28*Math.min(1,t/2):0; // 始めの2秒はじわっと効かせる
+    // 端にいるとき最大約16度沈む
+  var gx=ix+k*ball.x,gy=iy+k*ball.y;
+  // 盤はバネのように少し遅れて、ゆらっと動く
+  vtx+=((gx-tx)*90-vtx*11)*dt;vty+=((gy-ty)*90-vty*11)*dt;
+  tx+=vtx*dt;ty+=vty*dt;
+  if(state==="play"){
+    t+=dt;
+    ball.vx+=Math.sin(tx)*4*dt;ball.vy+=Math.sin(ty)*4*dt;
+    var f=Math.exp(-1.3*dt);ball.vx*=f;ball.vy*=f;
+    ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+    for(var i=0;i<HOLES.length;i++){
+      var h=HOLES[i];
+      if(Math.hypot(ball.x-h.x,ball.y-h.y)<h.r*0.85){state="hole";fallHole=h;fall=0}
+    }
+    if(Math.hypot(ball.x,ball.y)>1){state="edge";fall=0}
+    if(state==="play"&&Math.hypot(ball.x-GOAL.x,ball.y-GOAL.y)<GOAL.r){
+      var b=load("komaBest");if(!b||t<+b)save("komaBest",t);showBest();
+      end("ゴール！",t.toFixed(1)+"秒でたどり着いた");
+    }
+    $("time").textContent=t.toFixed(1)+"秒";
+  }else if(state==="hole"||state==="edge"){
+    fall+=dt;
+    if(state==="hole"){ball.x+=(fallHole.x-ball.x)*0.2;ball.y+=(fallHole.y-ball.y)*0.2}
+    else{ball.x+=ball.vx*dt;ball.y+=ball.vy*dt}
+    if(fall>0.7)end(state==="hole"?"穴に落ちた…":"ふちから落ちた…",t.toFixed(1)+"秒がんばった");
+  }
+}
+
+// 盤の上の点(x,y)と高さz → 画面の位置
+function P(x,y,z){
+  var h=-(x*Math.tan(tx)+y*Math.tan(ty))*1.3+(z||0);   // 傾きは少し大げさに見せる
+  return [cx+x*S, cy+(y*Math.sin(EL)-h*Math.cos(EL))*S];
+}
+function ring(x,y,r,z){
+  g.beginPath();
+  for(var i=0;i<=40;i++){var a=i/40*Math.PI*2,p=P(x+Math.cos(a)*r,y+Math.sin(a)*r,z);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
+  g.closePath();
+}
+
+function drawBall(){
+  var drop=(state==="hole"||state==="edge")?fall:0;
+  var r=BALL*S*(state==="hole"?Math.max(0,1-drop*1.8):1);
+  if(r<=0)return;
+  var p=P(ball.x,ball.y,BALL);
+  p[1]+=state==="edge"?drop*drop*S*5:drop*S*0.2;
+  if(!drop){g.fillStyle="rgba(0,0,0,.28)";ring(ball.x+0.035,ball.y+0.03,BALL*0.9);g.fill()}
+  var gr=g.createRadialGradient(p[0]-r*.35,p[1]-r*.4,r*.1,p[0],p[1],r);
+  gr.addColorStop(0,"#fff");gr.addColorStop(.35,"#ff7b6b");gr.addColorStop(1,"#a1251f");
+  g.fillStyle=gr;g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2);g.fill();
+}
+
+function draw(){
+  g.clearRect(0,0,W,H);
+  var apex=[cx,cy+S*1.34];
+  g.fillStyle="rgba(0,0,0,.35)";g.beginPath();g.ellipse(apex[0],apex[1]+3,S*0.38,S*0.09,0,0,Math.PI*2);g.fill();
+  if(state==="edge"&&ball.y<0)drawBall();
+  // こまの胴（逆さの円すい）
+  var N=64,segs=[];
+  for(var i=0;i<N;i++){
+    var a=i/N*Math.PI*2,b=(i+1)/N*Math.PI*2;
+    segs.push({a:a,b:b,d:Math.sin((a+b)/2)});
+  }
+  segs.sort(function(u,v){return u.d-v.d});
+  g.lineJoin="round";segs.forEach(function(s){
+    var p=P(Math.cos(s.a),Math.sin(s.a),-0.06),q=P(Math.cos(s.b),Math.sin(s.b),-0.06);
+    var l=Math.round(34+16*Math.cos((s.a+s.b)/2-2.2));
+    g.fillStyle=g.strokeStyle="hsl(24,55%,"+l+"%)";
+    g.beginPath();g.moveTo(apex[0],apex[1]);g.lineTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.closePath();g.fill();g.stroke();
+  });
+  g.fillStyle="#9a5a2c";ring(0,0,1,-0.06);g.fill();
+  g.fillStyle="#f1d9a7";ring(0,0,1);g.fill();
+  g.strokeStyle="#c98d4b";g.lineWidth=3;ring(0,0,0.97);g.stroke();
+  g.strokeStyle="rgba(150,100,50,.22)";g.lineWidth=2;ring(0,0,0.66);g.stroke();ring(0,0,0.33);g.stroke();
+  g.fillStyle="#7fd1a0";ring(GOAL.x,GOAL.y,GOAL.r);g.fill();
+  HOLES.forEach(function(h){
+    g.fillStyle="#2a1b12";ring(h.x,h.y,h.r);g.fill();
+    g.strokeStyle="#8a5a30";g.lineWidth=2;g.stroke();
+  });
+  var a0=P(GOAL.x,GOAL.y,0),a1=P(GOAL.x,GOAL.y,0.3);
+  g.strokeStyle="#444";g.lineWidth=3;g.beginPath();g.moveTo(a0[0],a0[1]);g.lineTo(a1[0],a1[1]);g.stroke();
+  g.fillStyle="#e63946";g.beginPath();g.moveTo(a1[0],a1[1]);g.lineTo(a1[0]+S*0.16,a1[1]+S*0.045);g.lineTo(a1[0],a1[1]+S*0.09);g.fill();
+  if(!(state==="edge"&&ball.y<0))drawBall();
+}
+
+function loop(now){
+  var dt=Math.min((now-last)/1000||0,0.05);last=now;
+  for(var i=0;i<4;i++)step(dt/4);
+  draw();requestAnimationFrame(loop);
+}
+resize();reset();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
