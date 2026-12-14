@@ -12,6 +12,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0d1c;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none}
 #bg{position:fixed;inset:0;background:radial-gradient(circle at 18% 22%,rgba(255,196,110,.28) 0 3%,transparent 7%),radial-gradient(circle at 85% 30%,rgba(255,170,90,.22) 0 4%,transparent 9%),radial-gradient(circle at 74% 14%,rgba(160,200,255,.2) 0 2%,transparent 6%),radial-gradient(circle at 10% 62%,rgba(255,120,100,.18) 0 4%,transparent 10%),radial-gradient(ellipse at 50% 45%,#28365f,#0a0d1c 70%)}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#reset{font-size:12px;padding:8px 12px}
+#count{white-space:nowrap}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;font-size:14px}
 #stage{flex:1;min-height:0;position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -25,6 +27,9 @@ button{white-space:nowrap;font:inherit;border:0;border-radius:24px;background:#2
 #flip.on,#view.on,#sensor.on{background:#f2c14e;color:#222}
 #note{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.65;pointer-events:none}
 button:disabled{opacity:.35}
+header.all #sensor{display:none}
+header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font-weight:bold;color:#ffe9a8;text-shadow:0 0 10px #f2a93b;animation:tada .8s ease-out}
+@keyframes tada{0%{opacity:0;transform:scale(.7)}60%{opacity:1;transform:scale(1.15)}}
 #merry{position:absolute;left:0;right:0;top:9%;text-align:center;font:italic bold 34px Georgia,serif;font-size:min(34px,9vw);color:#ffe9a8;text-shadow:0 0 14px #f2a93b,0 2px 3px #000;pointer-events:none}
 #merry span{display:inline-block;position:relative;white-space:pre;opacity:0}
 #merry span.on{opacity:1;animation:pop 1s ease-out}
@@ -43,10 +48,19 @@ button:disabled{opacity:.35}
 #bell.ring{animation:sw .9s ease-in-out}
 @keyframes sw{20%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}70%{transform:rotate(6deg)}}
 #door.open #bell{opacity:0;pointer-events:none}
-#door.open #nosound,#door.open #help{display:none}
+#door.open #tips,#door.open #help{display:none}
 #door.gone{opacity:0;pointer-events:none}
 #leaf:focus-visible path:first-child,#bell:focus-visible circle{stroke:#fff;stroke-width:3}
-#nosound{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:none;color:#33476b;font-size:13px}
+#tips{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;color:#33476b;font-size:12px}
+#tips p{margin:0 0 4px}
+#osusume{display:inline-block;background:rgba(255,255,255,.95);border:2px solid #e2b04a;border-radius:14px;padding:8px 14px;font-size:15px;font-size:min(15px,4vw);line-height:1.5;color:#1f2f52;box-shadow:0 3px 10px rgba(0,0,0,.18);word-break:keep-all}
+#tips #nosound{display:block;margin:0 auto}
+#hometip{font-weight:bold;color:#8a5a00}
+#nosound{background:none;color:#33476b;font-size:12px;text-decoration:underline;padding:6px 12px}
+#knobglow.on{animation:knob 1.2s ease-in-out infinite}
+@keyframes knob{0%,100%{opacity:.1}50%{opacity:.75}}
+#tip{position:absolute;left:50%;top:6px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#222;border-radius:16px;padding:7px 14px;font-size:13px;z-index:2;pointer-events:none}
+#tip[hidden],#tips[hidden],#hometip[hidden]{display:none}
 #help{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#fff;color:#222;border:1px solid #c8d3e6;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6}
 #help ol{margin:0 0 8px;padding-left:1.4em}
 #help p{margin:0 0 10px}
@@ -67,6 +81,7 @@ button:disabled{opacity:.35}
 <path d="M110 100V385M150 84V385M190 100V385" stroke="#8c2c23" stroke-width="3" fill="none"/>
 <circle cx="150" cy="150" r="34" fill="none" stroke="#2f7d4f" stroke-width="15"/>
 <g fill="#ffd166"><circle cx="124" cy="132" r="4"/><circle cx="180" cy="140" r="4"/><circle cx="128" cy="172" r="4"/></g>
+<circle id="knobglow" cx="208" cy="265" r="17" fill="#ffe9a8" opacity="0"/>
 <circle cx="208" cy="265" r="8" fill="#e9b949"/>
 </g>
 <g id="bell" role="button" tabindex="0" aria-label="鈴を鳴らす">
@@ -76,17 +91,17 @@ button:disabled{opacity:.35}
 <path d="M132 208h36" stroke="#a87b12" stroke-width="2"/><path d="M150 212v13" stroke="#5c4308" stroke-width="4"/><circle cx="150" cy="214" r="4.5" fill="#5c4308"/>
 </g>
 <path d="M-600 385H0Q80 370 150 385T300 380L900 385V1000H-600Z" fill="#eef4fb"/>
-<text x="150" y="30" text-anchor="middle" fill="#fff" font-size="17">鈴の音が聞こえたら、</text>
-<text x="150" y="54" text-anchor="middle" fill="#fff" font-size="17">扉を開けてね</text>
+<text id="say1" x="150" y="30" text-anchor="middle" fill="#fff" font-size="17"></text>
+<text id="say2" x="150" y="54" text-anchor="middle" fill="#fff" font-size="17">鈴を鳴らしてみてね</text>
 </svg>
-<button id="nosound">🔈 聞こえないときは</button>
-<div id="help" role="dialog" aria-label="音が聞こえないとき" hidden><ol><li>マナーモードを解除してね</li><li>音量を上げて、もう一度鈴を鳴らしてね</li><li>ホーム画面のアイコンから開いた人は、Safariで開いてみてね</li></ol><p>それでも聞こえなかったら、ゲームをつくった人に教えてね 🔔<br>（聞こえなくても遊べるよ）</p><div><button id="helpclose">とじる</button></div></div>
+<div id="tips"><p id="osusume"><b>マナーモード オフ・<wbr>画面の回転をロック</b><br>で遊んでね</p><p id="hometip" hidden>ブラウザで開くのがおすすめだよ</p><button id="nosound">音が聞こえないときは ▸</button></div>
+<div id="help" role="dialog" aria-label="音が聞こえないとき" hidden><ol><li>マナーモードを解除してね</li><li>音量を上げて、もう一度鈴を鳴らしてね</li><li>ホーム画面のアイコンから開いた人は、ブラウザで開いてみてね</li></ol><p>それでも聞こえなかったら、ゲームをつくった人に教えてね 🔔<br>（聞こえなくても遊べるよ）</p><p style="font-size:12px;color:#555">画面の回転ロックは、コントロールセンターの「画面縦向きのロック」をオンにしてね</p><div><button id="helpclose">とじる</button></div></div>
 </div>
 <div id="app">
-<header><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><div id="merry" aria-label="Merry Christmas"></div><button id="again" hidden>♪ もう一度鳴らす</button><button id="demo" hidden>演出を見る</button><span id="note">ドームを指でなぞると傾くよ</span></div>
+<header><button id="reset">最初から</button><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
+<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="again" hidden>♪ もう一度鳴らす</button><button id="demo" hidden>演出を見る</button><span id="note">ドームを指でなぞると傾くよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
-<div id="tools"><button id="flip">押して倒す</button><button id="view">眺める</button><button id="reset">最初から</button></div>
+<div id="tools"><button id="flip">押して倒す</button><button id="view">眺める</button></div>
 </div>
 <script>
 (function(){
@@ -198,7 +213,7 @@ rod([-.5,ground(-.5,.02)+.86,.02],[-.5,ground(-.5,.02)+1.1,.02],.016,0xf2c14e);b
     rod(b,[hx+k*.07,hy+.19,hz],.009,an);rod([hx+k*.06,hy+.095,hz],[hx+k*.12,hy+.11,hz+.01],.008,an);
     ball([hx+k*.06,hy+.035,hz-.01],.02,br,[.8,1.4,.6]);
   });
-  rod([hx,hy+.05,hz],[hx,hy+.36,hz],.016,an);ball([hx,hy+.36,hz],.024,0xfff0b0,null,.8);
+  var bz=.28;rod([.36,ground(.36,bz),bz],[.36,y+.64,bz],.016,0x22262f);lathe([.36,y+.702,bz],[[.058,0],[0,.042]],0x22262f,{n:8});
   rod([x-.11,y+.22,z-.02],[x-.08,y+.23,z+.08],.014,0xc0392b);
 })();
 // 雪だるま・プレゼント・街灯
@@ -215,9 +230,6 @@ rod([-.5,ground(-.5,.02)+.86,.02],[-.5,ground(-.5,.02)+1.1,.02],.016,0xf2c14e);b
     lathe([p[0],yy+s*.01,p[1]],[[s*1.34,s*.7],[s*1.34,s]],0xffd45a,{n:4});
     ball([p[0],yy+s*1.85,p[1]],s*.35,0xffd45a);
   });
-  var lx=-.1,lz=.3,ly=ground(lx,lz);
-  rod([lx,ly,lz],[lx,ly+.3,lz],.011,0x22262f);ball([lx,ly+.33,lz],.033,0xffd98a,null,1);
-  lathe([lx,ly+.355,lz],[[.05,0],[0,.035]],0x22262f,{n:8});
 })();
 // 木の台座
 lathe([0,0,0],[[1.02,-.5],[1.27,-.48],[1.29,-.42],[1.22,-.37],[1.2,-.16],[1.26,-.12],[1.24,-.07]],0x6e3d20,{n:64});
@@ -252,6 +264,8 @@ var SL=V.length/10;
   for(var i=SL*10;i<V.length;i+=10)V[i+9]=Math.max(V[i+9],.55);
 })();
 var SLEIGH=V.length/10-SL;
+var BULB=V.length/10;ball([.36,ground(.52,.36)+.67,.28],.04,0x6b7590);
+var BN=V.length/10-BULB;ball([.36,ground(.52,.36)+.67,.28],.04,0xffd98a,null,1);
 
 // ---------- 描画 ----------
 function prog(vs,fs){var p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(function(s){
@@ -261,14 +275,14 @@ function prog(vs,fs){var p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMEN
 var PACK="vec4 pack(float d){vec4 e=fract(d*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);return e;}float unpack(vec4 e){return dot(e,vec4(1.,1./255.,1./65025.,1./16581375.));}\n";
 var shadowP=prog("attribute vec3 p;uniform mat4 L,m;void main(){gl_Position=L*m*vec4(p,1.);}",PACK+"void main(){gl_FragColor=pack(gl_FragCoord.z);}");
 var mainP=prog("attribute vec3 p,n,c;attribute float e;uniform mat4 M,L,m;uniform vec3 tint;varying vec3 vp,vn,vc;varying float ve;varying vec4 vs;void main(){vec4 w=m*vec4(p,1.);vp=w.xyz;vn=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;vc=c*tint;ve=e;vs=L*w;gl_Position=M*w;}",
-PACK+"uniform sampler2D S;uniform vec3 eye;uniform float t,al,party,night;varying vec3 vp,vn,vc;varying float ve;varying vec4 vs;\n"+
+PACK+"uniform sampler2D S;uniform vec3 eye;uniform float t,al,party,night,lampOn;varying vec3 vp,vn,vc;varying float ve;varying vec4 vs;\n"+
 "vec3 lamp(vec3 pos,vec3 n,float k){vec3 d=pos-vp;float r=length(d);return vec3(1.,.62,.25)*k*max(dot(n,d/r),0.)/(1.+r*r*28.);}\n"+
 "void main(){vec3 n=normalize(vn),v=normalize(eye-vp);if(dot(n,v)<0.)n=-n;vec3 l=normalize(vec3(.55,.85,.5));\n"+
 "vec3 s=vs.xyz/vs.w*.5+.5;float lit=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float d=unpack(texture2D(S,s.xy+vec2(i,j)/900.));lit+=s.z-.006>d?0.:1.;}lit/=9.;\n"+
 "lit=mix(.35,1.,lit);float dif=max(dot(n,l),0.)*lit;vec3 amb=mix(vec3(.17,.2,.33),vec3(.33,.41,.64),n.y*.5+.5);\n"+
 "vec3 spot=(lamp(vec3(-.12,.42,.86),n,1.9)*vec3(.85,1.25,2.6)+lamp(vec3(.36,.56,.72),n,2.1)*vec3(1.,1.25,1.7))*night;\n"+
 "vec3 col=vc*spot+vc*(amb+vec3(.66,.6,.56)*dif)*mix(vec3(1.),vec3(.33,.39,.62),night);\n"+
-"col+=vc*(lamp(vec3(.2,.2,.17),n,2.2)+lamp(vec3(-.1,.37,.33),n,1.7))*(1.+night*.9);\n"+
+"col+=vc*(lamp(vec3(.2,.2,.17),n,2.2)+lamp(vec3(.36,.72,.33),n,1.7)*lampOn)*(1.+night*.9);\n"+
 "col+=pow(max(dot(reflect(-l,n),v),0.),24.)*.18*lit;\n"+
 "col=mix(col,vc*(.95+(.12+party*.5)*sin(t*(2.+party*6.)+vp.x*30.+vp.y*40.)),ve);col+=party*vc*vec3(.12,.08,.02);gl_FragColor=vec4(col*al,al);}");
 var glassP=prog("attribute vec3 p,n;uniform mat4 M;varying vec3 vp,vn;void main(){vp=p;vn=n;gl_Position=M*vec4(p,1.);}",
@@ -281,6 +295,8 @@ var snowP=prog("attribute vec3 p;attribute float z;uniform mat4 M;uniform float 
 
 var glowP=prog("attribute vec3 p;attribute float z;uniform mat4 M;uniform float k;uniform vec3 eye;void main(){gl_Position=M*vec4(p+normalize(eye-p)*.09,1.);gl_PointSize=z*k/gl_Position.w;}",
 "uniform vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-d,0.),2.);gl_FragColor=vec4(c*a,a*.5);}");
+var starP=prog("attribute vec3 p;attribute float z;uniform mat4 M;uniform float k;uniform vec3 eye;void main(){gl_Position=M*vec4(p+normalize(eye-p)*.12,1.);gl_PointSize=z*k/gl_Position.w;}",
+"uniform float w;void main(){vec2 q=abs(gl_PointCoord-.5)*2.;float ray=max(1.-(q.x*9.+q.y),0.)+max(1.-(q.y*9.+q.x),0.),core=pow(max(1.-length(q)*2.2,0.),1.5),halo=pow(max(1.-length(q),0.),2.)*.55;float a=min(ray+core+halo,1.)*w;vec3 c=mix(vec3(1.,.72,.12),vec3(1.,1.,.9),min(core+ray*.6,1.));gl_FragColor=vec4(c*a,a);}");
 var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
 var flakes=[],fd=new Float32Array(420*4),fbuf=gl.createBuffer();
 for(var i=0;i<420;i++)flakes.push({x:rnd()*2-1,y:rnd()*1.5,z:rnd()*2-1,s:.008+rnd()*.02,p:rnd()*7});
@@ -307,14 +323,15 @@ function rr(a,b){return a+Math.random()*(b-a)}
 var ty=ground(-.5,.02),dy=ground(.52,.36),sy=ground(-.18,.55);
 var PEGS=[
   {name:"tree",x:-.5,z:.02,tip:ty+1.1,base:ty+.9,big:false,n:0},
-  {name:"deer",x:.36,z:.39,tip:dy+.67,base:dy+.43,big:false,n:0},
+  {name:"deer",x:.36,z:.28,tip:dy+.67,base:dy+.43,big:false,n:0},
   {name:"snow",x:-.18,z:.55,tip:sy+.32,base:sy+.135,big:true,n:0}];
 var COL=[[1,.28,.3],[1,.8,.25],[.2,.85,.45],[1,.5,.82],[.45,.88,1],[.66,.4,1],[1,1,1],[1,1,1]];  // 最後の2個は大きい輪(しま模様の白)
 var STRIPE=[1,.16,.2];
 var rings=[],bubbles=[],done=false;
 function count(){
   var n=rings.filter(function(r){return r.peg}).length;
-  $("count").textContent=n===rings.length?"ぜんぶ かかった！":"かかったリース "+n+" / "+rings.length;
+  var c=$("count");c.textContent=done?"ぜんぶそろったね":"リース "+n+" / "+rings.length;
+  c.parentNode.classList.toggle("all",done);
 }
 function reset(){
   rings=COL.map(function(c,i){var big=i>5,a=i/8*Math.PI*2;
@@ -381,6 +398,10 @@ function floorFor(r){
   return need+r.R*.17;
 }
 
+var tipTimer=0;
+function stripeTip(){
+  var e=document.getElementById("tip");e.hidden=false;clearTimeout(tipTimer);tipTimer=setTimeout(function(){e.hidden=true},2500);
+}
 var time=0,RING_SPEED=.85;
 function step(dt){
   time+=dt;var G=gravity();
@@ -413,8 +434,8 @@ function step(dt){
     PEGS.forEach(function(p){
       if(r.peg||!(oy>p.tip&&r.y<=p.tip))return;       // 上からてっぺんを通る瞬間
       var dx=(ox+r.x)/2-p.x,dz=(oz+r.z)/2-p.z,d=Math.hypot(dx,dz);
-      if(p.big===r.big&&d<r.R*.95){r.peg=p;r.slot=p.n++;r.vx=r.vz=0;r.vy*=.6;count();if(rings.every(function(o){return o.peg}))done=true}
-      else if(d<r.R*1.2){r.vx=dx/d*.22;r.vz=dz/d*.22;r.vy=.1;r.y=p.tip+.005}
+      if(p.big===r.big&&d<r.R*.95){r.peg=p;r.slot=p.n++;r.vx=r.vz=0;r.vy*=.6;if(rings.every(function(o){return o.peg}))done=true;count()}
+      else if(d<r.R*1.2){if(r.big&&!p.big)stripeTip();r.vx=dx/d*.22;r.vz=dz/d*.22;r.vy=.1;r.y=p.tip+.005}
     });
     if(!r.peg){avoid(r,.2,-.12,.22+r.R*.5,.5,dt);avoid(r,-.5,.02,(.3+r.R*.4)*clamp((ty+.9-r.y)/.8,0,1),ty+.85,dt)}
     if(!r.peg){var fl=floorFor(r);if(r.y<fl){r.y=fl;if(r.vy<0)r.vy=0}}
@@ -485,17 +506,19 @@ function model(x,y,z,ax,az,s,sh){
 }
 var lampPegRings=function(r){return model(r.x,r.y,r.z,r.ax,r.az,r.R)};
 
-var LIGHTS=[],party=-1,night=0,AC=null,master=null;
+var LAMP_AT=1.6,LIGHTS=[],party=-1,night=0,AC=null,master=null;
 (function(){   // 灯りの位置と点く順番(秒)
-  var g=ground,hy=g(.2,-.12),ly=g(-.1,.3),orn=[[],[],[]];
+  var g=ground,hy=g(.2,-.12),orn=[[],[],[]];
   for(var i=0;i<34;i++){var u=i/34,a=i*2.4,r=.3*(1-u)+.04;orn[i%3].push([-.5+Math.cos(a)*r*.92,ty+.14+u*.62,.02+Math.sin(a)*r*.92])}
   LIGHTS=[
     {at:.9,c:[1,.62,.22],s:.3,p:[[.075,hy+.14,.06],[.325,hy+.14,.06]]},
     {at:1.3,c:[1,.62,.22],s:.16,p:[[.2,hy+.32,.06]]},
-    {at:1.6,c:[1,.62,.22],s:.42,p:[[-.1,ly+.33,.3]]},
+    {at:LAMP_AT,c:[1,.62,.22],s:.42,p:[[.36,dy+.67,.28]]},
     {at:2,c:[1,.85,.4],s:.42,p:[[-.5,ty+.84,.04]]},
     {at:2.4,c:[1,.25,.2],s:.13,p:orn[0]},{at:2.7,c:[1,.8,.3],s:.13,p:orn[1]},{at:3,c:[.3,.75,1],s:.13,p:orn[2]},
-    {at:3.3,c:[1,.9,.55],s:.2,p:[[.36,dy+.67,.39],[-.5,ty+1.1,.02]]}];
+    {at:3.3,c:[1,.9,.55],s:.2,p:[[-.5,ty+1.1,.02]]},
+    {at:1.8,c:[1,.16,.1],s:.2,blink:2.2,p:[[.32,dy+.298,.472]]},                  // トナカイの鼻
+    {at:2.2,c:[1,.82,.38],s:.22,blink:1.7,p:[[.86,g(.86,.12)-.01+.3*.95,.12]]}];  // 右端の小さい木のてっぺん
 })();
 // 音(消音スイッチに従う)。スマホは指で触ったときに準備しておく
 function wake(){
@@ -531,21 +554,23 @@ function jingle(delay){   // ジングルベル(サビ)をオルゴール+鈴と
     at+=n*STEP;pos+=n;
   });
 }
-var STEP=.2,started=0,songAt=0,WAIT=1.5,DIM=2,PRE=WAIT+DIM;
+var STEP=.2,started=0,songAt=0,WAIT=3.9,DIM=2,PRE=WAIT+DIM;
+// そろった合図: 輪がだんだん速く光る→全部光る→台に光が走る→暗くなる (秒)
+var since=-1,HOP=[.6,1.1,1.55,1.95,2.3,2.58,2.8,2.98],ALL=3.25,SWEEP=3.35;
 $("again").addEventListener("click",function(){
   wake();if(master)master.disconnect();songAt=performance.now();this.hidden=true;jingle(.1);
 });
 var letters="Merry Christmas".split("").map(function(c){var e=document.createElement("span");e.textContent=c;$("merry").appendChild(e);return e});
 var LT=19.3,LGAP=.36,FIN=24.8;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
 function stopParty(){
-  started=0;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
+  started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
   if(master){master.disconnect();master=null}
 }
 function celebrate(){
   if(!done)return;
   if(!started){started=performance.now();songAt=started+PRE*1000;jingle()}
-  var sec=(performance.now()-started)/1000;
+  var sec=(performance.now()-started)/1000;since=sec;
   party=Math.max(-1,sec-PRE);night=clamp((sec-WAIT)/DIM,0,1);   // party=曲が始まってからの秒
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
@@ -564,16 +589,64 @@ function sleighModel(q){
   var sa=Math.sin(q.a),ca=Math.cos(q.a),k=q.s;
   return new Float32Array([sa*k,0,-ca*k,0, 0,k,0,0, ca*k,0,sa*k,0, q.x,q.y,q.z,1]);
 }
+function pegGlow(M,eye,H,f){   // まだかけられる輪が残っている場所が、ときどき星形にキラッ
+  var list=PEGS.filter(function(p){return rings.some(function(r){return r.big===p.big&&!r.peg})}),u=(t%2.4)/.9;
+  if(!list.length||night>0||u>=1)return;
+  var w=Math.sin(u*Math.PI);
+  gl.useProgram(starP);off();gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(U(starP,"M"),false,M);gl.uniform1f(U(starP,"k"),H*f*.5);gl.uniform3fv(U(starP,"eye"),eye);gl.uniform1f(U(starP,"w"),w);
+  var a=new Float32Array(list.length*4);
+  list.forEach(function(p,i){a.set([p.x,p.tip+.03,p.z,.14+.16*w],i*4)});
+  gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);attr(starP,"p",3,0,16);attr(starP,"z",1,12,16);
+  gl.drawArrays(gl.POINTS,0,list.length);gl.depthMask(true);
+}
+function burstNow(){return party<0?0:Math.max(0,1-Math.abs(party-FIN-.7)/.8)}   // Merry Christmas が輝く瞬間
+function twinkle(n){return Math.pow(.5+.5*Math.sin(t*(1.5+((n*.618)%1)*2.6)+n*7.3),3)}   // 電球ごとにばらばらの明滅
+var SPOTS=[[.14,ground(.14,.56)+.1,.56],[.24,ground(.24,.64)+.09,.64],[.06,ground(.06,.7)+.08,.7]];
+[.2,.35,.5,.65,.8].forEach(function(u){SPOTS.push([Math.cos(Math.PI*u)*1.25,-.265,Math.sin(Math.PI*u)*1.25])});
+function sparkles(M,eye,H,f){   // プレゼントと台がときどきキラッ
+  if(party<0)return;var burst=burstNow();
+  gl.useProgram(starP);off();gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(U(starP,"M"),false,M);gl.uniform1f(U(starP,"k"),H*f*.5);gl.uniform3fv(U(starP,"eye"),eye);
+  SPOTS.forEach(function(p,i){
+    var u=((t+i*1.13)%(2.4+(i%3)*.7))/.7,w=Math.max(u<1?Math.sin(u*Math.PI):0,burst);
+    if(w<=0)return;
+    gl.uniform1f(U(starP,"w"),w);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([p[0],p[1],p[2],.1+.13*w]),gl.DYNAMIC_DRAW);
+    attr(starP,"p",3,0,16);attr(starP,"z",1,12,16);gl.drawArrays(gl.POINTS,0,1);
+  });
+  gl.depthMask(true);
+}
 function glow(M,eye,H,f){
-  if(party<0)return;
-  gl.useProgram(glowP);off();gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);
+  if(since<0)return;var burst=burstNow();
+  gl.useProgram(glowP);off();gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniformMatrix4fv(U(glowP,"M"),false,M);gl.uniform1f(U(glowP,"k"),H*f*.5);gl.uniform3fv(U(glowP,"eye"),eye);
   function dots(pts,c,k){var a=new Float32Array(pts.length*4);pts.forEach(function(q,i){a.set(q,i*4)});
     gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);attr(glowP,"p",3,0,16);attr(glowP,"z",1,12,16);
     gl.uniform3f(U(glowP,"c"),c[0]*k,c[1]*k,c[2]*k);gl.drawArrays(gl.POINTS,0,pts.length)}
+  // 輪が1つずつふんわり光る
+  rings.slice().sort(function(a,b){return PEGS.indexOf(a.peg)-PEGS.indexOf(b.peg)||a.slot-b.slot}).forEach(function(r,i){
+    var d=since-HOP[i],k=d<0?0:since<ALL?.45+.55*Math.max(0,1-d/.4):Math.max(0,1-(since-ALL)/1.1);
+    k=Math.max(k,burst);if(k<=.02)return;
+    var m=lampPegRings(r),pts=[];
+    for(var j=0;j<16;j++){var a=j/16*Math.PI*2,c=Math.cos(a),n=Math.sin(a);
+      pts.push([m[0]*c+m[8]*n+m[12],m[1]*c+m[9]*n+m[13],m[2]*c+m[10]*n+m[14],.04+(since<ALL?.08:.11)*k])}
+    dots(pts,r.big?[1,.86,.45]:[.4+r.c[0]*.6,.4+r.c[1]*.6,.3+r.c[2]*.6],1);
+  });
+  // 台の上を光がすっと走る(左から右へ)
+  var sw=(since-SWEEP)/.75;
+  if(sw>0&&sw<1)[[1.25,-.265],[1.19,-.02]].forEach(function(e){
+    var pts=[];for(var j=0;j<18;j++){var u=sw*1.36-j*.02;if(u<0||u>1)continue;var a=Math.PI*(1-u);pts.push([Math.cos(a)*e[0],e[1],Math.sin(a)*e[0],.22*(1-j/20)])}
+    if(pts.length)dots(pts,[1,.93,.62],1);
+  });
+  gl.blendFunc(gl.ONE,gl.ONE);
   LIGHTS.forEach(function(L,i){var k=clamp((party-L.at)/.4,0,1);if(!k)return;
-    var burst=Math.max(0,1-Math.abs(party-FIN-.7)/.8);
-    dots(L.p.map(function(p){return [p[0],p[1],p[2],L.s*(1+.08*Math.sin(t*3+i*2+p[0]*20)+burst*.9)]}),L.c,k)});
+    dots(L.p.map(function(p,j){
+      var n=i*13+j,s=L.s;
+      if(i>=4&&i<=6)s*=1.25*(.25+1.2*twinkle(n));                       // ツリー: ランダムに明滅
+      else if(i<3)s*=1+.12*Math.sin(t*1.7+n)+.08*Math.sin(t*4.3+n*2.7); // 窓と街灯: ゆらゆら
+      else if(L.blink)s*=.65+.45*Math.sin(t*L.blink);                  // 鼻と右の木: ゆっくり明滅
+      else s*=1+.08*Math.sin(t*3+n);
+      return [p[0],p[1],p[2],s+L.s*burst*1.1]}),L.c,k)});
   var u=(party-FLY0)/FLY;
   if(u>0&&u<1){
     var tail=[],w=sleighAt(u),lag=.3*w.s/(w.r*TURN);
@@ -614,7 +687,7 @@ function bells(list){   // list=[[何秒後,大きさ],...]
 var opened=false;
 $("app").inert=true;
 function swing(){var b=$("bell");b.classList.remove("ring");void b.getBoundingClientRect();b.classList.add("ring")}
-function ringBell(){if(opened)return;bells([[0,1]]);swing()}
+function ringBell(){if(opened)return;bells([[0,1]]);swing();doorText(true)}
 function openDoor(){
   if(opened)return;opened=true;
   bells([[.1,.6],[1,.35],[1.9,.16]]);
@@ -630,8 +703,23 @@ press($("bell"),ringBell);press($("leaf"),openDoor);
 ["pl","pr","flip","c","sensor","view","reset"].forEach(function(i){   // 遊び始めたら無音に
   $(i).addEventListener("pointerdown",hush);$(i).addEventListener("click",hush);
 });
-$("nosound").addEventListener("click",function(){this.hidden=true;$("help").hidden=false});
-$("helpclose").addEventListener("click",function(){$("help").hidden=true;$("nosound").hidden=false});
+$("nosound").addEventListener("click",function(){$("tips").hidden=true;$("help").hidden=false});
+$("helpclose").addEventListener("click",function(){$("help").hidden=true;$("tips").hidden=false});
+if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))$("hometip").hidden=false;
+function doorText(heard){
+  $("say1").textContent=heard?"聞こえた？":"";$("say2").textContent=heard?"扉をタップしてね":"鈴を鳴らしてみてね";
+  $("knobglow").classList.toggle("on",heard);
+}
+// 最後まで見た後に一度離れたら、次は扉から
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden||!opened||!done||party<FIN)return;
+  var d=$("door"),l=$("leaf");
+  hush();reset();opened=false;$("app").inert=true;
+  d.style.transition=l.style.transition="none";d.classList.remove("open","gone");d.hidden=false;
+  $("help").hidden=true;$("tips").hidden=false;doorText(false);
+  void d.getBoundingClientRect();
+  setTimeout(function(){d.style.transition=l.style.transition=""},100);
+});
 var last=0,t=0;
 function frame(now){
   var dt=Math.min((now-last)/1000||0,.05);last=now;t+=dt;
@@ -663,13 +751,15 @@ function frame(now){
   gl.useProgram(mainP);off();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   attr(mainP,"p",3,0,40);attr(mainP,"n",3,12,40);attr(mainP,"c",3,24,40);attr(mainP,"e",1,36,40);
   gl.uniformMatrix4fv(U(mainP,"M"),false,M);gl.uniformMatrix4fv(U(mainP,"L"),false,LM);gl.uniform3fv(U(mainP,"eye"),eye);gl.uniform1f(U(mainP,"t"),t);
-  gl.uniform1f(U(mainP,"party"),0);gl.uniform1f(U(mainP,"night"),night);gl.uniform1f(U(mainP,"al"),1);gl.uniform3f(U(mainP,"tint"),1,1,1);
+  gl.uniform1f(U(mainP,"party"),0);gl.uniform1f(U(mainP,"lampOn"),clamp((party-LAMP_AT)/.4,0,1));gl.uniform1f(U(mainP,"night"),night);gl.uniform1f(U(mainP,"al"),1);gl.uniform3f(U(mainP,"tint"),1,1,1);
   gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniformMatrix4fv(U(mainP,"m"),false,I);gl.drawArrays(gl.TRIANGLES,0,SOLID);
   rings.forEach(function(r){
     gl.uniformMatrix4fv(U(mainP,"m"),false,lampPegRings(r));gl.uniform3fv(U(mainP,"tint"),r.c);
     if(!r.big){gl.drawArrays(gl.TRIANGLES,SOLID,TORUS);return}
     for(var i=0;i<40;i++){gl.uniform3fv(U(mainP,"tint"),(i>>2)%2?STRIPE:r.c);gl.drawArrays(gl.TRIANGLES,SOLID+i*60,60)}
   });
+  gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,I);
+  gl.drawArrays(gl.TRIANGLES,party>LAMP_AT?BULB+BN:BULB,BN);
   var fu=(party-FLY0)/FLY;
   if(fu>0&&fu<1){gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,sleighModel(sleighAt(fu)));gl.drawArrays(gl.TRIANGLES,SL,SLEIGH)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
@@ -683,7 +773,9 @@ function frame(now){
   gl.useProgram(glassP);off();gl.bindBuffer(gl.ARRAY_BUFFER,buf);attr(glassP,"p",3,0,40);attr(glassP,"n",3,12,40);
   gl.uniformMatrix4fv(U(glassP,"M"),false,M);gl.uniform3fv(U(glassP,"eye"),eye);gl.uniform3fv(U(glassP,"R"),cam.r);gl.uniform3fv(U(glassP,"U"),cam.u);gl.uniform3fv(U(glassP,"F"),cam.b);
   gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.drawArrays(gl.TRIANGLES,GSTART,GLASS);gl.cullFace(gl.BACK);gl.drawArrays(gl.TRIANGLES,GSTART,GLASS);gl.disable(gl.CULL_FACE);
+  pegGlow(M,eye,H,f);
   glow(M,eye,H,f);
+  sparkles(M,eye,H,f);
   requestAnimationFrame(frame);
 }
 reset();requestAnimationFrame(frame);
