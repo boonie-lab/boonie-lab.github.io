@@ -22,13 +22,15 @@ button{white-space:nowrap;font:inherit;border:0;border-radius:24px;background:#2
 #flip.on,#view.on,#sensor.on{background:#f2c14e;color:#222}
 #note{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.65;pointer-events:none}
 button:disabled{opacity:.35}
+#merry{position:absolute;left:0;right:0;top:9%;text-align:center;font:italic bold 34px Georgia,serif;font-size:min(34px,9vw);color:#ffe9a8;text-shadow:0 0 14px #f2a93b,0 2px 3px #000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#merry.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <div id="app">
 <header><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><span id="note">ドームを指でなぞると傾くよ</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="merry">Merry Christmas</div><span id="note">ドームを指でなぞると傾くよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
 <div id="tools"><button id="flip">押して倒す</button><button id="view">眺める</button><button id="reset">最初から</button></div>
 </div>
@@ -178,6 +180,24 @@ var TORUS=V.length/10-SOLID;
   for(var i=0;i<=28;i++){var a=a0+(Math.PI/2-a0)*i/28;pr.push([Math.cos(a)*R,cy+Math.sin(a)*R])}
   lathe([0,0,0],pr,0xbfdcff,{n:64})})();
 var GSTART=SOLID+TORUS,GLASS=V.length/10-GSTART;
+var SL=V.length/10;
+(function(){
+  var br=0x9a6536,gold=0xf2c14e,red=0xd0342c;
+  function deer(x,y){ball([x,y,0],.045,br,[1.5,.85,.85]);rod([x-.05,y+.01,0],[x-.085,y+.065,0],.018,br);ball([x-.095,y+.075,0],.03,br);
+    ball([x-.127,y+.068,0],.011,0xff3b30,null,1);
+    [[-.04,-.07],[-.02,-.035],[.035,.06],[.05,.085]].forEach(function(l){rod([x+l[0]*.6,y-.02,0],[x+l[0]*1.5,y-.075,0],.008,0x5f3a1f)});
+    rod([x-.09,y+.095,0],[x-.075,y+.145,0],.005,0xe8cfa0);rod([x-.082,y+.12,0],[x-.11,y+.14,0],.004,0xe8cfa0)}
+  deer(-.3,.075);deer(-.06,.035);
+  rod([-.28,.08,0],[.23,-.01,0],.004,gold);
+  lathe([.3,-.055,0],[[.05,0],[.105,.03],[.11,.09]],red,{n:20,s:[1.15,1,.7]});
+  rod([.16,-.095,0],[.44,-.075,0],.01,gold);rod([.16,-.095,0],[.13,-.04,0],.01,gold);
+  [.23,.37].forEach(function(x){rod([x,-.09,0],[x,-.04,0],.008,gold)});
+  ball([.28,.06,0],.05,red);ball([.275,.125,0],.033,0xf4c7a5);ball([.265,.11,.02],.026,0xf6f9ff);
+  lathe([.275,.145,0],[[.036,0],[.02,.035],[0,.07]],red,{n:12});ball([.275,.215,0],.013,0xf6f9ff);
+  ball([.37,.07,0],.045,0x2f7a4a);
+  for(var i=SL*10;i<V.length;i+=10)V[i+9]=Math.max(V[i+9],.55);
+})();
+var SLEIGH=V.length/10-SL;
 
 // ---------- 描画 ----------
 function prog(vs,fs){var p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(function(s){
@@ -187,13 +207,14 @@ function prog(vs,fs){var p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMEN
 var PACK="vec4 pack(float d){vec4 e=fract(d*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);return e;}float unpack(vec4 e){return dot(e,vec4(1.,1./255.,1./65025.,1./16581375.));}\n";
 var shadowP=prog("attribute vec3 p;uniform mat4 L,m;void main(){gl_Position=L*m*vec4(p,1.);}",PACK+"void main(){gl_FragColor=pack(gl_FragCoord.z);}");
 var mainP=prog("attribute vec3 p,n,c;attribute float e;uniform mat4 M,L,m;uniform vec3 tint;varying vec3 vp,vn,vc;varying float ve;varying vec4 vs;void main(){vec4 w=m*vec4(p,1.);vp=w.xyz;vn=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;vc=c*tint;ve=e;vs=L*w;gl_Position=M*w;}",
-PACK+"uniform sampler2D S;uniform vec3 eye;uniform float t,al,party;varying vec3 vp,vn,vc;varying float ve;varying vec4 vs;\n"+
+PACK+"uniform sampler2D S;uniform vec3 eye;uniform float t,al,party,night;varying vec3 vp,vn,vc;varying float ve;varying vec4 vs;\n"+
 "vec3 lamp(vec3 pos,vec3 n,float k){vec3 d=pos-vp;float r=length(d);return vec3(1.,.62,.25)*k*max(dot(n,d/r),0.)/(1.+r*r*28.);}\n"+
 "void main(){vec3 n=normalize(vn),v=normalize(eye-vp);if(dot(n,v)<0.)n=-n;vec3 l=normalize(vec3(.55,.85,.5));\n"+
 "vec3 s=vs.xyz/vs.w*.5+.5;float lit=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float d=unpack(texture2D(S,s.xy+vec2(i,j)/900.));lit+=s.z-.006>d?0.:1.;}lit/=9.;\n"+
 "lit=mix(.35,1.,lit);float dif=max(dot(n,l),0.)*lit;vec3 amb=mix(vec3(.17,.2,.33),vec3(.33,.41,.64),n.y*.5+.5);\n"+
-"vec3 col=vc*(amb+vec3(.66,.6,.56)*dif);\n"+
-"col+=vc*(lamp(vec3(.2,.2,.17),n,2.2)+lamp(vec3(-.1,.37,.33),n,1.7));\n"+
+"vec3 spot=(lamp(vec3(-.12,.42,.86),n,1.9)*vec3(.85,1.25,2.6)+lamp(vec3(.36,.56,.72),n,2.1)*vec3(1.,1.25,1.7))*night;\n"+
+"vec3 col=vc*spot+vc*(amb+vec3(.66,.6,.56)*dif)*mix(vec3(1.),vec3(.33,.39,.62),night);\n"+
+"col+=vc*(lamp(vec3(.2,.2,.17),n,2.2)+lamp(vec3(-.1,.37,.33),n,1.7))*(1.+night*.9);\n"+
 "col+=pow(max(dot(reflect(-l,n),v),0.),24.)*.18*lit;\n"+
 "col=mix(col,vc*(.95+(.12+party*.5)*sin(t*(2.+party*6.)+vp.x*30.+vp.y*40.)),ve);col+=party*vc*vec3(.12,.08,.02);gl_FragColor=vec4(col*al,al);}");
 var glassP=prog("attribute vec3 p,n;uniform mat4 M;varying vec3 vp,vn;void main(){vp=p;vn=n;gl_Position=M*vec4(p,1.);}",
@@ -204,6 +225,8 @@ var glassP=prog("attribute vec3 p,n;uniform mat4 M;varying vec3 vp,vn;void main(
 var snowP=prog("attribute vec3 p;attribute float z;uniform mat4 M;uniform float k;void main(){gl_Position=M*vec4(p,1.);gl_PointSize=z*k/gl_Position.w;}",
 "uniform float bub;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.3,d)*.95;if(bub>.5)a=smoothstep(1.,.85,d)*smoothstep(.5,.85,d)*.9+smoothstep(.3,.0,length(gl_PointCoord-vec2(.36,.34)))*.7;gl_FragColor=vec4(vec3(a),a);}");
 
+var glowP=prog("attribute vec3 p;attribute float z;uniform mat4 M;uniform float k;uniform vec3 eye;void main(){gl_Position=M*vec4(p+normalize(eye-p)*.09,1.);gl_PointSize=z*k/gl_Position.w;}",
+"uniform vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-d,0.),2.);gl_FragColor=vec4(c*a,a*.5);}");
 var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
 var flakes=[],fd=new Float32Array(420*4),fbuf=gl.createBuffer();
 for(var i=0;i<420;i++)flakes.push({x:rnd()*2-1,y:rnd()*1.5,z:rnd()*2-1,s:.008+rnd()*.02,p:rnd()*7});
@@ -237,12 +260,12 @@ var STRIPE=[1,.16,.2];
 var rings=[],bubbles=[],done=false;
 function count(){
   var n=rings.filter(function(r){return r.peg}).length;
-  $("count").textContent=n===rings.length?"ぜんぶ！メリークリスマス":"かかったリース "+n+" / "+rings.length;
+  $("count").textContent=n===rings.length?"ぜんぶ かかった！":"かかったリース "+n+" / "+rings.length;
 }
 function reset(){
   rings=COL.map(function(c,i){var big=i>5,a=i/8*Math.PI*2;
     return {big:big,R:big?.135:.105,x:Math.cos(a)*.55,y:rr(.95,1.25),z:Math.sin(a)*.45,vx:0,vy:0,vz:0,c:c,p:i*1.7,ax:0,az:0,peg:null,slot:0}});
-  PEGS.forEach(function(p){p.n=0});done=false;count();
+  PEGS.forEach(function(p){p.n=0});done=false;count();stopParty();
 }
 
 // 重力の向き（x=右, y=上, z=手前）
@@ -312,6 +335,7 @@ function step(dt){
       r.vy+=(G.y*.6-r.vy*2.4)*dt;r.y+=r.vy*dt;
       var rest=p.base+r.slot*(p.big?.045:.032);
       if(r.y<rest){r.y=rest;r.vy=0}
+      if(done&&r.y>p.tip-.01){r.y=p.tip-.01;r.vy=0}
       if(r.y>p.tip){r.peg=null;p.n--;rings.forEach(function(o){if(o.peg===p&&o.slot>r.slot)o.slot--});done=false;count()}
       return;
     }
@@ -403,10 +427,89 @@ function model(x,y,z,ax,az,s,sh){
 }
 var lampPegRings=function(r){return model(r.x,r.y,r.z,r.ax,r.az,r.R)};
 
+var LIGHTS=[],party=-1,night=0,AC=null,master=null;
+(function(){   // 灯りの位置と点く順番(秒)
+  var g=ground,hy=g(.2,-.12),ly=g(-.1,.3),orn=[[],[],[]];
+  for(var i=0;i<34;i++){var u=i/34,a=i*2.4,r=.3*(1-u)+.04;orn[i%3].push([-.5+Math.cos(a)*r*.92,ty+.14+u*.62,.02+Math.sin(a)*r*.92])}
+  LIGHTS=[
+    {at:.9,c:[1,.62,.22],s:.3,p:[[.075,hy+.14,.06],[.325,hy+.14,.06]]},
+    {at:1.3,c:[1,.62,.22],s:.16,p:[[.2,hy+.32,.06]]},
+    {at:1.6,c:[1,.62,.22],s:.42,p:[[-.1,ly+.33,.3]]},
+    {at:2,c:[1,.85,.4],s:.42,p:[[-.5,ty+.84,.04]]},
+    {at:2.4,c:[1,.25,.2],s:.13,p:orn[0]},{at:2.7,c:[1,.8,.3],s:.13,p:orn[1]},{at:3,c:[.3,.75,1],s:.13,p:orn[2]},
+    {at:3.3,c:[1,.9,.55],s:.2,p:[[.36,dy+.67,.39],[-.5,ty+1.1,.02]]}];
+})();
+// 音(消音スイッチに従う)。スマホは指で触ったときに準備しておく
+function wake(){
+  try{
+    var A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+    if(navigator.audioSession)navigator.audioSession.type="ambient";
+    if(!AC)AC=new A();
+    if(AC.state!=="running")AC.resume();
+  }catch(e){}
+}
+["touchend","pointerup","click","keydown"].forEach(function(n){window.addEventListener(n,wake,true)});
+function jingle(){   // ジングルベル(サビ)をオルゴール風に1回
+  if(!AC)return;
+  var F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
+  var head="E2 E2 E4 E2 E2 E4 E2 G2 C3 D1 E8 F2 F2 F3 F1 F2 E2 E2 E1 E1 ";
+  var song=(head+"E2 D2 D2 E2 D4 G4 "+head+"G2 G2 F2 D2 C8").split(" ");
+  master=AC.createGain();master.gain.value=.22;master.connect(AC.destination);
+  var at=AC.currentTime+.1;
+  song.forEach(function(x){
+    [[1,1],[3,.18],[5.4,.07]].forEach(function(h){
+      var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=F[x[0]]*h[0];
+      g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(h[1],at+.006);g.gain.exponentialRampToValueAtTime(.001,at+1.1/h[0]+.15);
+      o.connect(g);g.connect(master);o.start(at);o.stop(at+1.4);
+    });
+    at+=x.slice(1)*.2;
+  });
+}
+function stopParty(){
+  party=-1;night=0;$("merry").classList.remove("show");$("bg").style.filter="";
+  if(master){master.disconnect();master=null}
+}
+function celebrate(dt){
+  if(!done)return;
+  if(party<0){party=0;jingle()}
+  party+=dt;night=clamp(party/2.5,0,1);
+  $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
+  if(party>3)$("merry").classList.add("show");
+}
+// そり: 右から入ってドームの中を2周し、上へ消える
+var FLY0=2.6,FLY=12;
+function sleighAt(u){
+  var a=u*Math.PI*4,size=.8*clamp(u/.06,0,1)*clamp((1-u)/.08,0,1);
+  return {a:a,s:size,x:Math.cos(a)*.55,y:1.3+Math.sin(a*2)*.025+clamp((u-.9)*1.5,0,1),z:Math.sin(a)*.55};
+}
+function sleighModel(q){
+  var sa=Math.sin(q.a),ca=Math.cos(q.a),k=q.s;
+  return new Float32Array([sa*k,0,-ca*k,0, 0,k,0,0, ca*k,0,sa*k,0, q.x,q.y,q.z,1]);
+}
+function glow(M,eye,H,f){
+  if(party<0)return;
+  gl.useProgram(glowP);off();gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE);
+  gl.uniformMatrix4fv(U(glowP,"M"),false,M);gl.uniform1f(U(glowP,"k"),H*f*.5);gl.uniform3fv(U(glowP,"eye"),eye);
+  function dots(pts,c,k){var a=new Float32Array(pts.length*4);pts.forEach(function(q,i){a.set(q,i*4)});
+    gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);attr(glowP,"p",3,0,16);attr(glowP,"z",1,12,16);
+    gl.uniform3f(U(glowP,"c"),c[0]*k,c[1]*k,c[2]*k);gl.drawArrays(gl.POINTS,0,pts.length)}
+  LIGHTS.forEach(function(L,i){var k=clamp((party-L.at)/.4,0,1);if(!k)return;
+    dots(L.p.map(function(p){return [p[0],p[1],p[2],L.s*(1+.08*Math.sin(t*3+i*2+p[0]*20))]}),L.c,k)});
+  var u=(party-FLY0)/FLY;
+  if(u>0&&u<1){
+    var tail=[];for(var i=1;i<34;i++){var v=u-i*.0045;if(v<0)break;var q=sleighAt(v),w=sleighAt(u),r=.55-.0;
+      var back=.3*w.s;tail.push([Math.cos(q.a-back/r)*r,q.y-.03+Math.sin(i*2.1+t*8)*.025*i/34,Math.sin(q.a-back/r)*r,.085*w.s*(1-i/36)])}
+    if(tail.length)dots(tail,[1,.82,.4],1);
+    var m=sleighModel(sleighAt(u)),nose=[-.427,-.187].map(function(x,i){var y=i?.103:.143;return [m[0]*x+m[4]*y+m[12],m[1]*x+m[5]*y+m[13],m[2]*x+m[6]*y+m[14],.09]});
+    dots(nose,[1,.3,.2],1);
+  }
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);
+}
 var last=0,t=0;
 function frame(now){
   var dt=Math.min((now-last)/1000||0,.05);last=now;t+=dt;
   for(var i=0;i<3;i++)step(dt/3);
+  celebrate(dt);
   // 影
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.viewport(0,0,SZ,SZ);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -433,13 +536,15 @@ function frame(now){
   gl.useProgram(mainP);off();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   attr(mainP,"p",3,0,40);attr(mainP,"n",3,12,40);attr(mainP,"c",3,24,40);attr(mainP,"e",1,36,40);
   gl.uniformMatrix4fv(U(mainP,"M"),false,M);gl.uniformMatrix4fv(U(mainP,"L"),false,LM);gl.uniform3fv(U(mainP,"eye"),eye);gl.uniform1f(U(mainP,"t"),t);
-  gl.uniform1f(U(mainP,"party"),done?1:0);gl.uniform1f(U(mainP,"al"),1);gl.uniform3f(U(mainP,"tint"),1,1,1);
+  gl.uniform1f(U(mainP,"party"),0);gl.uniform1f(U(mainP,"night"),night);gl.uniform1f(U(mainP,"al"),1);gl.uniform3f(U(mainP,"tint"),1,1,1);
   gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniformMatrix4fv(U(mainP,"m"),false,I);gl.drawArrays(gl.TRIANGLES,0,SOLID);
   rings.forEach(function(r){
     gl.uniformMatrix4fv(U(mainP,"m"),false,lampPegRings(r));gl.uniform3fv(U(mainP,"tint"),r.c);
     if(!r.big){gl.drawArrays(gl.TRIANGLES,SOLID,TORUS);return}
     for(var i=0;i<40;i++){gl.uniform3fv(U(mainP,"tint"),(i>>2)%2?STRIPE:r.c);gl.drawArrays(gl.TRIANGLES,SOLID+i*60,60)}
   });
+  var fu=(party-FLY0)/FLY;
+  if(fu>0&&fu<1){gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,sleighModel(sleighAt(fu)));gl.drawArrays(gl.TRIANGLES,SL,SLEIGH)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   // 雪と泡
   gl.useProgram(snowP);off();gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.uniformMatrix4fv(U(snowP,"M"),false,M);gl.uniform1f(U(snowP,"k"),H*f*.5);
@@ -451,6 +556,7 @@ function frame(now){
   gl.useProgram(glassP);off();gl.bindBuffer(gl.ARRAY_BUFFER,buf);attr(glassP,"p",3,0,40);attr(glassP,"n",3,12,40);
   gl.uniformMatrix4fv(U(glassP,"M"),false,M);gl.uniform3fv(U(glassP,"eye"),eye);gl.uniform3fv(U(glassP,"R"),cam.r);gl.uniform3fv(U(glassP,"U"),cam.u);gl.uniform3fv(U(glassP,"F"),cam.b);
   gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.drawArrays(gl.TRIANGLES,GSTART,GLASS);gl.cullFace(gl.BACK);gl.drawArrays(gl.TRIANGLES,GSTART,GLASS);gl.disable(gl.CULL_FACE);
+  glow(M,eye,H,f);
   requestAnimationFrame(frame);
 }
 reset();requestAnimationFrame(frame);
