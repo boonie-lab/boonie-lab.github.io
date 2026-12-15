@@ -26,6 +26,7 @@ button{white-space:nowrap;font:inherit;border:0;border-radius:24px;background:#2
 #view.on,#sensor.on{background:#f2c14e;color:#222}
 #note.intro{color:#fff;opacity:1;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
 #view.quiet{background:#2a3766;color:#fff;opacity:.6}
+@media (min-width:600px){#pumps{width:100%;max-width:420px;box-sizing:border-box;margin:0 auto}}
 #view.breathe{animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:0 0 0 3px #fff3c0,0 0 22px 7px #ffd45a;transform:scale(1.1)}}
 #view.cue{box-shadow:0 0 0 2px #f2c14e,0 0 10px 2px rgba(255,212,90,.75)}
@@ -366,6 +367,7 @@ function off(){for(var i=0;i<4;i++)gl.disableVertexAttribArray(i)}
 function U(p,n){return gl.getUniformLocation(p,n)}
 
 var $=function(i){return document.getElementById(i)};
+var FINGER=window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches?"マウス":"指";
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 function rr(a,b){return a+Math.random()*(b-a)}
 var ty=ground(-.5,.02),dy=ground(.52,.36),sy=ground(-.18,.55);
@@ -412,7 +414,7 @@ function sensorLabel(on){$("sensor").textContent=on?"傾き：オン（切る）
 function say(t){if(viewing)hint=t;else $("note").textContent=t}   // 眺め中は戻った時に表示
 function sensorOff(){
   window.removeEventListener("deviceorientation",onOri);clearTimeout(wait);
-  listening=false;sensor=false;zero=null;ori={x:0,y:-1,z:0};sensorLabel(false);say("ドームは指で傾けられるよ");
+  listening=false;sensor=false;zero=null;ori={x:0,y:-1,z:0};sensorLabel(false);say("ドームは"+FINGER+"で傾けられるよ");
 }
 $("sensor").addEventListener("click",function(){
   if(listening)return sensorOff();
@@ -522,12 +524,12 @@ function pump(side){
   el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pump(b[1])}});
 });
 var intro=false,viewing=false,yaw=0,pit=.36,tyaw=0,tpit=.36,leanX=0,leanZ=0;
-var hint="ドームは指で傾けられるよ";
+var hint="ドームは"+FINGER+"で傾けられるよ";
 function setView(v){
   viewing=v;drag=null;if(!v)intro=false;$("view").classList.remove("breathe");$("note").classList.remove("intro");
   $("view").textContent=v?"遊ぶに戻る":"眺める";$("view").classList.toggle("on",v);
   ["pl","pr"].forEach(function(i){$(i).disabled=v});
-  if(v){hint=$("note").textContent;$("note").textContent="指でドームを回して、いろんな角度から見られるよ"}else $("note").textContent=hint;
+  if(v){hint=$("note").textContent;$("note").textContent=FINGER+"でドームを回して、いろんな角度から見られるよ"}else $("note").textContent=hint;
   tpit=.36;if(!v){tyaw=Math.round(yaw/(Math.PI*2))*Math.PI*2}
 }
 $("view").addEventListener("click",function(){this.classList.remove("blink","cue");setView(!viewing)});
@@ -616,7 +618,7 @@ function kirakira(){   // 最後の輪がかかったら「シャラン」を1�
   [2093,2637,3136,4186,5274,6272].forEach(function(f,i){tone(f,s+.08+i*.07,1.1,.075)});
 }
 function stopParty(){
-  guided=false;cued=false;$("view").classList.remove("blink","cue","quiet");say(sensor?"向こうに倒して、起こそう":"ドームは指で傾けられるよ");
+  guided=false;cued=false;$("view").classList.remove("blink","cue","quiet");say(sensor?"向こうに倒して、起こそう":"ドームは"+FINGER+"で傾けられるよ");
   if(twink){twink.disconnect();twink=null}
   started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
@@ -758,6 +760,12 @@ function press(el,fn){
   el.addEventListener("click",fn);
   el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}});
 }
+window.addEventListener("keydown",function(e){   // PC: ← → でポコッ
+  var side=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;
+  if(!side||!opened||viewing)return;
+  e.preventDefault();if(e.repeat)return;
+  var b=$(side<0?"pl":"pr");hush();pump(side);b.classList.add("on");setTimeout(function(){b.classList.remove("on")},150);
+});
 press($("bell"),ringBell);press($("leaf"),openDoor);
 ["pl","pr","c","sensor","view","reset"].forEach(function(i){   // 遊び始めたら無音に
   $(i).addEventListener("pointerdown",hush);$(i).addEventListener("click",hush);
@@ -795,7 +803,7 @@ function frame(now){
 
   var d=Math.min(window.devicePixelRatio||1,2),W=Math.round(cv.clientWidth*d),H=Math.round(cv.clientHeight*d);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-  var asp=W/H,fov=.62,f=1/Math.tan(fov/2),dist=Math.max(1.42*f/asp,1.45*f);
+  var asp=W/H,fov=.62,f=1/Math.tan(fov/2),dist=Math.max(1.42*f/asp,(asp>1.1||cv.clientWidth>=600?1.75:1.45)*f);   // 横長・タブレットは台の下まで入るように(縦持ちスマホは変えない)
   var ks=Math.min(1,dt*10);yaw+=(tyaw-yaw)*ks;pit+=(tpit-pit)*ks;
   var tgt=[0,.52,0],eye=[Math.sin(yaw)*Math.cos(pit)*dist,tgt[1]+Math.sin(pit)*dist,Math.cos(yaw)*Math.cos(pit)*dist];
   var cam=look(eye,tgt),n=.5,far=20;
