@@ -33,7 +33,7 @@ body.goal #view{visibility:hidden}
 @media (min-width:600px){#pumps{width:100%;max-width:420px;box-sizing:border-box;margin:0 auto}}
 #view.breathe{animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:0 0 0 3px #fff3c0,0 0 22px 7px #ffd45a;transform:scale(1.1)}}
-#note{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.65;pointer-events:none}
+#note{white-space:pre-line;position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.65;pointer-events:none}
 button:disabled{opacity:.35}
 header.all #sensor{display:none}
 header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font-weight:bold;color:#ffe9a8;text-shadow:0 0 10px #f2a93b;animation:tada .8s ease-out}
@@ -73,7 +73,7 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 #help ol{margin:0 0 8px;padding-left:1.4em}
 #help p{margin:0 0 10px}
 #help div{text-align:center}
-#again{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:2;background:rgba(242,193,78,.92);color:#222;font-weight:bold}
+#again{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0;border-radius:50%;z-index:2;background:rgba(42,55,102,.55);color:#ffe9a8;font-size:20px;line-height:40px;text-align:center}
 #nosound[hidden],#help[hidden],#again[hidden],#door[hidden]{display:none}
 </style>
 </head>
@@ -107,7 +107,7 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 </div>
 <div id="app">
 <header><button id="reset">最初から</button><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="again" hidden>♪ もう一度鳴らす</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
 <div id="tools"><button id="view">眺める</button><button id="todoor" hidden>とびらにもどる</button></div>
 </div>
@@ -600,7 +600,12 @@ function jingle(delay){   // ジングルベル(サビ)をオルゴール+鈴と
     at+=n*STEP;pos+=n;
   });
 }
-var twink=null;
+var twink=null,noteStage=0;
+function goalNote(st){   // ゴール後の案内: 1=曲の始まり 2=ふだん 3=曲のあと
+  if(st===noteStage)return;noteStage=st;var n=$("note");
+  n.textContent=st===1?FINGER+"でドームを回せるよ":st===3?"ドームを回して、家のうしろをのぞいてみてね。\n可愛いお客様が…":FINGER+"でドームを回して、いろんな角度から見られるよ";
+  n.classList.toggle("intro",st!==2);
+}
 var STEP=.2,started=0,songAt=0,WAIT=1.7,DIM=2,HUSH=.8,PRE=WAIT+DIM+HUSH;   // HUSH: 暗くなってからの一拍
 // そろった合図: 輪が一斉にピカッ→台に光が走る→暗くなる (秒)
 var since=-1,FLASH=.1,SWEEP=.8;
@@ -621,7 +626,7 @@ function kirakira(){   // 最後の輪がかかったら「シャラン」を1�
   [2093,2637,3136,4186,5274,6272].forEach(function(f,i){tone(f,s+.08+i*.07,1.1,.075)});
 }
 function stopParty(){
-  document.body.classList.remove("goal");$("todoor").hidden=true;
+  document.body.classList.remove("goal");$("todoor").hidden=true;noteStage=0;$("note").classList.remove("intro");
   say(sensor?"向こうに倒して、起こそう":"ドームは"+FINGER+"で傾けられるよ");
   if(twink){twink.disconnect();twink=null}
   started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
@@ -630,12 +635,13 @@ function stopParty(){
 }
 function celebrate(){
   if(!done)return;
-  if(!started){started=performance.now();songAt=started+PRE*1000;jingle();kirakira();say("");setView(true);document.body.classList.add("goal")}
+  if(!started){started=performance.now();songAt=started+PRE*1000;jingle();kirakira();say("");setView(true);document.body.classList.add("goal");noteStage=0}
   var sec=(performance.now()-started)/1000;since=sec;
   party=Math.max(-1,sec-PRE);night=clamp((sec-WAIT)/DIM,0,1);   // party=曲が始まってからの秒
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
   if(party>FIN)$("merry").classList.add("fin");
+  goalNote(party>FIN+2?3:party>6?2:1);
   $("again").hidden=!(party>FIN+2&&performance.now()-songAt>(FIN+2)*1000);
   $("todoor").hidden=$("again").hidden;   // 曲が終わったら出す(もう一度鳴らす間は隠す)
 }
