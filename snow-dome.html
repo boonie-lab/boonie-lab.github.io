@@ -24,6 +24,13 @@ button{white-space:nowrap;font:inherit;border:0;border-radius:24px;background:#2
 #tools{display:flex;justify-content:center;align-items:center;gap:6px;padding:4px 14px 10px;font-size:11px}
 #tools button{padding:10px 16px;font-size:13px}
 #view.on,#sensor.on{background:#f2c14e;color:#222}
+#note.intro{color:#fff;opacity:1;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
+#view.quiet{background:#2a3766;color:#fff;opacity:.6}
+#view.breathe{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 3px #fff3c0,0 0 22px 7px #ffd45a;transform:scale(1.1)}}
+#view.cue{box-shadow:0 0 0 2px #f2c14e,0 0 10px 2px rgba(255,212,90,.75)}
+#view.blink{animation:look 1.1s ease-in-out 2}
+@keyframes look{50%{background:#ffd45a;color:#222;box-shadow:0 0 0 3px #fff3c0,0 0 24px 8px #ffd45a;transform:scale(1.16)}}
 #note{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.65;pointer-events:none}
 button:disabled{opacity:.35}
 header.all #sensor{display:none}
@@ -89,7 +96,7 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 <circle cx="150" cy="208" r="20" fill="#f4c542" stroke="#a87b12" stroke-width="2"/>
 <path d="M132 208h36" stroke="#a87b12" stroke-width="2"/><path d="M150 212v13" stroke="#5c4308" stroke-width="4"/><circle cx="150" cy="214" r="4.5" fill="#5c4308"/>
 </g>
-<path d="M-600 385H0Q80 370 150 385T300 380L900 385V1000H-600Z" fill="#eef4fb"/>
+<path d="M-600 385H0Q80 362 150 376T300 372L900 385V1000H-600Z" fill="#eef4fb"/>
 <text id="say1" x="150" y="30" text-anchor="middle" fill="#fff" font-size="17"></text>
 <text id="say2" x="150" y="54" text-anchor="middle" fill="#fff" font-size="17">鈴を鳴らしてみてね</text>
 </svg>
@@ -445,7 +452,7 @@ function stripeTip(){
 var time=0,RING_SPEED=.85;
 function step(dt){
   time+=dt;var G=gravity();
-  var rdt=dt*RING_SPEED;
+  var rdt=dt*RING_SPEED*(intro?.6:1);   // 開始画面ではゆっくり沈む
   rings.forEach(function(r){
     var dt=rdt;
     if(r.peg){
@@ -466,7 +473,7 @@ function step(dt){
     r.vy+=(G.y*.6+Math.sin(time*4.1+r.p)*.08-r.vy*2.2)*dt;
     r.vz+=(G.z*.6+Math.cos(time*2.7+r.p)*.13-r.vz*2.2)*dt;
     PEGS.forEach(function(p){        // とんがりの少し上では、そっと吸い寄せる
-      if(p.big!==r.big||r.vy>0||r.y<p.tip||r.y>p.tip+.4)return;
+      if(intro||p.big!==r.big||r.vy>0||r.y<p.tip||r.y>p.tip+.4)return;
       var dx=p.x-r.x,dz=p.z-r.z;if(Math.hypot(dx,dz)<r.R*2.6){var pull=sensor?1.6:3.2;r.vx+=dx*pull*dt;r.vz+=dz*pull*dt}
     });
     r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;
@@ -474,7 +481,7 @@ function step(dt){
     PEGS.forEach(function(p){
       if(r.peg||!(oy>p.tip&&r.y<=p.tip))return;       // 上からてっぺんを通る瞬間
       var dx=(ox+r.x)/2-p.x,dz=(oz+r.z)/2-p.z,d=Math.hypot(dx,dz);
-      if(p.big===r.big&&d<r.R*.95){r.peg=p;r.slot=p.n++;r.vx=r.vz=0;r.vy*=.6;if(rings.every(function(o){return o.peg}))done=true;count()}
+      if(!intro&&p.big===r.big&&d<r.R*.95){r.peg=p;r.slot=p.n++;r.vx=r.vz=0;r.vy*=.6;if(rings.every(function(o){return o.peg}))done=true;count()}
       else if(d<r.R*1.2){if(r.big&&!p.big)stripeTip();r.vx=dx/d*.22;r.vz=dz/d*.22;r.vy=.1;r.y=p.tip+.005}
     });
     if(!r.peg){avoid(r,.2,-.12,.22+r.R*.5,.5,dt);avoid(r,-.5,.02,(.3+r.R*.4)*clamp((ty+.9-r.y)/.8,0,1),ty+.85,dt)}
@@ -514,16 +521,16 @@ function pump(side){
   ["pointerup","pointerleave","pointercancel"].forEach(function(n){el.addEventListener(n,function(){el.classList.remove("on")})});
   el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pump(b[1])}});
 });
-var viewing=false,yaw=0,pit=.36,tyaw=0,tpit=.36,leanX=0,leanZ=0;
+var intro=false,viewing=false,yaw=0,pit=.36,tyaw=0,tpit=.36,leanX=0,leanZ=0;
 var hint="ドームは指で傾けられるよ";
 function setView(v){
-  viewing=v;drag=null;
+  viewing=v;drag=null;if(!v)intro=false;$("view").classList.remove("breathe");$("note").classList.remove("intro");
   $("view").textContent=v?"遊ぶに戻る":"眺める";$("view").classList.toggle("on",v);
   ["pl","pr"].forEach(function(i){$(i).disabled=v});
-  if(v){hint=$("note").textContent;$("note").textContent="なぞると回せるよ。上からも見られる"}else $("note").textContent=hint;
+  if(v){hint=$("note").textContent;$("note").textContent="指でドームを回して、いろんな角度から見られるよ"}else $("note").textContent=hint;
   tpit=.36;if(!v){tyaw=Math.round(yaw/(Math.PI*2))*Math.PI*2}
 }
-$("view").addEventListener("click",function(){setView(!viewing)});
+$("view").addEventListener("click",function(){this.classList.remove("blink","cue");setView(!viewing)});
 $("reset").addEventListener("click",function(){setView(false);reset()});
 function aim(e){if(viewing){tyaw-=(e.clientX-drag.x)*.01;tpit=clamp(tpit+(e.clientY-drag.y)*.007,.05,1.45);drag={x:e.clientX,y:e.clientY};return}
   finger={x:clamp((e.clientX-drag.x)/90,-1,1),z:clamp((e.clientY-drag.y)/70,-.8,.8)}}
@@ -587,7 +594,8 @@ function jingle(delay){   // ジングルベル(サビ)をオルゴール+鈴と
     at+=n*STEP;pos+=n;
   });
 }
-var twink=null;
+var twink=null,guided=false,cued=false,INVITE="「眺める」で、いろんな角度から見られるよ";
+function blink(){var b=$("view");b.classList.remove("blink");void b.offsetWidth;b.classList.add("blink")}
 var STEP=.2,started=0,songAt=0,WAIT=1.7,DIM=2,HUSH=.8,PRE=WAIT+DIM+HUSH;   // HUSH: 暗くなってからの一拍
 // そろった合図: 輪が一斉にピカッ→台に光が走る→暗くなる (秒)
 var since=-1,FLASH=.1,SWEEP=.8;
@@ -608,6 +616,7 @@ function kirakira(){   // 最後の輪がかかったら「シャラン」を1�
   [2093,2637,3136,4186,5274,6272].forEach(function(f,i){tone(f,s+.08+i*.07,1.1,.075)});
 }
 function stopParty(){
+  guided=false;cued=false;$("view").classList.remove("blink","cue","quiet");say(sensor?"向こうに倒して、起こそう":"ドームは指で傾けられるよ");
   if(twink){twink.disconnect();twink=null}
   started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
@@ -615,13 +624,16 @@ function stopParty(){
 }
 function celebrate(){
   if(!done)return;
-  if(!started){started=performance.now();songAt=started+PRE*1000;jingle();kirakira()}
+  if(!started){started=performance.now();songAt=started+PRE*1000;jingle();kirakira();say("")}
   var sec=(performance.now()-started)/1000;since=sec;
   party=Math.max(-1,sec-PRE);night=clamp((sec-WAIT)/DIM,0,1);   // party=曲が始まってからの秒
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
   if(party>FIN)$("merry").classList.add("fin");
   $("again").hidden=!(party>FIN+2&&performance.now()-songAt>(FIN+2)*1000);
+  $("view").classList.toggle("quiet",viewing&&party<=FIN+2);        // 曲の間は「遊ぶに戻る」を控えめに
+  if(!cued&&sec>=2.4){cued=true;if(!viewing){blink();$("view").classList.add("cue");say(INVITE)}}   // 暗くなっていく途中(曲の約2秒前)
+  if(!guided&&party>FIN+2){guided=true;if(!viewing){say(INVITE);blink()}}   // 曲の終わり
 }
 // そり: 右下から入り、大きく回りながら、らせんで上がって奥へ消える
 var FLY0=3,FLY=21,TURN=Math.PI*3.5;   // 1周と4分の3(終わりは奥側)
@@ -738,8 +750,9 @@ function openDoor(){
   if(opened)return;opened=true;
   bells([[.1,.6],[1,.35],[1.9,.16]]);
   $("door").classList.add("open");
-  setTimeout(function(){reset();$("door").classList.add("gone");$("app").inert=false},2300);
+  setTimeout(function(){reset();setView(true);intro=true;$("view").textContent="遊ぶ";$("note").classList.add("intro");$("door").classList.add("gone");$("app").inert=false},2300);
   setTimeout(function(){$("door").hidden=true},3400);
+  setTimeout(function(){if(intro)$("view").classList.add("breathe")},3300);   // 開ききったら「遊ぶ」が呼吸するように光る(押すまで)
 }
 function press(el,fn){
   el.addEventListener("click",fn);
@@ -758,7 +771,7 @@ function doorText(heard){
 }
 // 最後まで見た後に一度離れたら、次は扉から
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden&&viewing){setView(false);yaw=tyaw;pit=tpit}   // 眺めるモードは持ち越さない
+  if(document.hidden&&viewing&&!intro){setView(false);yaw=tyaw;pit=tpit}   // 眺めるモードは持ち越さない
   if(!document.hidden||!opened||!done||party<FIN)return;
   var d=$("door"),l=$("leaf");
   hush();reset();opened=false;$("app").inert=true;
