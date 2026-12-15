@@ -23,15 +23,16 @@ button{white-space:nowrap;font:inherit;border:0;border-radius:24px;background:#2
 .pump.on{transform:translateY(4px);box-shadow:0 1px 0 #8d241f}
 #tools{display:flex;justify-content:center;align-items:center;gap:6px;padding:4px 14px 10px;font-size:11px}
 #tools button{padding:10px 16px;font-size:13px}
+#tools{position:relative}
+body.goal .pump{opacity:.35}
+body.goal #view{visibility:hidden}
+#tools #todoor{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:#f2c14e;color:#222;font-weight:bold;font-size:15px;padding:9px 26px}
+#todoor[hidden]{display:none}
 #view.on,#sensor.on{background:#f2c14e;color:#222}
 #note.intro{color:#fff;opacity:1;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
-#view.quiet{background:#2a3766;color:#fff;opacity:.6}
 @media (min-width:600px){#pumps{width:100%;max-width:420px;box-sizing:border-box;margin:0 auto}}
 #view.breathe{animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:0 0 0 3px #fff3c0,0 0 22px 7px #ffd45a;transform:scale(1.1)}}
-#view.cue{box-shadow:0 0 0 2px #f2c14e,0 0 10px 2px rgba(255,212,90,.75)}
-#view.blink{animation:look 1.1s ease-in-out 2}
-@keyframes look{50%{background:#ffd45a;color:#222;box-shadow:0 0 0 3px #fff3c0,0 0 24px 8px #ffd45a;transform:scale(1.16)}}
 #note{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;opacity:.65;pointer-events:none}
 button:disabled{opacity:.35}
 header.all #sensor{display:none}
@@ -108,7 +109,7 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 <header><button id="reset">最初から</button><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
 <div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="again" hidden>♪ もう一度鳴らす</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
-<div id="tools"><button id="view">眺める</button></div>
+<div id="tools"><button id="view">眺める</button><button id="todoor" hidden>とびらにもどる</button></div>
 </div>
 <script>
 (function(){
@@ -528,11 +529,11 @@ var hint="ドームは"+FINGER+"で傾けられるよ";
 function setView(v){
   viewing=v;drag=null;if(!v)intro=false;$("view").classList.remove("breathe");$("note").classList.remove("intro");
   $("view").textContent=v?"遊ぶに戻る":"眺める";$("view").classList.toggle("on",v);
-  ["pl","pr"].forEach(function(i){$(i).disabled=v});
+  ["pl","pr"].forEach(function(i){$(i).disabled=v&&!done});   // ゴール後は薄いまま押せて、泡が出る
   if(v){hint=$("note").textContent;$("note").textContent=FINGER+"でドームを回して、いろんな角度から見られるよ"}else $("note").textContent=hint;
   tpit=.36;if(!v){tyaw=Math.round(yaw/(Math.PI*2))*Math.PI*2}
 }
-$("view").addEventListener("click",function(){this.classList.remove("blink","cue");setView(!viewing)});
+$("view").addEventListener("click",function(){setView(!viewing)});
 $("reset").addEventListener("click",function(){setView(false);reset()});
 function aim(e){if(viewing){tyaw-=(e.clientX-drag.x)*.01;tpit=clamp(tpit+(e.clientY-drag.y)*.007,.05,1.45);drag={x:e.clientX,y:e.clientY};return}
   finger={x:clamp((e.clientX-drag.x)/90,-1,1),z:clamp((e.clientY-drag.y)/70,-.8,.8)}}
@@ -596,8 +597,7 @@ function jingle(delay){   // ジングルベル(サビ)をオルゴール+鈴と
     at+=n*STEP;pos+=n;
   });
 }
-var twink=null,guided=false,cued=false,INVITE="「眺める」で、いろんな角度から見られるよ";
-function blink(){var b=$("view");b.classList.remove("blink");void b.offsetWidth;b.classList.add("blink")}
+var twink=null;
 var STEP=.2,started=0,songAt=0,WAIT=1.7,DIM=2,HUSH=.8,PRE=WAIT+DIM+HUSH;   // HUSH: 暗くなってからの一拍
 // そろった合図: 輪が一斉にピカッ→台に光が走る→暗くなる (秒)
 var since=-1,FLASH=.1,SWEEP=.8;
@@ -618,7 +618,8 @@ function kirakira(){   // 最後の輪がかかったら「シャラン」を1�
   [2093,2637,3136,4186,5274,6272].forEach(function(f,i){tone(f,s+.08+i*.07,1.1,.075)});
 }
 function stopParty(){
-  guided=false;cued=false;$("view").classList.remove("blink","cue","quiet");say(sensor?"向こうに倒して、起こそう":"ドームは"+FINGER+"で傾けられるよ");
+  document.body.classList.remove("goal");$("todoor").hidden=true;
+  say(sensor?"向こうに倒して、起こそう":"ドームは"+FINGER+"で傾けられるよ");
   if(twink){twink.disconnect();twink=null}
   started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
@@ -626,16 +627,14 @@ function stopParty(){
 }
 function celebrate(){
   if(!done)return;
-  if(!started){started=performance.now();songAt=started+PRE*1000;jingle();kirakira();say("")}
+  if(!started){started=performance.now();songAt=started+PRE*1000;jingle();kirakira();say("");setView(true);document.body.classList.add("goal")}
   var sec=(performance.now()-started)/1000;since=sec;
   party=Math.max(-1,sec-PRE);night=clamp((sec-WAIT)/DIM,0,1);   // party=曲が始まってからの秒
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
   if(party>FIN)$("merry").classList.add("fin");
   $("again").hidden=!(party>FIN+2&&performance.now()-songAt>(FIN+2)*1000);
-  $("view").classList.toggle("quiet",viewing&&party<=FIN+2);        // 曲の間は「遊ぶに戻る」を控えめに
-  if(!cued&&sec>=2.4){cued=true;if(!viewing){blink();$("view").classList.add("cue");say(INVITE)}}   // 暗くなっていく途中(曲の約2秒前)
-  if(!guided&&party>FIN+2){guided=true;if(!viewing){say(INVITE);blink()}}   // 曲の終わり
+  $("todoor").hidden=$("again").hidden;   // 曲が終わったら出す(もう一度鳴らす間は隠す)
 }
 // そり: 右下から入り、大きく回りながら、らせんで上がって奥へ消える
 var FLY0=3,FLY=21,TURN=Math.PI*3.5;   // 1周と4分の3(終わりは奥側)
@@ -762,7 +761,7 @@ function press(el,fn){
 }
 window.addEventListener("keydown",function(e){   // PC: ← → でポコッ
   var side=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;
-  if(!side||!opened||viewing)return;
+  if(!side||!opened||(viewing&&!done))return;
   e.preventDefault();if(e.repeat)return;
   var b=$(side<0?"pl":"pr");hush();pump(side);b.classList.add("on");setTimeout(function(){b.classList.remove("on")},150);
 });
@@ -777,16 +776,23 @@ function doorText(heard){
   $("say1").textContent=heard?"聞こえた？":"";$("say2").textContent=heard?"扉をタップしてね":"鈴を鳴らしてみてね";
   $("knobglow").classList.toggle("on",heard);
 }
-// 最後まで見た後に一度離れたら、次は扉から
-document.addEventListener("visibilitychange",function(){
-  if(document.hidden&&viewing&&!intro){setView(false);yaw=tyaw;pit=tpit}   // 眺めるモードは持ち越さない
-  if(!document.hidden||!opened||!done||party<FIN)return;
+function toDoor(fade){
   var d=$("door"),l=$("leaf");
-  hush();reset();opened=false;$("app").inert=true;
-  d.style.transition=l.style.transition="none";d.classList.remove("open","gone");d.hidden=false;
+  hush();opened=false;$("app").inert=true;
+  d.style.transition=l.style.transition="none";d.classList.remove("open");d.hidden=false;
+  d.classList.toggle("gone",fade);
   $("help").hidden=true;$("tips").hidden=false;doorText(false);
   void d.getBoundingClientRect();
+  function clear(){setView(false);reset();yaw=tyaw;pit=tpit}
+  if(fade){d.style.transition="";d.classList.remove("gone");setTimeout(clear,1100)}else clear();   // 扉がかぶさってから片づける
   setTimeout(function(){d.style.transition=l.style.transition=""},100);
+}
+$("todoor").addEventListener("click",function(){if(opened)toDoor(true)});
+// 最後まで見た後に一度離れたら、次は扉から
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&viewing&&!intro&&!done){setView(false);yaw=tyaw;pit=tpit}   // 眺めるモードは持ち越さない
+  if(!document.hidden||!opened||!done||party<FIN)return;
+  toDoor(false);
 });
 var last=0,t=0;
 function frame(now){
