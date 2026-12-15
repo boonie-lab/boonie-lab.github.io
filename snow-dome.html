@@ -404,10 +404,13 @@ function gravity(){
 }
 function onOri(e){
   if(e.beta===null||e.gamma===null)return;
-  var R=Math.PI/180,b=e.beta;
-  if(zero===null)zero=clamp(b,35,75);
-  var depth=clamp((b-10)/20,0,1);      // 寝かせきる手前で奥行きの寄せを弱める
-  ori={x:clamp(Math.sin(e.gamma*R)*1.8,-1,1),y:-clamp(Math.sin(b*R)*2.2,-1,1),z:clamp(Math.sin((b-zero)*R)*1.6,-.7,.7)*depth};
+  var R=Math.PI/180,b=e.beta*R,g=e.gamma*R;
+  // 重力の向きを、画面の右・下・奥の3つに分けて計算する
+  var right=Math.cos(b)*Math.sin(g),down=Math.sin(b),back=Math.cos(b)*Math.cos(g);
+  var pitch=Math.atan2(down,back)/R;   // 前後の角度(左右に傾けても変わらない)
+  if(zero===null)zero=clamp(pitch,35,75);
+  var depth=clamp((pitch-10)/20,0,1)*clamp(Math.hypot(down,back)*2,0,1);      // 寝かせきる手前と真横では奥行きの寄せを弱める
+  ori={x:clamp(right*2.4,-1,1),y:-clamp(down*2.2,-1,1),z:clamp(Math.sin((pitch-zero)*R)*1.6,-.7,.7)*depth};
   if(!sensor){sensor=true;sensorLabel(true);say("向こうに倒して、起こそう")}
 }
 var listening=false,wait=0;
@@ -815,7 +818,7 @@ function frame(now){
   var cam=look(eye,tgt),n=.5,far=20;
   var M=mul([f/asp,0,0,0, 0,f,0,0, 0,0,(far+n)/(n-far),-1, 0,0,2*far*n/(n-far),0],cam.m);
   // ドームごと少し傾いて見せる
-  var G=gravity(),lk=Math.min(1,dt*7),sway=sensor&&!drag?1/3:1;
+  var G=gravity(),lk=Math.min(1,dt*7),sway=sensor&&!drag?0:1;   // 端末の傾きを使う間はドームを動かさない
   leanX+=((viewing?0:G.x*.17*sway)-leanX)*lk;leanZ+=((viewing?0:G.z*.14*sway)-leanZ)*lk;
   var c1=Math.cos(leanX),s1=Math.sin(leanX),c2=Math.cos(leanZ),s2=Math.sin(leanZ);
   M=mul(M,mul([c1,-s1,0,0, s1,c1,0,0, 0,0,1,0, 0,0,0,1],[1,0,0,0, 0,c2,s2,0, 0,-s2,c2,0, 0,0,0,1]));
