@@ -28,6 +28,7 @@ body.goal .pump{opacity:.35}
 body.goal #view{visibility:hidden}
 #tools #todoor{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:#f2c14e;color:#222;font-weight:bold;font-size:15px;padding:9px 26px}
 #todoor[hidden]{display:none}
+#view{background:#c9ab55;color:#241a05}
 #view.on,#sensor.on{background:#f2c14e;color:#222}
 #note.intro{color:#fff;opacity:1;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
 @media (min-width:600px){#pumps{width:100%;max-width:420px;box-sizing:border-box;margin:0 auto}}
@@ -85,8 +86,7 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 #guide div{text-align:center}
 #guide[hidden]{display:none}
 body.goal #howbtn,body.goal #guide{display:none}
-#winter{position:absolute;left:0;right:0;top:calc(9% + min(34px,9vw)*1.45);text-align:center;font:italic 15px Georgia,serif;font-size:min(15px,4.2vw);letter-spacing:.14em;color:#ffe9a8;text-shadow:0 0 10px #f2a93b,0 2px 3px #000;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
-#winter.on{opacity:1}
+
 </style>
 </head>
 <body>
@@ -119,7 +119,7 @@ body.goal #howbtn,body.goal #guide{display:none}
 </div>
 <div id="app">
 <header><button id="reset">最初から</button><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><div id="winter">Winter 2026</div><button id="howbtn" aria-label="遊び方" aria-expanded="false">？</button><div id="guide" role="dialog" aria-label="遊び方" hidden><b>遊び方</b><div id="guidebody" style="text-align:left"></div><small>このアプリはboonie-labがつくりました</small><div><button id="guideclose">閉じる</button></div></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="howbtn" aria-label="遊び方" aria-expanded="false">？</button><div id="guide" role="dialog" aria-label="遊び方" hidden><b>遊び方</b><div id="guidebody" style="text-align:left"></div><small>このアプリはboonie-labがつくりました</small><div><button id="guideclose">閉じる</button></div></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
 <div id="tools"><button id="view">眺める</button><button id="todoor" hidden>とびらにもどる</button></div>
 </div>
@@ -316,6 +316,34 @@ var RAB=V.length/10;
   rod([x+.028,y+.115,z-.062],[x+.048,y+.055,z-.08],.012,red);
 })();
 var RABN=V.length/10-RAB;
+var PLATE=V.length/10,PL_Y=-.265,PL_R=1.252;
+(function(){   // 土台の正面につける真鍮のプレート(最後にペタッ)
+  var TXT="Winter 2026",PX=.0028,cvs=document.createElement("canvas"),g=cvs.getContext("2d"),F="italic bold 34px Georgia,'Times New Roman',serif";
+  g.font=F;var tw=Math.ceil(g.measureText(TXT).width)+6,th=46;cvs.width=tw;cvs.height=th;
+  g=cvs.getContext("2d");g.font=F;g.fillStyle="#000";g.textBaseline="middle";g.textAlign="center";g.fillText(TXT,tw/2,th/2+1);
+  var im=g.getImageData(0,0,tw,th).data,hw=tw*PX/2+.07,hh=.075,R=PL_R,yc=PL_Y;
+  function ang(u,r){return Math.PI/2-u/r}
+  function pt(u,y,r){var a=ang(u,r);return [Math.cos(a)*r,y,Math.sin(a)*r]}
+  function nm(u,r){var a=ang(u,r);return [Math.cos(a),0,Math.sin(a)]}
+  var brass=hex(0xe8c56e),field=hex(0xb98a38),ink=hex(0x2c1906);
+  function panel(w,h,r,col,e){var N=Math.max(4,Math.ceil(w*2/.05));
+    for(var i=0;i<N;i++){var u0=-w+2*w*i/N,u1=-w+2*w*(i+1)/N,a=pt(u0,yc-h,r),b=pt(u1,yc-h,r),c=pt(u1,yc+h,r),d=pt(u0,yc+h,r),n0=nm(u0,r),n1=nm(u1,r);
+      put(a,n0,col,e);put(b,n1,col,e);put(c,n1,col,e);put(a,n0,col,e);put(c,n1,col,e);put(d,n0,col,e)}}
+  var Ri=R-.03;   // 厚み(土台の壁に埋まる側)
+  panel(hw,hh,R,brass,.35);
+  for(var k=0;k<2;k++){var y=yc+(k?hh:-hh),nn=[0,k?1:-1,0],N2=Math.max(4,Math.ceil(hw*2/.05));
+    for(var i=0;i<N2;i++){var u0=-hw+2*hw*i/N2,u1=-hw+2*hw*(i+1)/N2;
+      quad(pt(u0,y,Ri),pt(u1,y,Ri),pt(u1,y,R),pt(u0,y,R),brass,.35)}}
+  [-1,1].forEach(function(sd){var u=sd*hw,a=ang(u,R),T=[Math.sin(a)*sd,0,-Math.cos(a)*sd],A=pt(u,yc-hh,Ri),B=pt(u,yc-hh,R),C=pt(u,yc+hh,R),D=pt(u,yc+hh,Ri);
+    [[A,B,C],[A,C,D]].forEach(function(t){put(t[0],T,brass,.35);put(t[1],T,brass,.35);put(t[2],T,brass,.35)})});
+  panel(hw-.012,hh-.012,R+.002,field,.3);
+  for(var py=0;py<th;py++)for(var px=0;px<tw;px++){var al=im[(py*tw+px)*4+3];if(al<28)continue;
+    var kk=al/255,col=[field[0]+(ink[0]-field[0])*kk,field[1]+(ink[1]-field[1])*kk,field[2]+(ink[2]-field[2])*kk],
+        u=(px+.5-tw/2)*PX,y=yc-(py+.5-th/2)*PX,r=R+.005,h2=PX/2+.0002,n=nm(u,r);
+    var a=pt(u-h2,y-h2,r),b=pt(u+h2,y-h2,r),c=pt(u+h2,y+h2,r),d=pt(u-h2,y+h2,r);
+    put(a,n,col,.2);put(b,n,col,.2);put(c,n,col,.2);put(a,n,col,.2);put(c,n,col,.2);put(d,n,col,.2)}
+})();
+var PLATEN=V.length/10-PLATE;
 function rabbitGrow(t,g){   // g=0〜1。うさぎの足もとを動かさずに大きさだけ変える
   var m=rabbitModel(t);if(g>=1)return m;
   var Fx=.05,Fy=ground(.05,-.47),Fz=-.47,i,r,o=new Float32Array(m);
@@ -554,7 +582,7 @@ function setView(v){
   tpit=.36;if(!v){tyaw=Math.round(yaw/(Math.PI*2))*Math.PI*2}
 }
 $("view").addEventListener("click",function(){setView(!viewing)});
-$("guidebody").innerHTML="<ul><li>左右の「ポコッ」を押すと、気泡でリースが浮くよ</li><li>ドームを"+FINGER+"で傾けて、光っている場所（ツリー・トナカイの後ろの街灯・雪だるま）に、8つのリースをかけてね</li><li>赤白の大きなリースは、雪だるまにだけかけられるよ</li><li>「眺める」を押すと、ドームを"+FINGER+"で回して、いろんな角度から見られるよ</li><li>スマホは「端末の傾きを使う」をオンにすると、より本物っぽく遊べるよ</li></ul>";
+$("guidebody").innerHTML="<ul><li>左右の「ポコッ」を押すと、気泡でリースが浮くよ</li><li>ドームを"+FINGER+"で傾けて、光っている場所（ツリー・トナカイの後ろの街灯・雪だるま）に、8つのリースをかけてね</li><li>赤白の大きなリースは、雪だるまにだけかけられるよ</li><li>「眺める」を押すと、ドームを"+FINGER+"で回して、いろんな角度から見られるよ</li><li>スマホでもパソコンでも遊べるよ。スマホは「端末の傾きを使う」をオンにすると、より本物っぽく遊べるよ</li></ul>";
 function showGuide(v){$("guide").hidden=!v;$("howbtn").setAttribute("aria-expanded",v?"true":"false")}
 $("howbtn").addEventListener("click",function(){showGuide($("guide").hidden)});
 $("guideclose").addEventListener("click",function(){showGuide(false)});
@@ -637,7 +665,7 @@ $("again").addEventListener("click",function(){
   wake();if(master)master.disconnect();songAt=performance.now();this.hidden=true;jingle(.1);
 });
 var letters="Merry Christmas".split("").map(function(c){var e=document.createElement("span");e.textContent=c;$("merry").appendChild(e);return e});
-var LT=19.3,LGAP=.36,FIN=24.8,RAB_AT=FIN-.8,RAB_GROW=1.3;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
+var LT=19.3,LGAP=.36,FIN=24.8,RAB_AT=FIN-.8,RAB_GROW=1.3,PLATE_AT=FIN+.4;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
 function kirakira(){   // 最後の輪がかかったら「シャラン」を1回
   if(!AC)return;
   twink=AC.createGain();twink.gain.value=.8;twink.connect(AC.destination);
@@ -653,7 +681,7 @@ function stopParty(){
   document.body.classList.remove("goal");$("todoor").hidden=true;noteStage=0;$("note").classList.remove("intro");
   say(sensor?"向こうに倒して、起こそう":"ドームは"+FINGER+"で傾けられるよ");
   if(twink){twink.disconnect();twink=null}
-  demo=0;started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");$("winter").classList.remove("on");
+  demo=0;started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
   if(master){master.disconnect();master=null}
 }
@@ -666,7 +694,7 @@ function celebrate(){
   if(demo===1){var dk=sec-DEMO_AT;if(drag||dk>DEMO_T){demo=2;if(!drag)tyaw=demoBase}else tyaw=demoBase+.7*demoPos(dk)}
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
-  if(party>FIN){$("merry").classList.add("fin");$("winter").classList.add("on")}
+  if(party>FIN)$("merry").classList.add("fin");
   goalNote(party>FIN+2?3:party>6?2:1);
   $("again").hidden=!(party>FIN+2&&performance.now()-songAt>(FIN+2)*1000);
   $("todoor").hidden=$("again").hidden;   // 曲が終わったら出す(もう一度鳴らす間は隠す)
@@ -868,6 +896,8 @@ function frame(now){
   gl.drawArrays(gl.TRIANGLES,party>LAMP_AT?BULB+BN:BULB,BN);
   var rg=clamp((party-RAB_AT)/RAB_GROW,0,1);rg=rg*rg*(3-2*rg);
   if(done&&night>=1&&rg>.001){gl.uniformMatrix4fv(U(mainP,"m"),false,rabbitGrow(t,rg));gl.drawArrays(gl.TRIANGLES,RAB,RABN);gl.uniformMatrix4fv(U(mainP,"m"),false,I)}
+  if(done&&party>PLATE_AT){var pk=clamp((party-PLATE_AT)/.45,0,1),ps=1+.45*(1-pk*pk),po=.55*(1-pk*pk);   // だんだん速くなって、ペタッ
+    gl.uniformMatrix4fv(U(mainP,"m"),false,new Float32Array([ps,0,0,0, 0,ps,0,0, 0,0,ps,0, 0,PL_Y*(1-ps),PL_R*(1-ps)+po,1]));gl.drawArrays(gl.TRIANGLES,PLATE,PLATEN);gl.uniformMatrix4fv(U(mainP,"m"),false,I)}
   var fu=(party-FLY0)/FLY;
   if(fu>0&&fu<1){gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,sleighModel(sleighAt(fu)));gl.drawArrays(gl.TRIANGLES,SL,SLEIGH)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
