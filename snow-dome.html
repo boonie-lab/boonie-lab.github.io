@@ -304,6 +304,11 @@ var RAB=V.length/10;
   rod([x+.028,y+.115,z-.062],[x+.048,y+.055,z-.08],.012,red);
 })();
 var RABN=V.length/10-RAB;
+function rabbitGrow(t,g){   // g=0〜1。うさぎの足もとを動かさずに大きさだけ変える
+  var m=rabbitModel(t);if(g>=1)return m;
+  var Fx=.05,Fy=ground(.05,-.47),Fz=-.47,i,r,o=new Float32Array(m);
+  for(i=0;i<3;i++){r=m[i]*Fx+m[4+i]*Fy+m[8+i]*Fz;o[i]*=g;o[4+i]*=g;o[8+i]*=g;o[12+i]=r+m[12+i]-g*r}
+  return o}
 function rabbitModel(t){   // 右へ跳ぶ→止まってこっちを見る→左へ跳ぶ→止まる
   var x0=.05,z0=-.47,PZ=-.43,A=.04,B=.19,M1=2,S1=2.2,M2=2,S2=1.8,u=t%(M1+S1+M2+S2),x,dir=0,k=0;
   if(u<M1){k=u/M1;x=A+(B-A)*k;dir=1}
@@ -540,7 +545,7 @@ $("view").addEventListener("click",function(){setView(!viewing)});
 $("reset").addEventListener("click",function(){setView(false);reset()});
 function aim(e){if(viewing){tyaw-=(e.clientX-drag.x)*.01;tpit=clamp(tpit+(e.clientY-drag.y)*.007,.05,1.45);drag={x:e.clientX,y:e.clientY};return}
   finger={x:clamp((e.clientX-drag.x)/90,-1,1),z:clamp((e.clientY-drag.y)/70,-.8,.8)}}
-cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};finger={x:0,z:0};cv.setPointerCapture(e.pointerId);aim(e)});
+cv.addEventListener("pointerdown",function(e){if(demo===1)demo=2;drag={x:e.clientX,y:e.clientY};finger={x:0,z:0};cv.setPointerCapture(e.pointerId);aim(e)});
 cv.addEventListener("pointermove",function(e){if(drag)aim(e)});
 ["pointerup","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){drag=null})});
 
@@ -600,7 +605,10 @@ function jingle(delay){   // ジングルベル(サビ)をオルゴール+鈴と
     at+=n*STEP;pos+=n;
   });
 }
-var twink=null,noteStage=0;
+var twink=null,noteStage=0,demo=0,demoBase=0,DEMO_AT=.15,DEMO_T=3.14,DEMO_SEG=[[.75,0,1],[.22,1,1],[1.2,1,-1],[.22,-1,-1],[.75,-1,0]];   // demo: 0=まだ 1=振り中 2=終わり/中止（指が触れたら中止）
+function demoPos(t){   // 振りの位置 -1〜1。区間ごとに「ゆっくり加速→ゆっくり減速」(指で回した風)、端では一瞬止まる
+  for(var i=0;i<DEMO_SEG.length;i++){var g=DEMO_SEG[i];if(t<g[0]){var k=t/g[0];k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;return g[1]+(g[2]-g[1])*k}t-=g[0]}
+  return 0}
 function goalNote(st){   // ゴール後の案内: 1=曲の始まり 2=ふだん 3=曲のあと
   if(st===noteStage)return;noteStage=st;var n=$("note");
   n.textContent=st===1?FINGER+"でドームを回せるよ":st===3?"ドームを回して、家のうしろをのぞいてみてね。\n可愛いお客様が…":FINGER+"でドームを回して、いろんな角度から見られるよ";
@@ -613,7 +621,7 @@ $("again").addEventListener("click",function(){
   wake();if(master)master.disconnect();songAt=performance.now();this.hidden=true;jingle(.1);
 });
 var letters="Merry Christmas".split("").map(function(c){var e=document.createElement("span");e.textContent=c;$("merry").appendChild(e);return e});
-var LT=19.3,LGAP=.36,FIN=24.8;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
+var LT=19.3,LGAP=.36,FIN=24.8,RAB_AT=FIN-.8,RAB_GROW=1.3;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
 function kirakira(){   // 最後の輪がかかったら「シャラン」を1回
   if(!AC)return;
   twink=AC.createGain();twink.gain.value=.8;twink.connect(AC.destination);
@@ -629,7 +637,7 @@ function stopParty(){
   document.body.classList.remove("goal");$("todoor").hidden=true;noteStage=0;$("note").classList.remove("intro");
   say(sensor?"向こうに倒して、起こそう":"ドームは"+FINGER+"で傾けられるよ");
   if(twink){twink.disconnect();twink=null}
-  started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
+  demo=0;started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
   if(master){master.disconnect();master=null}
 }
@@ -638,6 +646,8 @@ function celebrate(){
   if(!started){started=performance.now();songAt=started+PRE*1000;jingle();kirakira();say("");setView(true);document.body.classList.add("goal");noteStage=0}
   var sec=(performance.now()-started)/1000;since=sec;
   party=Math.max(-1,sec-PRE);night=clamp((sec-WAIT)/DIM,0,1);   // party=曲が始まってからの秒
+  if(demo===0&&sec>=DEMO_AT){demo=drag?2:1;demoBase=tyaw}   // ゴール直後(輪がピカッと光る頃)：ドームを左右に振って「回せる」と気づかせる
+  if(demo===1){var dk=sec-DEMO_AT;if(drag||dk>DEMO_T){demo=2;if(!drag)tyaw=demoBase}else tyaw=demoBase+.7*demoPos(dk)}
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
   if(party>FIN)$("merry").classList.add("fin");
@@ -841,7 +851,8 @@ function frame(now){
   });
   gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,I);
   gl.drawArrays(gl.TRIANGLES,party>LAMP_AT?BULB+BN:BULB,BN);
-  if(done&&night>=1){gl.uniformMatrix4fv(U(mainP,"m"),false,rabbitModel(t));gl.drawArrays(gl.TRIANGLES,RAB,RABN);gl.uniformMatrix4fv(U(mainP,"m"),false,I)}
+  var rg=clamp((party-RAB_AT)/RAB_GROW,0,1);rg=rg*rg*(3-2*rg);
+  if(done&&night>=1&&rg>.001){gl.uniformMatrix4fv(U(mainP,"m"),false,rabbitGrow(t,rg));gl.drawArrays(gl.TRIANGLES,RAB,RABN);gl.uniformMatrix4fv(U(mainP,"m"),false,I)}
   var fu=(party-FLY0)/FLY;
   if(fu>0&&fu<1){gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,sleighModel(sleighAt(fu)));gl.drawArrays(gl.TRIANGLES,SL,SLEIGH)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
