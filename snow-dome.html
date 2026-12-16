@@ -26,8 +26,9 @@ button{white-space:nowrap;font:inherit;border:0;border-radius:24px;background:#2
 #tools{position:relative}
 body.goal .pump{opacity:.35}
 body.goal #view{visibility:hidden}
-#tools #todoor{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:#f2c14e;color:#222;font-weight:bold;font-size:15px;padding:9px 26px}
+#tools #todoor{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:#c9ab55;color:#241a05;font-weight:bold;font-size:15px;padding:9px 26px}
 #todoor[hidden]{display:none}
+#view{background:#c9ab55;color:#241a05}
 #view.on,#sensor.on{background:#f2c14e;color:#222}
 #note.intro{color:#fff;opacity:1;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
 @media (min-width:600px){#pumps{width:100%;max-width:420px;box-sizing:border-box;margin:0 auto}}
@@ -75,6 +76,17 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 #help div{text-align:center}
 #again{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0;border-radius:50%;z-index:2;background:rgba(42,55,102,.55);color:#ffe9a8;font-size:20px;line-height:40px;text-align:center}
 #nosound[hidden],#help[hidden],#again[hidden],#door[hidden]{display:none}
+#howbtn{position:absolute;left:14px;top:10px;width:34px;height:34px;padding:0;border-radius:50%;z-index:2;background:rgba(42,55,102,.7);color:#ffe9a8;font-size:17px;line-height:34px;text-align:center}
+#howbtn::before{content:"";position:absolute;inset:-6px}
+#guide{position:absolute;left:12px;right:12px;max-width:400px;top:54px;z-index:3;background:rgba(255,255,255,.97);color:#222;border:1px solid #c8d3e6;border-radius:16px;padding:12px 16px 10px;font-size:13px;line-height:1.65;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#guide b{font-size:15px}
+#guide ul{margin:6px 0 8px;padding-left:1.3em}
+#guide li{margin:0 0 3px}
+#guide small{display:block;color:#5a6488;font-size:11px;text-align:right;margin:0 0 6px}
+#guide div{text-align:center}
+#guide[hidden]{display:none}
+body.goal #howbtn,body.goal #guide{display:none}
+
 </style>
 </head>
 <body>
@@ -107,7 +119,7 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 </div>
 <div id="app">
 <header><button id="reset">最初から</button><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="howbtn" aria-label="遊び方" aria-expanded="false">？</button><div id="guide" role="dialog" aria-label="遊び方" hidden><b>遊び方</b><div id="guidebody" style="text-align:left"></div><small>このアプリはboonie-labがつくりました</small><div><button id="guideclose">閉じる</button></div></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
 <div id="tools"><button id="view">眺める</button><button id="todoor" hidden>とびらにもどる</button></div>
 </div>
@@ -304,6 +316,34 @@ var RAB=V.length/10;
   rod([x+.028,y+.115,z-.062],[x+.048,y+.055,z-.08],.012,red);
 })();
 var RABN=V.length/10-RAB;
+var PLATE=V.length/10,PL_Y=-.265,PL_R=1.252;
+(function(){   // 土台の正面につける真鍮のプレート(最後にペタッ)
+  var TXT="Winter 2026",PX=.0028,cvs=document.createElement("canvas"),g=cvs.getContext("2d"),F="italic bold 34px Georgia,'Times New Roman',serif";
+  g.font=F;var tw=Math.ceil(g.measureText(TXT).width)+6,th=46;cvs.width=tw;cvs.height=th;
+  g=cvs.getContext("2d");g.font=F;g.fillStyle="#000";g.textBaseline="middle";g.textAlign="center";g.fillText(TXT,tw/2,th/2+1);
+  var im=g.getImageData(0,0,tw,th).data,hw=tw*PX/2+.07,hh=.075,R=PL_R,yc=PL_Y;
+  function ang(u,r){return Math.PI/2-u/r}
+  function pt(u,y,r){var a=ang(u,r);return [Math.cos(a)*r,y,Math.sin(a)*r]}
+  function nm(u,r){var a=ang(u,r);return [Math.cos(a),0,Math.sin(a)]}
+  var brass=hex(0xe8c56e),field=hex(0xb98a38),ink=hex(0x2c1906);
+  function panel(w,h,r,col,e){var N=Math.max(4,Math.ceil(w*2/.05));
+    for(var i=0;i<N;i++){var u0=-w+2*w*i/N,u1=-w+2*w*(i+1)/N,a=pt(u0,yc-h,r),b=pt(u1,yc-h,r),c=pt(u1,yc+h,r),d=pt(u0,yc+h,r),n0=nm(u0,r),n1=nm(u1,r);
+      put(a,n0,col,e);put(b,n1,col,e);put(c,n1,col,e);put(a,n0,col,e);put(c,n1,col,e);put(d,n0,col,e)}}
+  var Ri=R-.03;   // 厚み(土台の壁に埋まる側)
+  panel(hw,hh,R,brass,.35);
+  for(var k=0;k<2;k++){var y=yc+(k?hh:-hh),nn=[0,k?1:-1,0],N2=Math.max(4,Math.ceil(hw*2/.05));
+    for(var i=0;i<N2;i++){var u0=-hw+2*hw*i/N2,u1=-hw+2*hw*(i+1)/N2;
+      quad(pt(u0,y,Ri),pt(u1,y,Ri),pt(u1,y,R),pt(u0,y,R),brass,.35)}}
+  [-1,1].forEach(function(sd){var u=sd*hw,a=ang(u,R),T=[Math.sin(a)*sd,0,-Math.cos(a)*sd],A=pt(u,yc-hh,Ri),B=pt(u,yc-hh,R),C=pt(u,yc+hh,R),D=pt(u,yc+hh,Ri);
+    [[A,B,C],[A,C,D]].forEach(function(t){put(t[0],T,brass,.35);put(t[1],T,brass,.35);put(t[2],T,brass,.35)})});
+  panel(hw-.012,hh-.012,R+.002,field,.3);
+  for(var py=0;py<th;py++)for(var px=0;px<tw;px++){var al=im[(py*tw+px)*4+3];if(al<28)continue;
+    var kk=al/255,col=[field[0]+(ink[0]-field[0])*kk,field[1]+(ink[1]-field[1])*kk,field[2]+(ink[2]-field[2])*kk],
+        u=(px+.5-tw/2)*PX,y=yc-(py+.5-th/2)*PX,r=R+.005,h2=PX/2+.0002,n=nm(u,r);
+    var a=pt(u-h2,y-h2,r),b=pt(u+h2,y-h2,r),c=pt(u+h2,y+h2,r),d=pt(u-h2,y+h2,r);
+    put(a,n,col,.2);put(b,n,col,.2);put(c,n,col,.2);put(a,n,col,.2);put(c,n,col,.2);put(d,n,col,.2)}
+})();
+var PLATEN=V.length/10-PLATE;
 function rabbitGrow(t,g){   // g=0〜1。うさぎの足もとを動かさずに大きさだけ変える
   var m=rabbitModel(t);if(g>=1)return m;
   var Fx=.05,Fy=ground(.05,-.47),Fz=-.47,i,r,o=new Float32Array(m);
@@ -542,6 +582,10 @@ function setView(v){
   tpit=.36;if(!v){tyaw=Math.round(yaw/(Math.PI*2))*Math.PI*2}
 }
 $("view").addEventListener("click",function(){setView(!viewing)});
+$("guidebody").innerHTML="<ul><li>左右の「ポコッ」を押すと、気泡でリースが浮くよ</li><li>ドームを"+FINGER+"で傾けて、光っている場所（ツリー・トナカイの後ろの街灯・雪だるま）に、8つのリースをかけてね</li><li>赤白の大きなリースは、雪だるまにだけかけられるよ</li><li>「眺める」を押すと、ドームを"+FINGER+"で回して、いろんな角度から見られるよ</li><li>スマホでもパソコンでも遊べるよ。スマホは「端末の傾きを使う」をオンにすると、より本物っぽく遊べるよ</li></ul>";
+function showGuide(v){$("guide").hidden=!v;$("howbtn").setAttribute("aria-expanded",v?"true":"false")}
+$("howbtn").addEventListener("click",function(){showGuide($("guide").hidden)});
+$("guideclose").addEventListener("click",function(){showGuide(false)});
 $("reset").addEventListener("click",function(){setView(false);reset()});
 function aim(e){if(viewing){tyaw-=(e.clientX-drag.x)*.01;tpit=clamp(tpit+(e.clientY-drag.y)*.007,.05,1.45);drag={x:e.clientX,y:e.clientY};return}
   finger={x:clamp((e.clientX-drag.x)/90,-1,1),z:clamp((e.clientY-drag.y)/70,-.8,.8)}}
@@ -621,7 +665,7 @@ $("again").addEventListener("click",function(){
   wake();if(master)master.disconnect();songAt=performance.now();this.hidden=true;jingle(.1);
 });
 var letters="Merry Christmas".split("").map(function(c){var e=document.createElement("span");e.textContent=c;$("merry").appendChild(e);return e});
-var LT=19.3,LGAP=.36,FIN=24.8,RAB_AT=FIN-.8,RAB_GROW=1.3;   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
+var LT=19.3,LGAP=.36,FIN=24.8,RAB_AT=FIN-.8,RAB_GROW=1.3,PLATE_AT=FIN+.4,PL_DUR=.9;   // PL_DUR: プレートが貼りつくまでの秒   // 文字: 最後のフレーズ(ファファファ…)から / しめ: 出そろった後
 function kirakira(){   // 最後の輪がかかったら「シャラン」を1回
   if(!AC)return;
   twink=AC.createGain();twink.gain.value=.8;twink.connect(AC.destination);
@@ -770,9 +814,8 @@ function openDoor(){
   if(opened)return;opened=true;
   bells([[.1,.6],[1,.35],[1.9,.16]]);
   $("door").classList.add("open");
-  setTimeout(function(){reset();setView(true);intro=true;$("view").textContent="遊ぶ";$("note").classList.add("intro");$("door").classList.add("gone");$("app").inert=false},2300);
+  setTimeout(function(){reset();setView(false);showGuide(false);$("door").classList.add("gone");$("app").inert=false},2300);
   setTimeout(function(){$("door").hidden=true},3400);
-  setTimeout(function(){if(intro)$("view").classList.add("breathe")},3300);   // 開ききったら「遊ぶ」が呼吸するように光る(押すまで)
 }
 function press(el,fn){
   el.addEventListener("click",fn);
@@ -785,7 +828,7 @@ window.addEventListener("keydown",function(e){   // PC: ← → でポコッ
   var b=$(side<0?"pl":"pr");hush();pump(side);b.classList.add("on");setTimeout(function(){b.classList.remove("on")},150);
 });
 press($("bell"),ringBell);press($("leaf"),openDoor);
-["pl","pr","c","sensor","view","reset"].forEach(function(i){   // 遊び始めたら無音に
+["pl","pr","c","sensor","view","reset","howbtn"].forEach(function(i){   // 遊び始めたら無音に
   $(i).addEventListener("pointerdown",hush);$(i).addEventListener("click",hush);
 });
 $("nosound").addEventListener("click",function(){$("tips").hidden=true;$("help").hidden=false});
@@ -853,6 +896,9 @@ function frame(now){
   gl.drawArrays(gl.TRIANGLES,party>LAMP_AT?BULB+BN:BULB,BN);
   var rg=clamp((party-RAB_AT)/RAB_GROW,0,1);rg=rg*rg*(3-2*rg);
   if(done&&night>=1&&rg>.001){gl.uniformMatrix4fv(U(mainP,"m"),false,rabbitGrow(t,rg));gl.drawArrays(gl.TRIANGLES,RAB,RABN);gl.uniformMatrix4fv(U(mainP,"m"),false,I)}
+  var pk=done&&party>PLATE_AT?clamp((party-PLATE_AT)/PL_DUR,0,1):-1;
+  if(pk>=0){var ps=1+.45*(1-pk*pk),po=.55*(1-pk*pk);   // だんだん速くなって、ペタッ
+    gl.uniformMatrix4fv(U(mainP,"m"),false,new Float32Array([ps,0,0,0, 0,ps,0,0, 0,0,ps,0, 0,PL_Y*(1-ps),PL_R*(1-ps)+po,1]));gl.drawArrays(gl.TRIANGLES,PLATE,PLATEN);gl.uniformMatrix4fv(U(mainP,"m"),false,I)}
   var fu=(party-FLY0)/FLY;
   if(fu>0&&fu<1){gl.uniform3f(U(mainP,"tint"),1,1,1);gl.uniformMatrix4fv(U(mainP,"m"),false,sleighModel(sleighAt(fu)));gl.drawArrays(gl.TRIANGLES,SL,SLEIGH)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
