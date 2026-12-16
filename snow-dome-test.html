@@ -75,6 +75,18 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 #help div{text-align:center}
 #again{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0;border-radius:50%;z-index:2;background:rgba(42,55,102,.55);color:#ffe9a8;font-size:20px;line-height:40px;text-align:center}
 #nosound[hidden],#help[hidden],#again[hidden],#door[hidden]{display:none}
+#howbtn{position:absolute;left:14px;top:10px;width:34px;height:34px;padding:0;border-radius:50%;z-index:2;background:rgba(42,55,102,.7);color:#ffe9a8;font-size:17px;line-height:34px;text-align:center}
+#howbtn::before{content:"";position:absolute;inset:-6px}
+#guide{position:absolute;left:12px;right:12px;max-width:400px;top:54px;z-index:3;background:rgba(255,255,255,.97);color:#222;border:1px solid #c8d3e6;border-radius:16px;padding:12px 16px 10px;font-size:13px;line-height:1.65;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#guide b{font-size:15px}
+#guide ul{margin:6px 0 8px;padding-left:1.3em}
+#guide li{margin:0 0 3px}
+#guide small{display:block;color:#5a6488;font-size:11px;text-align:right;margin:0 0 6px}
+#guide div{text-align:center}
+#guide[hidden]{display:none}
+body.goal #howbtn,body.goal #guide{display:none}
+#winter{position:absolute;left:0;right:0;top:calc(9% + min(34px,9vw)*1.45);text-align:center;font:italic 15px Georgia,serif;font-size:min(15px,4.2vw);letter-spacing:.14em;color:#ffe9a8;text-shadow:0 0 10px #f2a93b,0 2px 3px #000;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+#winter.on{opacity:1}
 </style>
 </head>
 <body>
@@ -107,7 +119,7 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 </div>
 <div id="app">
 <header><button id="reset">最初から</button><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><div id="winter">Winter 2026</div><button id="howbtn" aria-label="遊び方" aria-expanded="false">？</button><div id="guide" role="dialog" aria-label="遊び方" hidden><b>遊び方</b><div id="guidebody" style="text-align:left"></div><small>このアプリはboonie-labがつくりました</small><div><button id="guideclose">閉じる</button></div></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
 <div id="tools"><button id="view">眺める</button><button id="todoor" hidden>とびらにもどる</button></div>
 </div>
@@ -542,6 +554,10 @@ function setView(v){
   tpit=.36;if(!v){tyaw=Math.round(yaw/(Math.PI*2))*Math.PI*2}
 }
 $("view").addEventListener("click",function(){setView(!viewing)});
+$("guidebody").innerHTML="<ul><li>左右の「ポコッ」を押すと、気泡でリースが浮くよ</li><li>ドームを"+FINGER+"で傾けて、光っている場所（ツリー・トナカイの後ろの街灯・雪だるま）に、8つのリースをかけてね</li><li>赤白の大きなリースは、雪だるまにだけかけられるよ</li><li>「眺める」を押すと、ドームを"+FINGER+"で回して、いろんな角度から見られるよ</li><li>スマホは「端末の傾きを使う」をオンにすると、より本物っぽく遊べるよ</li></ul>";
+function showGuide(v){$("guide").hidden=!v;$("howbtn").setAttribute("aria-expanded",v?"true":"false")}
+$("howbtn").addEventListener("click",function(){showGuide($("guide").hidden)});
+$("guideclose").addEventListener("click",function(){showGuide(false)});
 $("reset").addEventListener("click",function(){setView(false);reset()});
 function aim(e){if(viewing){tyaw-=(e.clientX-drag.x)*.01;tpit=clamp(tpit+(e.clientY-drag.y)*.007,.05,1.45);drag={x:e.clientX,y:e.clientY};return}
   finger={x:clamp((e.clientX-drag.x)/90,-1,1),z:clamp((e.clientY-drag.y)/70,-.8,.8)}}
@@ -637,7 +653,7 @@ function stopParty(){
   document.body.classList.remove("goal");$("todoor").hidden=true;noteStage=0;$("note").classList.remove("intro");
   say(sensor?"向こうに倒して、起こそう":"ドームは"+FINGER+"で傾けられるよ");
   if(twink){twink.disconnect();twink=null}
-  demo=0;started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
+  demo=0;started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");$("winter").classList.remove("on");
   letters.forEach(function(e){e.classList.remove("on")});
   if(master){master.disconnect();master=null}
 }
@@ -650,7 +666,7 @@ function celebrate(){
   if(demo===1){var dk=sec-DEMO_AT;if(drag||dk>DEMO_T){demo=2;if(!drag)tyaw=demoBase}else tyaw=demoBase+.7*demoPos(dk)}
   $("bg").style.filter="brightness("+(1-.5*night).toFixed(2)+")";
   var n=0;letters.forEach(function(e){if(e.textContent===" ")return;if(party>LT+n*LGAP)e.classList.add("on");n++});
-  if(party>FIN)$("merry").classList.add("fin");
+  if(party>FIN){$("merry").classList.add("fin");$("winter").classList.add("on")}
   goalNote(party>FIN+2?3:party>6?2:1);
   $("again").hidden=!(party>FIN+2&&performance.now()-songAt>(FIN+2)*1000);
   $("todoor").hidden=$("again").hidden;   // 曲が終わったら出す(もう一度鳴らす間は隠す)
@@ -770,9 +786,8 @@ function openDoor(){
   if(opened)return;opened=true;
   bells([[.1,.6],[1,.35],[1.9,.16]]);
   $("door").classList.add("open");
-  setTimeout(function(){reset();setView(true);intro=true;$("view").textContent="遊ぶ";$("note").classList.add("intro");$("door").classList.add("gone");$("app").inert=false},2300);
+  setTimeout(function(){reset();setView(false);showGuide(false);$("door").classList.add("gone");$("app").inert=false},2300);
   setTimeout(function(){$("door").hidden=true},3400);
-  setTimeout(function(){if(intro)$("view").classList.add("breathe")},3300);   // 開ききったら「遊ぶ」が呼吸するように光る(押すまで)
 }
 function press(el,fn){
   el.addEventListener("click",fn);
@@ -785,7 +800,7 @@ window.addEventListener("keydown",function(e){   // PC: ← → でポコッ
   var b=$(side<0?"pl":"pr");hush();pump(side);b.classList.add("on");setTimeout(function(){b.classList.remove("on")},150);
 });
 press($("bell"),ringBell);press($("leaf"),openDoor);
-["pl","pr","c","sensor","view","reset"].forEach(function(i){   // 遊び始めたら無音に
+["pl","pr","c","sensor","view","reset","howbtn"].forEach(function(i){   // 遊び始めたら無音に
   $(i).addEventListener("pointerdown",hush);$(i).addEventListener("click",hush);
 });
 $("nosound").addEventListener("click",function(){$("tips").hidden=true;$("help").hidden=false});
