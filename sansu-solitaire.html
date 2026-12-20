@@ -22,8 +22,8 @@
     --hi: #ffb703;
     --warn: #ff6a55;
     --ok: #5ad1a0;
-    --back: #323f92;
-    --back-2: #4a57b8;
+    --back: #6272e0;
+    --back-2: #a3afff;
     --muted: #8ba4b4;
     --text: #e8f0f5;
     --font-ui: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', system-ui, sans-serif;
@@ -118,10 +118,14 @@
   .ans.soft { color: var(--ans-soft); }
   .card.strip { padding-top: calc(var(--cw) * .06); text-align: center; font: 700 calc(var(--cw) * .26 * var(--tz))/1 var(--font-num); color: var(--ink); white-space: nowrap; }
   .card.back {
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 0 0 1px rgba(8,16,22,.7);
     background-color: var(--back);
     background-image: repeating-linear-gradient(45deg, var(--back-2) 0 2px, transparent 2px 8px), repeating-linear-gradient(-45deg, var(--back-2) 0 2px, transparent 2px 8px);
   }
   .card.sel { box-shadow: 0 0 0 3px var(--hi), 0 2px 0 rgba(0,0,0,.4); }
+  .z-new .card.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 6px var(--hi), 0 8px 14px rgba(0,0,0,.55); }
+  .z-new .card.full.sel { transform: translateY(-3px) scale(1.04); }
+  .z-new .card.strip.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--hi); }
   .card.parent { background: #efe7ff; }
   .card.parent .pk { position: absolute; left: calc(var(--cw) * .08); top: calc(var(--cw) * .05); font: 700 calc(var(--cw) * .2 * var(--tz))/1 var(--font-num); color: #6a3fd0; font-variant-numeric: tabular-nums; }
   .pstar { height: calc(var(--cw) * .74); display: grid; place-items: center; }
@@ -142,7 +146,7 @@
   .pile.empty, .slot.empty, .col.empty { border: 2px dashed #34546a; box-sizing: border-box; }
   .pile .cnt { position: absolute; inset: 0; display: grid; place-items: center; font: 700 calc(var(--cw) * .42 * var(--tz))/1 var(--font-num); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
   .pile svg { position: absolute; left: 50%; top: 50%; width: 46%; transform: translate(-50%, -50%); fill: var(--muted); }
-  .pile.stock .card.back { box-shadow: 2px 2px 0 var(--back-2), 4px 4px 0 #1f2766, 0 0 0 1px rgba(8,16,22,.35); }
+  .pile.stock .card.back { box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 2px 2px 0 var(--back-2), 4px 4px 0 #4453b5, 0 0 0 1px rgba(8,16,22,.5); }
 
   /* 親枠 */
   .fs { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -157,16 +161,37 @@
   .slot .ans { color: #6a3fd0; }
 
   .tgt { outline: 2px dashed var(--hi); outline-offset: 2px; }
+  .z-new .tgt { outline: 4px solid var(--ok); outline-offset: 2px; background-color: rgba(90,209,160,.16); animation: tgtpulse 1.1s ease-in-out infinite; }
+  .z-new .tgt.over { outline-color: #fff; background-color: rgba(90,209,160,.4); }
+  .z-new .tgt.hint-t { outline: 4px solid var(--hi); background-color: rgba(255,183,3,.16); animation: pulse 1s ease-in-out infinite; }
+  @keyframes tgtpulse { 0%, 100% { outline-color: var(--ok); } 50% { outline-color: #b8f5dc; } }
   .hint-s .card, .hint-t { animation: pulse 1s ease-in-out infinite; }
   @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 2px var(--hi); } 50% { box-shadow: 0 0 0 6px rgba(255,183,3,.45); } }
   .hint-t { outline: 2px solid var(--hi); outline-offset: 2px; }
   .shake { animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   @media (prefers-reduced-motion: reduce) {
-    .hint-s .card, .hint-t, .shake { animation: none; }
+    .hint-s .card, .hint-t, .shake, .tgt, .z-new .tgt, .z-new .tgt.hint-t { animation: none; }
     .hint-s .card { box-shadow: 0 0 0 4px var(--hi); }
     .meter i { transition: none; }
   }
+
+  /* やさしいコース（5列）：数字を大きくする。式を大きく、答えの欄を少し小さく */
+  .c-easy .app { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  .z-easy .card.full { padding: calc(var(--cw) * .045) calc(var(--cw) * .08); }
+  .z-easy .eq { font-size: calc(var(--cw) * .44 * var(--tz)); line-height: 1; }
+  .z-easy .rule { margin: calc(var(--cw) * .03) 0; }
+  .z-easy .ans { font-size: calc(var(--cw) * .34 * var(--tz)); min-height: calc(var(--cw) * .3); }
+  .z-easy .card.strip { font-size: calc(var(--cw) * .31 * var(--tz)); }
+  .z-easy .card.parent .pk { font-size: calc(var(--cw) * .24 * var(--tz)); }
+  .z-easy .pile .cnt { font-size: calc(var(--cw) * .5 * var(--tz)); }
+
+  /* ドラッグ&ドロップ */
+  .board, .board * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+  .col:not(.empty), .pile.waste:not(.empty) { touch-action: none; }
+  .drag-ghost { position: fixed; z-index: 1000; pointer-events: none; margin: 0; filter: drop-shadow(0 10px 12px rgba(0,0,0,.6)); transform: scale(1.06); transform-origin: 0 0; }
+  .drag-ghost .card { position: absolute; left: 0; right: 0; }
+  .drag-src .card:not(.back) { opacity: .3; }
 
   /* 操作ボタン */
   .foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding-top: 16px; padding-bottom: 6px; margin-top: 10px; background: linear-gradient(to bottom, transparent, var(--bg) 40%); }
@@ -943,7 +968,10 @@ if (typeof module !== 'undefined') {
   function render() {
     if (!S) return;
     var board = $('board');
-    var nc = Math.max(S.cols.length, S.fnd.length), gap = cfgNow().big ? 10 : GAP;
+    document.body.classList.toggle('c-easy', COURSE === 'easy');
+    board.classList.toggle('z-easy', COURSE === 'easy');
+    board.classList.toggle('z-new', COURSE === 'easy' || COURSE === 'gentle');
+    var nc = Math.max(S.cols.length, S.fnd.length), gap = cfgNow().big ? 10 : COURSE === 'easy' ? 4 : GAP;
     var cw = ((board.clientWidth || 358) - (nc - 1) * gap) / nc;
     board.style.setProperty('--cw', cw.toFixed(2) + 'px');
     board.style.setProperty('--nc', nc);
@@ -1239,6 +1267,103 @@ if (typeof module !== 'undefined') {
     } catch (e) { st(PERSIST); }
     $('backup').hidden = false;
   }
+
+  /* ---------- ドラッグ&ドロップ（タップ式はそのまま残す） ---------- */
+  var DR = null, dragJustEnded = 0;
+  function dragSrcOf(el) {
+    if (!el || over || !S) return null;
+    var a = el.getAttribute('data-a'), p = a.split(':'), n = +p[1];
+    if (p[0] === 'waste') return S.waste.length ? { a: a, sel: { k: 'waste' } } : null;
+    if (p[0] === 'col') return S.cols[n] && S.cols[n].up.length ? { a: a, sel: { k: 'col', i: n } } : null;
+    return null;
+  }
+  function dragStart() {
+    var d = DR;
+    sel = d.src.sel; hint = null; render();
+    var el = $('board').querySelector('[data-a="' + d.src.a + '"]');
+    if (!el) { DR = null; return; }
+    var cards = [].slice.call(el.children).filter(function (c) { return c.classList.contains('card') && !c.classList.contains('back'); });
+    if (!cards.length) { DR = null; return; }
+    var r0 = cards[0].getBoundingClientRect(), w = r0.width, base = parseFloat(cards[0].style.top) || 0;
+    var g = document.createElement('div');
+    g.className = 'drag-ghost'; g.style.width = w + 'px';
+    cards.forEach(function (c) {
+      var k = c.cloneNode(true);
+      k.classList.remove('sel');
+      if (k.style.top) k.style.top = ((parseFloat(k.style.top) || 0) - base) + 'px';
+      g.appendChild(k);
+    });
+    var last = cards[cards.length - 1].getBoundingClientRect();
+    g.style.height = (last.bottom - r0.top) + 'px';
+    $('board').appendChild(g); /* 盤面の中に置いて、カードの大きさ（--cw）や文字サイズの設定をそのまま使う */
+    d.g = g; d.gx = d.sx - r0.left; d.gy = d.sy - r0.top; d.el = el;
+    el.classList.add('drag-src');
+    d.on = true; sfx('flip', 40);
+    dragMove(d.x, d.y);
+  }
+  /* 持ち上げたカードが一番多く重なっている「列・親枠」を返す（置けるかどうかは見ない。ヒントにならないように） */
+  function dragTarget() {
+    var d = DR, g = d && d.g; if (!g) return null;
+    var gr = g.getBoundingClientRect(), best = null, bestA = 0, gA = gr.width * gr.height;
+    var list = $('board').querySelectorAll('[data-a^="col:"], [data-a^="fnd:"]');
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i]; if (e.getAttribute('data-a') === d.src.a) continue;
+      var r = e.getBoundingClientRect();
+      var w = Math.min(gr.right, r.right) - Math.max(gr.left, r.left), h = Math.min(gr.bottom, r.bottom) - Math.max(gr.top, r.top);
+      if (w > 0 && h > 0 && w * h > bestA) { bestA = w * h; best = e; }
+    }
+    return bestA >= gA * 0.2 ? best : null;
+  }
+  function dragMove(x, y) {
+    var d = DR; if (!d || !d.g) return;
+    d.g.style.left = (x - d.gx) + 'px'; d.g.style.top = (y - d.gy) + 'px';
+    var tg = dragTarget();
+    var cur = $('board').querySelector('.tgt.over');
+    if (cur && cur !== tg) cur.classList.remove('over');
+    if (tg && tg.classList.contains('tgt')) tg.classList.add('over');
+  }
+  function dragEnd(x, y, cancel) {
+    var d = DR; DR = null;
+    document.removeEventListener('pointermove', onDragMove, true);
+    document.removeEventListener('pointerup', onDragUp, true);
+    document.removeEventListener('pointercancel', onDragCancel, true);
+    if (!d || !d.on) return;
+    dragJustEnded = Date.now();
+    DR = d; var tg = cancel ? null : dragTarget(); DR = null;
+    if (d.g && d.g.parentNode) d.g.parentNode.removeChild(d.g);
+    if (!tg) { sel = null; render(); return; }
+    var a = tg.getAttribute('data-a'), p = a.split(':'), n = +p[1];
+    var mv = findMove(p[0] === 'fnd' ? 'F' : 'C', n);
+    if (mv) { doMove(mv); return; }
+    miss(a);
+  }
+  function onDragMove(e) {
+    var d = DR; if (!d || e.pointerId !== d.id) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (!d.on) {
+      if (Math.abs(d.x - d.sx) + Math.abs(d.y - d.sy) < 10) return;
+      dragStart();
+      if (!DR) return;
+    }
+    e.preventDefault(); dragMove(d.x, d.y);
+  }
+  function onDragUp(e) { if (DR && e.pointerId === DR.id) dragEnd(e.clientX, e.clientY, false); }
+  function onDragCancel(e) { if (DR && e.pointerId === DR.id) dragEnd(e.clientX, e.clientY, true); }
+  $('board').addEventListener('pointerdown', function (e) {
+    if (DR || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var el = e.target.closest ? e.target.closest('[data-a]') : null, src = dragSrcOf(el);
+    if (!src) return;
+    DR = { id: e.pointerId, src: src, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, on: false };
+    document.addEventListener('pointermove', onDragMove, true);
+    document.addEventListener('pointerup', onDragUp, true);
+    document.addEventListener('pointercancel', onDragCancel, true);
+  });
+  $('board').addEventListener('selectstart', function (e) { e.preventDefault(); });
+  $('board').addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  /* ドラッグのあとに出るタップ（click）は無視する */
+  $('board').addEventListener('click', function (e) {
+    if (Date.now() - dragJustEnded < 450) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
 
   /* ---------- イベント ---------- */
   $('board').addEventListener('click', function (e) {
