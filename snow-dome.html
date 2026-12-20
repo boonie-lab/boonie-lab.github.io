@@ -69,6 +69,8 @@ header.all #count{flex:1;text-align:center;margin-right:72px;font-size:17px;font
 #knobglow.on{animation:knob 1.2s ease-in-out infinite}
 @keyframes knob{0%,100%{opacity:.1}50%{opacity:.75}}
 #tip{position:absolute;left:50%;top:6px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#222;border-radius:16px;padding:7px 14px;font-size:13px;z-index:2;pointer-events:none}
+#lang{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;z-index:3;background:rgba(255,255,255,.18);color:#fff;font-size:13px;padding:7px 12px;border-radius:14px}
+#door.open #lang{display:none}
 #tip[hidden],#tips[hidden],#hometip[hidden]{display:none}
 #help{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#fff;color:#222;border:1px solid #c8d3e6;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6}
 #help ol{margin:0 0 8px;padding-left:1.4em}
@@ -114,21 +116,54 @@ body.goal #howbtn,body.goal #guide{display:none}
 <text id="say1" x="150" y="30" text-anchor="middle" fill="#fff" font-size="17"></text>
 <text id="say2" x="150" y="54" text-anchor="middle" fill="#fff" font-size="17">鈴を鳴らしてみてね</text>
 </svg>
-<div id="tips"><p id="osusume"><b>マナーモード オフ・<wbr>画面の回転をロック</b><br>で遊んでね</p><p id="hometip" hidden>ブラウザで開くのがおすすめだよ</p><button id="nosound">音が聞こえないときは ▸</button></div>
-<div id="help" role="dialog" aria-label="音が聞こえないとき" hidden><ol><li>マナーモードを解除してね</li><li>音量を上げて、もう一度鈴を鳴らしてね</li><li>ホーム画面のアイコンから開いた人は、ブラウザで開いてみてね</li></ol><p>それでも聞こえなかったら、ゲームをつくった人に教えてね 🔔<br>（聞こえなくても遊べるよ）</p><p style="font-size:12px;color:#555">画面の回転ロックは、コントロールセンターの「画面縦向きのロック」をオンにしてね</p><div><button id="helpclose">とじる</button></div></div>
+<button id="lang"></button><div id="tips"><p id="osusume"><b>マナーモード オフ・<wbr>画面の回転をロック</b><br>で遊んでね</p><p id="hometip" hidden>ブラウザで開くのがおすすめだよ</p><button id="nosound">音が聞こえないときは ▸</button></div>
+<div id="help" role="dialog" aria-label="音が聞こえないとき" hidden><ol id="helpol"><li>マナーモードを解除してね</li><li>音量を上げて、もう一度鈴を鳴らしてね</li><li>ホーム画面のアイコンから開いた人は、ブラウザで開いてみてね</li></ol><p id="helpp">それでも聞こえなかったら、ゲームをつくった人に教えてね 🔔<br>（聞こえなくても遊べるよ）</p><p id="helpsm" style="font-size:12px;color:#555">画面の回転ロックは、コントロールセンターの「画面縦向きのロック」をオンにしてね</p><div><button id="helpclose">とじる</button></div></div>
 </div>
 <div id="app">
 <header><button id="reset">最初から</button><span id="count"></span><button id="sensor">端末の傾きを使う</button></header>
-<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="howbtn" aria-label="遊び方" aria-expanded="false">？</button><div id="guide" role="dialog" aria-label="遊び方" hidden><b>遊び方</b><div id="guidebody" style="text-align:left"></div><small>このアプリはboonie-labがつくりました</small><div><button id="guideclose">閉じる</button></div></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="tip" role="status" hidden>しましまは、別の場所みたい…</div><div id="merry" aria-label="Merry Christmas"></div><button id="howbtn" aria-label="遊び方" aria-expanded="false">？</button><div id="guide" role="dialog" aria-label="遊び方" hidden><b id="guidetitle">遊び方</b><div id="guidebody" style="text-align:left"></div><small id="guideby">このアプリはboonie-labがつくりました</small><div><button id="guideclose">閉じる</button></div></div><button id="again" aria-label="もう一度鳴らす" hidden>♪</button><button id="demo" hidden>演出を見る</button><span id="note">ドームは指で傾けられるよ</span></div>
 <div id="pumps"><button class="pump" id="pl">◀ ポコッ</button><button class="pump" id="pr">ポコッ ▶</button></div>
 <div id="tools"><button id="view">眺める</button><button id="todoor" hidden>とびらにもどる</button></div>
 </div>
 <script>
 (function(){
 "use strict";
+
+// ---------- 言葉(日本語/English) ----------
+var STR={
+ja:{title:'スノードーム輪投げ 3D',appTitle:'スノードーム',leaf:'扉を開ける',bell:'鈴を鳴らす',say2:'鈴を鳴らしてみてね',heard1:'聞こえた？',heard2:'扉をタップしてね',
+ osu:'<b>マナーモード オフ・<wbr>画面の回転をロック</b><br>で遊んでね',osuA:'<b>マナーモード オフ・<wbr>画面の回転をロック</b><br>で遊んでね',
+ home:'ブラウザで開くのがおすすめだよ',nosound:'音が聞こえないときは ▸',helpAria:'音が聞こえないとき',
+ helpOl:'<li>マナーモードを解除してね</li><li>音量を上げて、もう一度鈴を鳴らしてね</li><li>ホーム画面のアイコンから開いた人は、ブラウザで開いてみてね</li>',
+ helpOlA:'<li>マナーモードを解除してね</li><li>音量を上げて、もう一度鈴を鳴らしてね</li><li>ホーム画面のアイコンから開いた人は、ブラウザで開いてみてね</li>',
+ helpP:'それでも聞こえなかったら、ゲームをつくった人に教えてね 🔔<br>（聞こえなくても遊べるよ）',
+ helpSm:'画面の回転ロックは、コントロールセンターの「画面縦向きのロック」をオンにしてね',helpSmA:'画面の回転ロックは、コントロールセンターの「画面縦向きのロック」をオンにしてね',
+ close:'とじる',close2:'閉じる',reset:'最初から',count:'リース',allDone:'ぜんぶそろったね',sensor:'端末の傾きを使う',sensorOn:'傾き：オン（切る）',noTilt:'ここでは傾きが使えません',
+ tip:'しましまは、別の場所みたい…',howAria:'遊び方',guideBy:'このアプリはboonie-labがつくりました',again:'もう一度鳴らす',demo:'演出を見る',
+ tilt:'ドームは{f}で傾けられるよ',tiltaway:'向こうに倒して、起こそう',viewNote:'{f}でドームを回して、いろんな角度から見られるよ',
+ g1:'{f}でドームを回せるよ',g3:'ドームを回して、家のうしろをのぞいてみてね。\n可愛いお客様が…',no3d:'この端末では3D表示が使えません',
+ pl:'◀ ポコッ',pr:'ポコッ ▶',view:'眺める',back:'遊ぶに戻る',todoor:'とびらにもどる',langBtn:'English',finger:'指',mouse:'マウス',
+ guideBody:'<ul><li>左右の「ポコッ」を押すと、気泡でリースが浮くよ</li><li>ドームを{f}で傾けて、光っている場所（ツリー・トナカイの後ろの街灯・雪だるま）に、8つのリースをかけてね</li><li>赤白の大きなリースは、雪だるまにだけかけられるよ</li><li>「眺める」を押すと、ドームを{f}で回して、いろんな角度から見られるよ</li><li>スマホでもパソコンでも遊べるよ。スマホは「端末の傾きを使う」をオンにすると、より本物っぽく遊べるよ</li></ul>'},
+en:{title:'Snow Globe Ring Toss 3D',appTitle:'Snow Globe',leaf:'Open the door',bell:'Ring the bell',say2:'Ring the bell!',heard1:'Did you hear it?',heard2:'Tap the door!',
+ osu:'Play with <b>silent mode off<wbr> &amp; rotation lock on</b>',osuA:'Play with <b>volume up<wbr> &amp; auto-rotate off</b>',
+ home:'Opening this in your browser works best',nosound:'No sound? ▸',helpAria:'No sound',
+ helpOl:'<li>Turn off silent mode</li><li>Turn up the volume and ring the bell again</li><li>If you opened this from a Home Screen icon, try your browser instead</li>',
+ helpOlA:'<li>Turn up the media volume</li><li>Ring the bell again</li><li>Still silent? Try opening this in Chrome</li>',
+ helpP:'Still no sound? Let the person who made this know 🔔<br>(You can play without sound too)',
+ helpSm:'To lock rotation, open Control Center and turn on Portrait Orientation Lock',helpSmA:'To lock rotation, swipe down for Quick Settings and turn off Auto-rotate',
+ close:'Close',close2:'Close',reset:'Restart',count:'Wreaths',allDone:'All wreaths hung!',sensor:'Use device tilt',sensorOn:'Tilt: on (turn off)',noTilt:'Tilt isn\u2019t available here',
+ tip:'The striped ones go somewhere else\u2026',howAria:'How to play',guideBy:'Made by boonie-lab',again:'Play the song again',demo:'Watch the finale',
+ tilt:'Tilt the dome with your {f}',tiltaway:'Tip it away from you, then stand it up',viewNote:'Spin the dome with your {f} to look from every angle',
+ g1:'You can spin the dome with your {f}!',g3:'Spin the dome and peek behind the house.\nA cute visitor is waiting\u2026',no3d:'3D isn\u2019t supported on this device',
+ pl:'\u25c0 Bloop!',pr:'Bloop! \u25b6',view:'Look around',back:'Back to play',todoor:'Back to the door',langBtn:'\u65e5\u672c\u8a9e',finger:'finger',mouse:'mouse',
+ guideBody:'<ul><li>Tap the left and right \u201cBloop!\u201d buttons to float the wreaths up on bubbles.</li><li>Tilt the dome with your {f} and hang all 8 wreaths on the glowing spots (the tree, the lamp behind the reindeer, and the snowman).</li><li>The big red-and-white wreaths only go on the snowman.</li><li>Tap \u201cLook around\u201d to spin the dome with your {f} and see it from every angle.</li><li>Works on phones and computers. On a phone, turn on \u201cUse device tilt\u201d (top right) for a more realistic feel.</li></ul>'}
+};
+var LANG=(function(){var q=/[?&]lang=(en|ja)/.exec(location.search);if(q)return q[1];try{var v=localStorage.getItem("snowdomeLang");if(v==="en"||v==="ja")return v}catch(e){}return /^en/i.test(navigator.language||"")?"en":"ja"})();
+var ANDROID=/Android/i.test(navigator.userAgent||""),MOUSE=!!(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches),lastHeard=false;
+function T(k){var S=STR[LANG],v=S[k];return typeof v==="string"?v.replace(/\{f\}/g,MOUSE?S.mouse:S.finger):v}
 var cv=document.getElementById("c");
 var gl=cv.getContext("webgl",{antialias:true,premultipliedAlpha:true});
-if(!gl){document.getElementById("note").textContent="この端末では3D表示が使えません";return}
+if(!gl){document.getElementById("note").textContent=T("no3d");return}
 
 // ---------- 形づくり ----------
 var V=[];  // pos3, normal3, color3, glow1
@@ -413,7 +448,6 @@ function off(){for(var i=0;i<4;i++)gl.disableVertexAttribArray(i)}
 function U(p,n){return gl.getUniformLocation(p,n)}
 
 var $=function(i){return document.getElementById(i)};
-var FINGER=window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches?"マウス":"指";
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 function rr(a,b){return a+Math.random()*(b-a)}
 var ty=ground(-.5,.02),dy=ground(.52,.36),sy=ground(-.18,.55);
@@ -426,7 +460,7 @@ var STRIPE=[1,.16,.2];
 var rings=[],bubbles=[],done=false;
 function count(){
   var n=rings.filter(function(r){return r.peg}).length;
-  var c=$("count");c.textContent=done?"ぜんぶそろったね":"リース "+n+" / "+rings.length;
+  var c=$("count");c.textContent=done?T("allDone"):T("count")+" "+n+" / "+rings.length;
   c.parentNode.classList.toggle("all",done);
 }
 function reset(){
@@ -456,19 +490,19 @@ function onOri(e){
   if(zero===null)zero=clamp(pitch,35,75);
   var depth=clamp((pitch-10)/20,0,1)*clamp(Math.hypot(down,back)*2,0,1);      // 寝かせきる手前と真横では奥行きの寄せを弱める
   ori={x:clamp(right*2.4,-1,1),y:-clamp(down*2.2,-1,1),z:clamp(Math.sin((pitch-zero)*R)*1.6,-.7,.7)*depth};
-  if(!sensor){sensor=true;sensorLabel(true);say("向こうに倒して、起こそう")}
+  if(!sensor){sensor=true;sensorLabel(true);say(T("tiltaway"))}
 }
 var listening=false,wait=0;
-function sensorLabel(on){$("sensor").textContent=on?"傾き：オン（切る）":"端末の傾きを使う";$("sensor").classList.toggle("on",on)}
+function sensorLabel(on){$("sensor").textContent=on?T("sensorOn"):T("sensor");$("sensor").classList.toggle("on",on)}
 function say(t){if(viewing)hint=t;else $("note").textContent=t}   // 眺め中は戻った時に表示
 function sensorOff(){
   window.removeEventListener("deviceorientation",onOri);clearTimeout(wait);
-  listening=false;sensor=false;zero=null;ori={x:0,y:-1,z:0};sensorLabel(false);say("ドームは"+FINGER+"で傾けられるよ");
+  listening=false;sensor=false;zero=null;ori={x:0,y:-1,z:0};sensorLabel(false);say(T("tilt"));
 }
 $("sensor").addEventListener("click",function(){
   if(listening)return sensorOff();
   var D=window.DeviceOrientationEvent,self=this;zero=null;
-  function no(){sensorOff();self.textContent="ここでは傾きが使えません"}
+  function no(){sensorOff();self.textContent=T("noTilt")}
   function go(){listening=true;window.addEventListener("deviceorientation",onOri);clearTimeout(wait);wait=setTimeout(function(){if(!sensor)no()},1200)}
   if(!D)return no();
   if(typeof D.requestPermission==="function")D.requestPermission().then(function(s){s==="granted"?go():no()}).catch(no);else go();
@@ -573,16 +607,16 @@ function pump(side){
   el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pump(b[1])}});
 });
 var intro=false,viewing=false,yaw=0,pit=.36,tyaw=0,tpit=.36,leanX=0,leanZ=0;
-var hint="ドームは"+FINGER+"で傾けられるよ";
+var hint=T("tilt");
 function setView(v){
   viewing=v;drag=null;if(!v)intro=false;$("view").classList.remove("breathe");$("note").classList.remove("intro");
-  $("view").textContent=v?"遊ぶに戻る":"眺める";$("view").classList.toggle("on",v);
+  $("view").textContent=v?T("back"):T("view");$("view").classList.toggle("on",v);
   ["pl","pr"].forEach(function(i){$(i).disabled=v&&!done});   // ゴール後は薄いまま押せて、泡が出る
-  if(v){hint=$("note").textContent;$("note").textContent=FINGER+"でドームを回して、いろんな角度から見られるよ"}else $("note").textContent=hint;
+  if(v){hint=$("note").textContent;$("note").textContent=T("viewNote")}else $("note").textContent=hint;
   tpit=.36;if(!v){tyaw=Math.round(yaw/(Math.PI*2))*Math.PI*2}
 }
 $("view").addEventListener("click",function(){setView(!viewing)});
-$("guidebody").innerHTML="<ul><li>左右の「ポコッ」を押すと、気泡でリースが浮くよ</li><li>ドームを"+FINGER+"で傾けて、光っている場所（ツリー・トナカイの後ろの街灯・雪だるま）に、8つのリースをかけてね</li><li>赤白の大きなリースは、雪だるまにだけかけられるよ</li><li>「眺める」を押すと、ドームを"+FINGER+"で回して、いろんな角度から見られるよ</li><li>スマホでもパソコンでも遊べるよ。スマホは「端末の傾きを使う」をオンにすると、より本物っぽく遊べるよ</li></ul>";
+$("guidebody").innerHTML=T("guideBody");
 function showGuide(v){$("guide").hidden=!v;$("howbtn").setAttribute("aria-expanded",v?"true":"false")}
 $("howbtn").addEventListener("click",function(){showGuide($("guide").hidden)});
 $("guideclose").addEventListener("click",function(){showGuide(false)});
@@ -655,7 +689,7 @@ function demoPos(t){   // 振りの位置 -1〜1。区間ごとに「ゆっく�
   return 0}
 function goalNote(st){   // ゴール後の案内: 1=曲の始まり 2=ふだん 3=曲のあと
   if(st===noteStage)return;noteStage=st;var n=$("note");
-  n.textContent=st===1?FINGER+"でドームを回せるよ":st===3?"ドームを回して、家のうしろをのぞいてみてね。\n可愛いお客様が…":FINGER+"でドームを回して、いろんな角度から見られるよ";
+  n.textContent=st===1?T("g1"):st===3?T("g3"):T("viewNote");
   n.classList.toggle("intro",st!==2);
 }
 var STEP=.2,started=0,songAt=0,WAIT=1.7,DIM=2,HUSH=.8,PRE=WAIT+DIM+HUSH;   // HUSH: 暗くなってからの一拍
@@ -679,7 +713,7 @@ function kirakira(){   // 最後の輪がかかったら「シャラン」を1�
 }
 function stopParty(){
   document.body.classList.remove("goal");$("todoor").hidden=true;noteStage=0;$("note").classList.remove("intro");
-  say(sensor?"向こうに倒して、起こそう":"ドームは"+FINGER+"で傾けられるよ");
+  say(sensor?T("tiltaway"):T("tilt"));
   if(twink){twink.disconnect();twink=null}
   demo=0;started=0;since=-1;party=-1;night=0;$("bg").style.filter="";$("again").hidden=true;$("merry").classList.remove("fin");
   letters.forEach(function(e){e.classList.remove("on")});
@@ -835,7 +869,7 @@ $("nosound").addEventListener("click",function(){$("tips").hidden=true;$("help")
 $("helpclose").addEventListener("click",function(){$("help").hidden=true;$("tips").hidden=false});
 if(navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))$("hometip").hidden=false;
 function doorText(heard){
-  $("say1").textContent=heard?"聞こえた？":"";$("say2").textContent=heard?"扉をタップしてね":"鈴を鳴らしてみてね";
+  lastHeard=heard;$("say1").textContent=heard?T("heard1"):"";$("say2").textContent=heard?T("heard2"):T("say2");
   $("knobglow").classList.toggle("on",heard);
 }
 function toDoor(fade){
@@ -918,6 +952,24 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 reset();requestAnimationFrame(frame);
+
+function applyLang(){
+  var S=STR[LANG],A=ANDROID;
+  document.documentElement.lang=LANG;document.title=S.title;
+  var am=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(am)am.setAttribute("content",S.appTitle);
+  $("leaf").setAttribute("aria-label",S.leaf);$("bell").setAttribute("aria-label",S.bell);doorText(lastHeard);
+  $("osusume").innerHTML=A?S.osuA:S.osu;$("hometip").textContent=S.home;$("nosound").textContent=S.nosound;
+  $("help").setAttribute("aria-label",S.helpAria);$("helpol").innerHTML=A?S.helpOlA:S.helpOl;$("helpp").innerHTML=S.helpP;$("helpsm").textContent=A?S.helpSmA:S.helpSm;$("helpclose").textContent=S.close;
+  $("reset").textContent=S.reset;sensorLabel(sensor);count();$("tip").textContent=S.tip;
+  $("howbtn").setAttribute("aria-label",S.howAria);$("guide").setAttribute("aria-label",S.howAria);$("guidetitle").textContent=S.howAria;
+  $("guidebody").innerHTML=T("guideBody");$("guideby").textContent=S.guideBy;$("guideclose").textContent=S.close2;
+  $("again").setAttribute("aria-label",S.again);$("demo").textContent=S.demo;
+  $("pl").textContent=S.pl;$("pr").textContent=S.pr;$("todoor").textContent=S.todoor;$("lang").textContent=S.langBtn;
+  $("view").textContent=viewing?S.back:S.view;
+  if(!viewing){hint=sensor?T("tiltaway"):T("tilt");$("note").textContent=hint}
+}
+$("lang").addEventListener("click",function(){LANG=LANG==="en"?"ja":"en";try{localStorage.setItem("snowdomeLang",LANG)}catch(e){}applyLang()});
+applyLang();
 window.domeState=function(){return {rings:rings,pegs:PEGS,flakes:flakes}};
 })();
 </script>
