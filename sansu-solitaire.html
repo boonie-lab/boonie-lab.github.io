@@ -176,7 +176,7 @@
     .meter i { transition: none; }
   }
 
-  /* やさしいコース（5列）：数字を大きくする。式を大きく、答えの欄を少し小さく */
+  /* やさしい・じっくりコース（5列）：数字を大きくする。式を大きく、答えの欄を少し小さく */
   .c-easy .app { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
   .z-easy .card.full { padding: calc(var(--cw) * .045) calc(var(--cw) * .08); }
   .z-easy .eq { font-size: calc(var(--cw) * .44 * var(--tz)); line-height: 1; }
@@ -416,6 +416,8 @@ var COURSES = {
     cfg: { cols: 4, slots: 4, K: 4, minN: 3, maxN: 4, down: [0, 1, 1, 2], vmin: 6, vmax: 30, ops: ['+', '−'], maxOp: 40, subMax: 15, slackR: 0.6, slackMin: 15, penalty: false, hints: 99, big: true } },
   easy: { name: 'やさしい', desc: '足し算・引き算・かけ算。カードは少なめ',
     cfg: { cols: 5, slots: 5, K: 6, minN: 3, maxN: 5, down: [0, 1, 2, 2, 3], vmin: 6, vmax: 40, ops: ['+', '−', '×'], maxOp: 50, subMax: 15, slackR: 0.5, slackMin: 12, penalty: true, hints: 3 } },
+  steady: { name: 'じっくり', desc: 'やさしいと同じ大きさの数字で、わり算も入る。親枠は4つ、手数は少なめ', look: 'easy',
+    cfg: { cols: 5, slots: 4, K: 6, minN: 3, maxN: 5, down: [0, 1, 2, 2, 3], vmin: 6, vmax: 40, ops: ['+', '−', '×', '÷'], maxOp: 80, subMax: 15, slackR: 0.3, slackMin: 8, penalty: true, hints: 3 } },
   normal: { name: 'ふつう', desc: '4つの計算がそろう標準のコース。親枠は4つ', cfg: DEFAULT_CFG },
   hard: { name: 'むずかしい', desc: '親枠は5つ。数の種類が多く、手数の余裕はわずか',
     cfg: { cols: 6, slots: 5, K: 13, minN: 4, maxN: 7, down: [2, 3, 4, 4, 5, 5], slackR: 0.08, slackMin: 3, penalty: true, hints: 3 } }
@@ -716,6 +718,8 @@ if (typeof module !== 'undefined') {
   var LV = null, S = null, HIST = [], sel = null, hint = null, hintsLeft = 3, over = false;
   var label = '', qNo = 1, MEM = {}, showAns = false, shakeKey = null, navArm = 0, toastTimer = 0, COURSE = 'normal';
   function cfgNow() { return COURSES[COURSE].cfg; }
+  /* やさしい用の大きな数字の見た目を使うコースか（やさしい・じっくり） */
+  function easyLook() { return COURSE === 'easy' || COURSES[COURSE].look === 'easy'; }
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -968,10 +972,10 @@ if (typeof module !== 'undefined') {
   function render() {
     if (!S) return;
     var board = $('board');
-    document.body.classList.toggle('c-easy', COURSE === 'easy');
-    board.classList.toggle('z-easy', COURSE === 'easy');
-    board.classList.toggle('z-new', COURSE === 'easy' || COURSE === 'gentle');
-    var nc = Math.max(S.cols.length, S.fnd.length), gap = cfgNow().big ? 10 : COURSE === 'easy' ? 4 : GAP;
+    document.body.classList.toggle('c-easy', easyLook());
+    board.classList.toggle('z-easy', easyLook());
+    board.classList.toggle('z-new', easyLook() || COURSE === 'gentle');
+    var nc = Math.max(S.cols.length, S.fnd.length), gap = cfgNow().big ? 10 : easyLook() ? 4 : GAP;
     var cw = ((board.clientWidth || 358) - (nc - 1) * gap) / nc;
     board.style.setProperty('--cw', cw.toFixed(2) + 'px');
     board.style.setProperty('--nc', nc);
