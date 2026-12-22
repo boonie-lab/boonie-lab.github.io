@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>全画面テスト</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #12303f; color: #fff; }
+  /* 黄色い枠が画面の端まで届けば、全画面になっている */
+  body { font-family: 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif; border: 8px solid #ffd54a; min-height: 100%;
+    padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 16px; text-align: center; }
+  h1 { font-size: 24px; margin: 0; }
+  button { font: inherit; font-size: 24px; font-weight: 700; width: 100%; min-height: 72px; border: 0; border-radius: 16px; background: #ffd54a; color: #12303f; }
+  #off { background: #dfe8ec; }
+  #msg { font-size: 22px; font-weight: 700; line-height: 1.5; margin: 0; min-height: 3em; }
+  #info { font-size: 16px; line-height: 1.7; margin: 0; }
+</style>
+</head>
+<body>
+<h1>全画面テスト</h1>
+<button id="on" type="button">全画面にする</button>
+<button id="off" type="button">元にもどす</button>
+<p id="msg" role="status">上の黄色いボタンを押してください</p>
+<p id="info"></p>
+<script>
+'use strict';
+/* 全画面に対応しているかを見るだけのページ。保存（localStorageなど）は使わない */
+(function () {
+  var d = document, el = d.documentElement, startH = window.innerHeight, timer = 0;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+  var ex = d.exitFullscreen || d.webkitExitFullscreen || d.webkitCancelFullScreen;
+  function $(id) { return d.getElementById(id); }
+  function isFull() { return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+  function say(t) { $('msg').textContent = t; }
+  function info() {
+    $('info').textContent = '対応: ' + (req ? 'あり' : 'なし') + ' ／ 今: ' + (isFull() ? '全画面' : 'ふつう') +
+      ' ／ 縦: 最初 ' + startH + ' → 今 ' + window.innerHeight + '（画面全体 ' + screen.height + '）';
+  }
+  function fail(e) { clearTimeout(timer); say('全画面にできませんでした' + (e && e.name ? '（' + e.name + '）' : '')); info(); }
+  function changed() {
+    clearTimeout(timer);
+    say(isFull() ? '全画面になりました。上下のバーは消えましたか？' : '元にもどりました');
+    info(); setTimeout(info, 600);
+  }
+  $('on').addEventListener('click', function () {
+    if (!req) { say('このブラウザは全画面に対応していません'); return; }
+    if (isFull()) { say('もう全画面になっています'); return; }
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!isFull()) fail(); }, 2000);
+    try { var p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(fail); } catch (e) { fail(e); }
+  });
+  $('off').addEventListener('click', function () {
+    if (!isFull()) { say('今は全画面ではありません'); return; }
+    try { var p = ex.call(d); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  });
+  d.addEventListener('fullscreenchange', changed);
+  if (!('onfullscreenchange' in d)) d.addEventListener('webkitfullscreenchange', changed);
+  window.addEventListener('resize', info);
+  info();
+})();
+</script>
+</body>
+</html>
