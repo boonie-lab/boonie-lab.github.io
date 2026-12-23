@@ -1,9 +1,11 @@
 <!doctype html>
+<!-- 算数ソリティア v1.0 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="author" content="boonie-lab">
 <title>算数ソリティア</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,6 +71,11 @@
   .lv b { font-size: calc(21px * var(--tz)); white-space: nowrap; letter-spacing: .02em; }
   .lv button { border: 0; background: transparent; font-size: calc(22px * var(--tz)); line-height: 1; padding: 2px 6px; color: var(--muted); }
   .lv button:disabled { opacity: .3; cursor: default; }
+  /* 見た目はそのままで、押せる範囲を約42×44に広げる */
+  .lv button { position: relative; }
+  .lv button::before { content: ''; position: absolute; top: -9px; bottom: -9px; }
+  #prev::before { left: -20px; right: -2px; }
+  #next::before { left: -2px; right: -20px; }
   #level { cursor: pointer; text-decoration: underline dotted; text-decoration-color: #58788c; text-underline-offset: 5px; }
   #level::after { content: ' ▾'; font-size: .6em; color: var(--muted); }
   /* 問題の一覧・バックアップ */
@@ -374,6 +381,7 @@
       <div class="acts"><button id="rules-ok" class="go" type="button">はじめる</button></div>
     </div>
     <div id="rules-slides" hidden></div>
+    <div style="font-size:12px;line-height:1.6;text-align:center;opacity:.8;margin-top:18px">算数ソリティア v1.0　© 2026 boonie-lab<br><button type="button" data-blab-upd style="font:inherit;font-size:13px;font-weight:normal;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:8px 16px;min-height:36px;margin:6px 0 0;box-shadow:none;width:auto;letter-spacing:0;cursor:pointer">最新版にする</button><div data-blab-msg role="status" style="min-height:1.6em"></div></div>
   </div>
 </div>
 
@@ -1711,5 +1719,29 @@ if (typeof module !== 'undefined') {
 })();
 </script>
 
+<script>
+/* 版・クレジットのそばの「最新版にする」（boonie-lab のアプリ共通。2026-12-23）
+   いちばん新しいページを取り直してから、アドレスの後ろに時刻を付けて開き直す。端末に保存した記録は、そのまま */
+(function(){
+  var busy=false;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-blab-upd]');if(!b)return;
+    e.preventDefault();e.stopPropagation();if(busy)return;
+    var en=document.documentElement.lang==='en',m=b.parentNode.querySelector('[data-blab-msg]');
+    function say(ja,eng){if(m)m.textContent=en?eng:ja}
+    if(location.hostname!=='boonie-lab.github.io')return say('公開版（GitHub）で使えるボタンだよ。','This button works on the published page.');
+    if(navigator.onLine===false)return say('ネットにつながってから押してね。','Please connect to the internet first.');
+    var ask=b.getAttribute('data-blab-ask');if(ask&&!confirm(ask))return;
+    busy=true;say('読み込み中…','Loading…');
+    var end=false,timer=setTimeout(function(){fail()},12000);
+    function fail(){if(end)return;end=true;busy=false;say('うまく読み込めなかったよ。少し待って、もう一度押してね。','Could not load. Please try again later.')}
+    fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(){
+      if(end)return;end=true;clearTimeout(timer);
+      window.dispatchEvent(new Event('blab-update'));   /* 開き直す前に保存したいアプリ用の合図 */
+      location.replace(location.pathname+'?v='+Date.now());
+    }).catch(function(){clearTimeout(timer);fail()});
+  },true);
+})();
+</script>
 </body>
 </html>
