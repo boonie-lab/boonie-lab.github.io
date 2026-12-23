@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- コレクション図鑑 v0.9.1 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -8,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="コレクション図鑑">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f3efe6">
+<meta name="author" content="boonie-lab">
 <title>コレクション図鑑</title>
 <link rel="apple-touch-icon" href="my-collection-book-icon.png">
 <link rel="icon" type="image/png" href="my-collection-book-icon.png">
@@ -481,7 +483,7 @@ input[type=range]{width:100%;min-height:40px;accent-color:var(--accent)}
    コレクション図鑑 (my-collection-book) ステップ3c-2b＋v0.9（ぜんぶのジャンル順・ジャンルを直す入口）
    なんでも図鑑 my-field-guide.html v1.2 の部品を流用（写真を切る画面は openCrop を参考に作り直し）
    ============================================================ */
-const APP_VERSION = '0.9';
+const APP_VERSION = '0.9.1';
 const SCHEMA_VERSION = 1;
 /* ---- 写真の大きさ・バックアップを分ける枚数（実機で重ければ、ここの数字だけ下げる） ---- */
 const PHOTO_SIZE = {max:1024, q:0.75, thumbMax:320, thumbQ:0.7};   // 大きい写真 長辺1024px・品質0.75／サムネイル 320px・品質0.7
@@ -1481,7 +1483,8 @@ function renderShelf(v){
     <div class="row-btns" style="margin-top:20px"><button class="btn" id="impBtn">バックアップを読み込む</button></div>
     <p class="hint" style="margin:0">読み込むと、同じ図鑑があれば合流（同じ品は新しいほうが残ります）、なければ新しい図鑑として本棚に入ります。分けて書き出したファイルはまとめて選べます。</p>
     <div id="impArea"></div>
-    <p class="hint center" style="margin-top:26px">コレクション図鑑 v${APP_VERSION}・データはこの端末の中だけにあります</p>`;
+    <p class="hint center" style="margin-top:26px">コレクション図鑑 v${APP_VERSION}・データはこの端末の中だけにあります</p>
+    <div class="hint center">© 2026 boonie-lab<br><button type="button" class="btn small" data-blab-upd style="margin-top:6px">最新版にする</button><div data-blab-msg role="status" style="min-height:1.6em"></div></div>`;
   $('#newBook', v).onclick = () => openNewBook();
   $('#impBtn', v).onclick = () => $('#importIn').click();
   const x = $('#sfX', v); if (x) x.onclick = async () => { await saveSmeta({safariNoticeClosed:true}); render(); };
@@ -3953,7 +3956,8 @@ function renderSettings(v){
       <p class="hint" style="margin:4px 0 0">人に見せるときに。オンの間、🔒 の項目（値段・買った店など）は品のページに出ません。<br>この端末のどの図鑑にも効きます。編集の画面では見えます。</p></div>
     <div class="card"><h2>💾 この図鑑のバックアップ</h2><div id="bkBox"></div></div>
     <div class="card"><h2>📦 保存の状態</h2><div id="storageInfo" class="hint">確認中…</div></div>
-    <p class="hint center">データはこの端末の中だけにあります。ときどきバックアップしてください。<br>コレクション図鑑 v${APP_VERSION}</p>`;
+    <p class="hint center">データはこの端末の中だけにあります。ときどきバックアップしてください。<br>コレクション図鑑 v${APP_VERSION}</p>
+    <div class="hint center">© 2026 boonie-lab<br><button type="button" class="btn small" data-blab-upd style="margin-top:6px">最新版にする</button><div data-blab-msg role="status" style="min-height:1.6em"></div></div>`;
   bindBookBar(v);
   $('#gAdd', v).onclick = () => openGenreForm(null);
   $('#hideSec', v).onchange = async ev => {
@@ -4196,6 +4200,30 @@ async function init(){
   else render();
 }
 init();
+</script>
+<script>
+/* 版・クレジットのそばの「最新版にする」（boonie-lab のアプリ共通。2026-12-23）
+   いちばん新しいページを取り直してから、アドレスの後ろに時刻を付けて開き直す。端末に保存した記録は、そのまま */
+(function(){
+  var busy=false;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-blab-upd]');if(!b)return;
+    e.preventDefault();e.stopPropagation();if(busy)return;
+    var en=document.documentElement.lang==='en',m=b.parentNode.querySelector('[data-blab-msg]');
+    function say(ja,eng){if(m)m.textContent=en?eng:ja}
+    if(location.hostname!=='boonie-lab.github.io')return say('公開版（GitHub）で使えるボタンだよ。','This button works on the published page.');
+    if(navigator.onLine===false)return say('ネットにつながってから押してね。','Please connect to the internet first.');
+    var ask=b.getAttribute('data-blab-ask');if(ask&&!confirm(ask))return;
+    busy=true;say('読み込み中…','Loading…');
+    var end=false,timer=setTimeout(function(){fail()},12000);
+    function fail(){if(end)return;end=true;busy=false;say('うまく読み込めなかったよ。少し待って、もう一度押してね。','Could not load. Please try again later.')}
+    fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(){
+      if(end)return;end=true;clearTimeout(timer);
+      window.dispatchEvent(new Event('blab-update'));   /* 開き直す前に保存したいアプリ用の合図 */
+      location.replace(location.pathname+'?v='+Date.now());
+    }).catch(function(){clearTimeout(timer);fail()});
+  },true);
+})();
 </script>
 </body>
 </html>
