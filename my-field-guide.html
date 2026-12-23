@@ -429,9 +429,9 @@ ul.cands{margin:4px 0;padding-left:1.3em;font-family:var(--serif)}
 <script>
 'use strict';
 /* ============================================================
-   なんでも図鑑 (my-field-guide) v1.2.5
+   なんでも図鑑 (my-field-guide) v1.2.6
    ============================================================ */
-const APP_VERSION = '1.2.5';
+const APP_VERSION = '1.2.6';
 const SCHEMA_VERSION = 1;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -3119,6 +3119,9 @@ async function importFiles(fileList){
   const files = [...fileList].sort((a, b) => a.name.localeCompare(b.name));
   const st = {added:0, updated:0, same:0, photos:0, files:0, bad:[]};
   const newer = (a, b) => (a.updatedAt || '') > (b.updatedAt || '');
+  /* v1.2.6：新しい端末では、最初からあるジャンルの日時が「いま」になり、バックアップの中の直したジャンルより新しく見えてしまう。
+     作られたまま一度も直していないものは、バックアップのほうを使う */
+  const untouchedGenre = g => g.createdAt === g.updatedAt && DEFAULT_GENRES.some(d => d.id === g.id);
   for (const f of files) {
     let obj;
     try { obj = JSON.parse(await f.text()); } catch(e) { st.bad.push(f.name); continue; }
@@ -3132,7 +3135,8 @@ async function importFiles(fileList){
         if (!rec || !rec.id) continue;
         const cur = await Store.get(name, rec.id);
         if (!cur) { ops.push({store:name, rec}); if (name === 'entries') st.added++; }
-        else if (newer(rec, cur)) { ops.push({store:name, rec}); if (name === 'entries') st.updated++; }
+        else if (name === 'genres' && untouchedGenre(rec)) continue;   // 直していない初期ジャンルで、直したものを上書きしない
+        else if (newer(rec, cur) || (name === 'genres' && untouchedGenre(cur))) { ops.push({store:name, rec}); if (name === 'entries') st.updated++; }
         else if (name === 'entries') st.same++;
       }
       for (let i = 0; i < ops.length; i += 200) await Store.putRaw(ops.slice(i, i + 200));
