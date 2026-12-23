@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- なんでも図鑑 v1.2.7 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -8,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="なんでも図鑑">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f4efe3">
+<meta name="author" content="boonie-lab">
 <title>なんでも図鑑</title>
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
@@ -429,9 +431,9 @@ ul.cands{margin:4px 0;padding-left:1.3em;font-family:var(--serif)}
 <script>
 'use strict';
 /* ============================================================
-   なんでも図鑑 (my-field-guide) v1.2.6
+   なんでも図鑑 (my-field-guide) v1.2.7
    ============================================================ */
-const APP_VERSION = '1.2.6';
+const APP_VERSION = '1.2.7';
 const SCHEMA_VERSION = 1;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -1438,7 +1440,8 @@ function renderSettings(v){
       <div id="placeBulk"></div>
       <p class="hint" style="margin:8px 0 0">場所の名前：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></div>
     <div class="card"><h2>📦 保存の状態</h2><div id="storageInfo" class="hint">確認中…</div></div>
-    <p class="hint" style="text-align:center">なんでも図鑑 v${APP_VERSION}・データはこの端末の中だけに保存されます。<br>通信するのは、Wikipediaで調べるときと、場所の名前を調べるときだけです</p>`;
+    <p class="hint" style="text-align:center">なんでも図鑑 v${APP_VERSION}・データはこの端末の中だけに保存されます。<br>通信するのは、Wikipediaで調べるときと、場所の名前を調べるとき、最新版にするときだけです</p>
+    <div class="hint" style="text-align:center">© 2026 boonie-lab<br><button type="button" class="btn small" data-blab-upd style="margin-top:6px">最新版にする</button><div data-blab-msg role="status" style="min-height:1.6em"></div></div>`;
   $('#autoPlace', v).onchange = async ev => { S.meta = await Store.setMeta({autoPlace:ev.target.checked}); drawPlaceBulk(); };
   drawPlaceBulk();
   $('#expStd', v).onclick = () => startExport(false);
@@ -3212,6 +3215,30 @@ function addToRegister(files){
   } if (R) buildFoot(R.sheet); })();
 }
 init();
+</script>
+<script>
+/* 版・クレジットのそばの「最新版にする」（boonie-lab のアプリ共通。2026-12-23）
+   いちばん新しいページを取り直してから、アドレスの後ろに時刻を付けて開き直す。端末に保存した記録は、そのまま */
+(function(){
+  var busy=false;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-blab-upd]');if(!b)return;
+    e.preventDefault();e.stopPropagation();if(busy)return;
+    var en=document.documentElement.lang==='en',m=b.parentNode.querySelector('[data-blab-msg]');
+    function say(ja,eng){if(m)m.textContent=en?eng:ja}
+    if(location.hostname!=='boonie-lab.github.io')return say('公開版（GitHub）で使えるボタンだよ。','This button works on the published page.');
+    if(navigator.onLine===false)return say('ネットにつながってから押してね。','Please connect to the internet first.');
+    var ask=b.getAttribute('data-blab-ask');if(ask&&!confirm(ask))return;
+    busy=true;say('読み込み中…','Loading…');
+    var end=false,timer=setTimeout(function(){fail()},12000);
+    function fail(){if(end)return;end=true;busy=false;say('うまく読み込めなかったよ。少し待って、もう一度押してね。','Could not load. Please try again later.')}
+    fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(){
+      if(end)return;end=true;clearTimeout(timer);
+      window.dispatchEvent(new Event('blab-update'));   /* 開き直す前に保存したいアプリ用の合図 */
+      location.replace(location.pathname+'?v='+Date.now());
+    }).catch(function(){clearTimeout(timer);fail()});
+  },true);
+})();
 </script>
 </body>
 </html>
