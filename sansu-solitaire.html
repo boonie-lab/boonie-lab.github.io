@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 算数ソリティア v1.0 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
+<!-- 算数ソリティア v1.1 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -119,7 +119,15 @@
   .card.full { padding: calc(var(--cw) * .07) calc(var(--cw) * .1); }
   .eq { display: flex; flex-direction: column; align-items: flex-end; font: 700 calc(var(--cw) * .36 * var(--tz))/1.02 var(--font-num); color: var(--ink); font-variant-numeric: tabular-nums; }
   .l2 { display: flex; justify-content: space-between; width: 100%; }
-  .l2 i { font-style: normal; }
+  .l2 { align-items: baseline; }
+  /* 計算の記号：数字より大きくして、記号ごとに色を分ける（＋と÷を見分けやすくする）。line-height:0 で行の高さは変えない */
+  .op { font-style: normal; font-size: 1.45em; line-height: 0; position: relative; top: .1em; }
+  .strip .op { font-size: 1.4em; margin: 0 .06em; }
+  .z-easy .eq .op { font-size: 1.35em; margin-left: -.1em; }
+  .op-add { color: #0b57d0; }
+  .op-sub { color: var(--ink); }
+  .op-mul { color: #2f7d00; }
+  .op-div { color: #d62f00; }
   .rule { height: 2px; background: var(--ink); margin: calc(var(--cw) * .04) 0; }
   .ans { min-height: calc(var(--cw) * .4); text-align: right; font: 700 calc(var(--cw) * .4 * var(--tz))/1 var(--font-num); color: var(--ans); font-variant-numeric: tabular-nums; }
   .ans.soft { color: var(--ans-soft); }
@@ -381,7 +389,7 @@
       <div class="acts"><button id="rules-ok" class="go" type="button">はじめる</button></div>
     </div>
     <div id="rules-slides" hidden></div>
-    <div style="font-size:12px;line-height:1.6;text-align:center;opacity:.8;margin-top:18px">算数ソリティア v1.0　© 2026 boonie-lab<br><button type="button" data-blab-upd style="font:inherit;font-size:13px;font-weight:normal;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:8px 16px;min-height:36px;margin:6px 0 0;box-shadow:none;width:auto;letter-spacing:0;cursor:pointer">最新版にする</button><div data-blab-msg role="status" style="min-height:1.6em"></div></div>
+    <div style="font-size:12px;line-height:1.6;text-align:center;opacity:.8;margin-top:18px">算数ソリティア v1.1　© 2026 boonie-lab<br><button type="button" data-blab-upd style="font:inherit;font-size:13px;font-weight:normal;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:8px 16px;min-height:36px;margin:6px 0 0;box-shadow:none;width:auto;letter-spacing:0;cursor:pointer">最新版にする</button><div data-blab-msg role="status" style="min-height:1.6em"></div></div>
   </div>
 </div>
 
@@ -938,10 +946,12 @@ if (typeof module !== 'undefined') {
   }
 
   /* ---------- 描画 ---------- */
+  var OPC = { '+': 'add', '−': 'sub', '×': 'mul', '÷': 'div' };
+  function opTag(o) { return '<i class="op op-' + OPC[o] + '">' + o + '</i>'; }
   function full(c, mode, cls, style) {
     var a = mode === 'hidden' ? '' : c.v;
     return '<div class="card full ' + (cls || '') + '"' + (style ? ' style="' + style + '"' : '') + '><div class="eq"><span>' + c.a +
-      '</span><span class="l2"><i>' + c.op + '</i><span>' + c.b + '</span></span></div><div class="rule"></div><div class="ans ' +
+      '</span><span class="l2">' + opTag(c.op) + '<span>' + c.b + '</span></span></div><div class="rule"></div><div class="ans ' +
       (mode === 'soft' ? 'soft' : '') + '">' + a + '</div></div>';
   }
   function pcard(c, cnt, cls, style) {
@@ -953,7 +963,7 @@ if (typeof module !== 'undefined') {
     return !showAns && !!w && !w.p;
   }
   function strip(c, cls, style) {
-    return '<div class="card strip ' + (cls || '') + '" style="' + style + '">' + c.a + ' ' + c.op + ' ' + c.b + '</div>';
+    return '<div class="card strip ' + (cls || '') + '" style="' + style + '">' + c.a + opTag(c.op) + c.b + '</div>';
   }
 
   function targets() {
