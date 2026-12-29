@@ -30,7 +30,7 @@ h1{font-size:17px;line-height:1.2;margin:0}
 </head>
 <body>
 <main id="main">
-<header><h1>ウクレレの試し弾き</h1><div class="seg" id="tones" role="group" aria-label="音色"></div></header>
+<header><h1>Myウクレレ</h1><div class="seg" id="tones" role="group" aria-label="音色"></div></header>
 <style>
 .play{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
 .left{display:flex;flex-direction:column;gap:8px;padding:2px 8px 12px;min-height:0}
@@ -95,7 +95,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #done{background:var(--hit);color:var(--dark)}
 .two button{flex:1;padding:0 2px;font-size:13px}#edit{width:auto;font-size:13px}
 .rr{display:flex;gap:6px}#gap #swing{flex:0 0 68px;font-size:13px;padding:0}#auto,#demo{width:auto;font-size:13px}#demo[aria-pressed=true]{background:var(--ink);color:var(--dark)}
-#rhy{pointer-events:auto;min-height:42px;flex:1;min-width:0;border:0;border-radius:12px;background:var(--deep);color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;padding:0 8px;touch-action:manipulation}
+#rhy{pointer-events:auto;min-height:42px;flex:1;min-width:0;border:0;border-radius:12px;background:var(--deep);color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;padding:0 8px;touch-action:none}
 /* 弦を広く（縦持ちだけ）：コードの欄を細く、弦と波を大きく */
 @media(orientation:portrait){
 .wide.play{grid-template-columns:92px minmax(0,1fr)}.wide #modes,.wide .chips{display:none}
@@ -259,6 +259,7 @@ function down(id,e,ts){
 function move(id,e,ts){
  const f=fing.get(id);
  if(!f){const y=yOf(e);fing.set(id,{y,far:y,t:ts,v:0,dir:0,done:new Set(),ch:-1,at:0});return}   // 途切れても、動いていれば続きから
+ if(f.pad&&ts-f.pad>300){f.pad=0;f.done.clear();f.rec=false}
  wake();const y=yOf(e),dt=Math.max(1,ts-f.t),sp=Math.abs(y-f.y)/dt*1000;
  f.v=f.v?f.v*.4+sp*.6:sp;f.t=ts;let from=f.y;f.y=y;
  if(!f.dir){if(y===from)return;f.dir=Math.sign(y-from)}
@@ -287,7 +288,12 @@ for(const n of['pointerup','pointercancel'])cv.addEventListener(n,pen(e=>up(e.po
 /* タップの○：触れた瞬間に、選んでいるコードを4本まとめて鳴らす。速く叩いてももたつかないよう、弦の間は短く（PADGAP 秒） */
 const PADGAP=.011;let padT=0;
 function padHit(ts){unlock();strum(1,.75,PADGAP);near(ts);const p=$('pad');p.classList.add('on');clearTimeout(padT);padT=setTimeout(()=>p.classList.remove('on'),90)}
-$('pad').addEventListener('touchstart',e=>{e.preventDefault();for(let i=0;i<e.changedTouches.length;i++)padHit(e.timeStamp)},{passive:false});
+/* ○のジャンを、そのまま弦へ進むときの1ストローク目として数える（二重に鳴らさない）。0.3秒たったら、ふつうのなで方にもどす */
+$('pad').addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){const y=yOf(t);padHit(e.timeStamp);fing.set('t'+t.identifier,{y,far:y,t:e.timeStamp,v:0,dir:0,done:new Set([0,1,2,3]),ch:-1,at:0,rec:true,pad:e.timeStamp})}},{passive:false});
+/* ブラウザーは、指が最初に触れたものに動きを届け続ける。○やボタンから弾き始めても弦が鳴るよう、弦以外で始まった指もここで読む */
+const right=document.querySelector('.right'),other=(e,fn)=>{for(const t of e.changedTouches)if(t.target!==cv)fn('t'+t.identifier,t)};
+right.addEventListener('touchmove',e=>other(e,(i,t)=>move(i,t,e.timeStamp)),{passive:true});
+for(const n of['touchend','touchcancel'])right.addEventListener(n,e=>other(e,i=>up(i,e.timeStamp)));
 $('pad').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&!e.button)padHit(e.timeStamp)});
 $('pad').addEventListener('click',e=>{if(e.detail===0)padHit(e.timeStamp)});
 $('padb').addEventListener('click',()=>{padOn^=mode?2:1;put('uke-pad',padOn);paint()});
