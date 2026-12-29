@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Myウクレレ</title>
 <link rel="apple-touch-icon" href="ukulele-icon.png">
-<link rel="icon" type="image/png" href="ukulele-icon.png">
+<link rel="icon" href="ukulele-icon.png">
 <meta name="apple-mobile-web-app-title" content="Myウクレレ">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -55,6 +55,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .line{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .chips button{min-height:40px;background:var(--deep);font-weight:700;font-size:15px}
+.chips small{font-size:12px;margin-left:3px;opacity:.85}
 .chips [aria-current=true]{background:var(--hit);color:var(--dark)}
 #next{flex:1;min-height:0;background:var(--hit);color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
 #next b{font-size:44px;line-height:1}#next svg{width:69px;height:81px;flex:none}
@@ -90,6 +91,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #ed button{touch-action:manipulation;min-height:46px;font-weight:700}
 #ed .list,#ed .add{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 #ed .list button,#ed .list i{background:var(--hit);color:var(--dark);min-height:46px;border-radius:12px}#ed .list i{background:var(--deep)}
+#ed .list button{line-height:1.15;border:3px solid transparent}#ed .list small{display:block;font-size:12px;font-weight:400}#ed .list [aria-pressed=true]{border-color:#fff;background:#ffe08a}
+#ed .lens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#ed .lens button{background:var(--deep)}#ed .lens [aria-pressed=true]{background:var(--ink);color:var(--dark)}#ed .lens button:disabled{opacity:.4}
 #ed .add button{background:var(--ink);color:var(--dark);font-size:18px}
 #ed .sets{display:grid;gap:7px}#ed .sets button{background:var(--deep)}
 #done{background:var(--hit);color:var(--dark)}
@@ -123,7 +126,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 }
 @media(max-height:560px) and (orientation:portrait){.c svg{display:none}#next svg{display:none}}
 </style>
-<div id="ed" class="over" hidden><h2>コードの並び</h2><p>下のコードを押すと後ろに足せる（8つまで）。並びの中を押すと外れる。</p><div class="list" id="list"></div><div class="add" id="add"></div><p>よくある並び</p><div class="sets" id="sets"></div><button id="done">できた</button></div>
+<div id="ed" class="over" hidden><h2>コードの並び</h2><p>下のコードを押すと後ろに足せる（8つまで）。並びの中を押すと、長さを変えたり外したりできる。</p><div class="list" id="list"></div><div class="lens" id="lens" role="group" aria-label="選んだコードの長さ"><button data-i="2">2拍</button><button data-i="4">4拍</button><button data-i="8">8拍</button><button data-i="0">外す</button></div><p id="sum" aria-live="polite"></p><div class="add" id="add"></div><p>よくある並び</p><div class="sets" id="sets"></div><button id="done">できた</button></div>
 <button id="go" class="over"><b>弾きはじめる</b><span>左の親指でコード、右の親指で弦をジャラン。<br>手前（下）から上へが、ふつうのダウン。<br>iPhoneは、マナーモードを切ると鳴るよ。</span></button>
 </main>
 <script>
@@ -160,6 +163,8 @@ const $=i=>document.getElementById(i),raw=k=>{try{return localStorage.getItem(k)
 const get=(k,d,lo,hi)=>{const r=raw(k),v=+r;return r!==null&&v>=lo&&v<=hi?v|0:d};
 let tone=get('uke-tone2',0,0,1),mode=get('uke-mode',0,0,1),chord=get('uke-chord',0,0,7),bpm=get('uke-bpm',80,50,160);
 let prog=(raw('uke-prog')||'').split(',').filter(x=>/^[0-7]$/.test(x)).map(Number).slice(0,8),at=0;if(!prog.length)prog=[...SETS[0]];
+/* len コードごとの長さ（拍）。prog と同じ並び。until 自動で、次のコードに変わる拍 */
+const LENS=[2,4,8];let len=(raw('uke-len')||'').split(',').map(Number),until=0;len=prog.map((_,i)=>LENS.includes(len[i])?len[i]:4);
 let wide=get('uke-wide',0,0,1),rhy=get('uke-rhythm',0,0,4),swing=get('uke-swing',0,0,2),padOn=get('uke-pad',3,0,3),demo=false;
 let ctx=null,bus=null,stale=false;
 const voice=[null,null,null,null],cache=new Map(),amp=[0,0,0,0],hitAt=[0,0,0,0],still=matchMedia('(prefers-reduced-motion:reduce)');
@@ -313,24 +318,24 @@ const mark=()=>{for(const[id,v]of[['tones',tone],['chords',chord],['modes',mode]
 function setChord(i){chord=i;put('uke-chord',i);mark();draw(performance.now());spin()}
 function setTone(i){tone=i;put('uke-tone2',i);mark();hush();unlock();if(ctx)wire();warm();strum(1,.7,.03)}
 function showLine(){
- $('chips').innerHTML=prog.map((c,i)=>`<button data-i="${i}"${i===at?' aria-current="true"':''}>${CH[c].n}</button>`).join('');
+ $('chips').innerHTML=prog.map((c,i)=>`<button data-i="${i}"${i===at?' aria-current="true"':''} aria-label="${CH[c].n} ${len[i]}拍">${CH[c].n}${len[i]===4?'':`<small>${len[i]}</small>`}</button>`).join('');
  const c=CH[prog[at]];$('next').innerHTML=`<b>${c.n}</b>${dia(c.f)}<span>つぎ ${CH[prog[(at+1)%prog.length]].n}</span>`;$('bpm').innerHTML='<small>テンポ</small><b>'+bpm+'</b>';
 }
 function go(i){at=i%prog.length;setChord(prog[at]);showLine()}
 function setWide(w){wide=w;put('uke-wide',w);const on=!!(w&&mode);document.querySelector('.play').classList.toggle('wide',on);$('wv').classList.toggle('big',on);$('wideb').textContent=w?'もとの幅':'弦を広く';$('wideb').setAttribute('aria-pressed',!!w);paint()}
 function setMode(m){mode=m;put('uke-mode',m);stopAuto();$('chords').hidden=m===1;$('line').hidden=$('gap').hidden=m===0;setWide(wide);if(m)go(0);mark()}
 
-/* ===== 自動：4拍ごとに次へ。最初に4つ数える。画面は、拍が聞こえる瞬間に変える。
+/* ===== 自動：コードの長さ（len）がたったら次へ。最初に4つ数える。画面は、拍が聞こえる瞬間に変える。
    指は拍より早く出やすいので、変わり目の EARLY 秒前からは次のコードで鳴らす（速いテンポでは拍の3割まで） ===== */
 const EARLY=.2;
 let timer=0,beat=0,when=0,ticked=false,count=0;
-function live(){return timer&&ctx&&beat>0&&beat%4===0&&ctx.currentTime>=when-Math.min(EARLY,18/bpm)?prog[(at+1)%prog.length]:chord}
+function live(){return timer&&ctx&&beat>0&&beat===until&&ctx.currentTime>=when-Math.min(EARLY,18/bpm)?prog[(at+1)%prog.length]:chord}
 function tick(t,hi,vol=1){const o=ctx.createOscillator(),e=ctx.createGain();o.type='triangle';o.frequency.value=hi?1500:1050;e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime((hi?.13:.08)*vol,t+.003);e.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(e);e.connect(ctx.destination);o.start(t);o.stop(t+.06)}
 function stopAuto(){if(!timer)return;heard=demo&&!gaps.length;clearInterval(timer);timer=0;count=0;$('next').classList.remove('soon');draw(performance.now());spin();showGap();demo=false;for(const[i,t]of[['auto','自動で進む'],['demo','お手本']]){$(i).textContent=t;$(i).setAttribute('aria-pressed',false)}}
 /* お手本：1拍分ずつ、弾く時刻の少し前に予約する。2拍目と4拍目を少し強く */
 function model(k,T,per){const id=timer;grid().forEach((g,j)=>{if(!play(k,j))return;const t=T+g*per;setTimeout(()=>{if(timer===id&&ctx)strum(rising(j)?1:-1,k%2?.85:.65,.013,Math.max(0,t-ctx.currentTime))},Math.max(0,(t-ctx.currentTime-.05)*1000))})}
 function startAuto(d=false){
- unlock();go(0);gaps=[];clk=0;ck=[];said='';heard=false;beat=-4;when=0;ticked=false;demo=d;const B=$(d?'demo':'auto');B.textContent='止める';B.setAttribute('aria-pressed',true);
+ unlock();go(0);until=len[0];gaps=[];clk=0;ck=[];said='';heard=false;beat=-4;when=0;ticked=false;demo=d;const B=$(d?'demo':'auto');B.textContent='止める';B.setAttribute('aria-pressed',true);
  timer=setInterval(()=>{
   if(!ctx)return;if(ctx.state!=='running')return wake();const now=ctx.currentTime;if(!when)when=now+.25;
   if(when<now-.5)when=now+.05;
@@ -338,8 +343,8 @@ function startAuto(d=false){
   const b=((beat%4)+4)%4;
   if(!ticked&&now>=when-.09){ticked=true;tick(Math.max(now,when),b===0);const T=Math.max(now,when),per=60/bpm;if(rhy)grid().forEach(g=>{if(g)tick(T+g*per,false,.4)});if(demo&&beat>=0)model(beat,T,per)}
   if(ticked&&now>=when+lat()){
-   if(beat>0&&b===0)go(at+1);
-   count=beat<0?-beat:0;$('next').classList.toggle('soon',beat>0&&b===3);if(beat<=0){draw(performance.now());spin()}
+   if(beat>0&&beat===until){go(at+1);until+=len[at]}
+   count=beat<0?-beat:0;$('next').classList.toggle('soon',beat>=0&&beat===until-1);if(beat<=0){draw(performance.now());spin()}
    beat++;when+=60/bpm;ticked=false}
  },15);
  showGap();roll();
@@ -379,6 +384,8 @@ const wv=$('wv'),wc=wv.getContext('2d');let strict=get('uke-strict',0,0,1),wr=0;
 const UP=.14,FALL=.58,slope=(t,fall=FALL)=>t<-UP||t>UP+fall?0:t<UP?.5+.5*Math.sin(Math.PI*t/UP/2):.5+.5*Math.cos(Math.PI*(t-UP)/fall),lim=(x,a)=>Math.max(-a,Math.min(a,x));
 /* 今、何拍目が聞こえているか（小数） */
 const pos=()=>timer&&ctx&&clk&&when?(performance.now()/1000-clk-lat()-when)*bpm/60+beat:null;
+/* q拍目が、そのコードの最後の1拍か（数え始めの4拍は、4つめ） */
+function last(q){if(q<0)return q===-1;q%=len.reduce((a,b)=>a+b,0);for(const n of len){if(q<n)return q===n-1;q-=n}}
 function wave(){
  const R=Math.min(3,devicePixelRatio||1),W=wv.clientWidth,H=wv.clientHeight;if(!W||!H)return;
  const pw=Math.round(W*R),ph=Math.round(H*R);if(wv.width!==pw||wv.height!==ph){wv.width=pw;wv.height=ph}
@@ -387,8 +394,8 @@ function wave(){
  const hill=(c,fall,fill,line)=>{wc.beginPath();for(let j=0;j<=48;j++){const t=fall?-UP+(2*UP+fall)*j/48:ra()-UP+(rb()-ra()+2*UP)*j/48;wc.lineTo(X(c+t),base-A*(fall?slope(t,fall):both(t)))}wc.fillStyle=fill;wc.fill();if(line){wc.strokeStyle=line;wc.lineWidth=2.5;wc.stroke()}};
  /* 自分が弾いたところの坂（裏拍のある形）。up 上がり坂か */
  const seg=(c,up,col)=>{wc.beginPath();for(let j=-10;j<=10;j++){const t=UP*j/10;wc.lineTo(X(c+t),base-A*(.5+(up?.5:-.5)*Math.sin(Math.PI*t/UP/2)))}wc.strokeStyle=col;wc.lineWidth=6;wc.lineCap='round';wc.stroke()};
- for(let k=0;k<4;k++)hill(k,rhy?0:FALL,k===3?'#b3483f':'#46718a');
- const p=pos();
+ const p=pos(),bar=p===null?0:Math.floor((p+X0)/4)*4;
+ for(let k=0;k<4;k++)hill(k,rhy?0:FALL,last(bar+k)?'#b3483f':'#46718a');
  const mine=()=>{
   const end=p===null?gaps[gaps.length-1].u:p,per=60000/bpm;
   for(const o of gaps.slice(-12)){
@@ -446,14 +453,24 @@ $('tones').addEventListener('click',pick(setTone));$('modes').addEventListener('
 for(const[i,d]of[['auto',false],['demo',true]])$(i).addEventListener('click',()=>{const same=timer&&demo===d;stopAuto();if(!same)startAuto(d)});
 const speed=d=>{bpm=Math.max(50,Math.min(160,bpm+d));put('uke-bpm',bpm);$('bpm').innerHTML='<small>テンポ</small><b>'+bpm+'</b>'};
 $('slow').addEventListener('click',()=>speed(-5));$('fast').addEventListener('click',()=>speed(5));
-function showEd(){$('list').innerHTML=prog.map((c,i)=>`<button data-i="${i}" aria-label="${CH[c].n}を外す">${CH[c].n}</button>`).join('')+'<i></i>'.repeat(8-prog.length);$('done').disabled=!prog.length;$('done').style.opacity=prog.length?1:.4;if(prog.length)put('uke-prog',prog.join(','))}
+/* sel 並びの中で選んでいる場所（-1 はなし）。足したコードは、すぐ長さを選べるように選んだ状態にする */
+let sel=-1;
+function showEd(){
+ $('list').innerHTML=prog.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===sel}">${CH[c].n}<small>${len[i]}拍</small></button>`).join('')+'<i></i>'.repeat(8-prog.length);
+ for(const b of $('lens').children){b.disabled=sel<0;b.setAttribute('aria-pressed',sel>=0&&+b.dataset.i===len[sel])}
+ /* 2拍がひとつだけだと、次のコードがリズムの途中から始まる */
+ let n=0,odd=false;for(const l of len){if(l>2&&n%4)odd=true;n+=l}
+ $('sum').textContent='ぜんぶで'+n+'拍'+(odd||n%4?'。2拍のコードは2つ続けると、きりがいいよ':'');
+ $('done').disabled=!prog.length;$('done').style.opacity=prog.length?1:.4;if(prog.length){put('uke-prog',prog.join(','));put('uke-len',len.join(','))}
+}
 $('add').innerHTML=CH.map((c,i)=>`<button data-i="${i}">${c.n}</button>`).join('');
 $('sets').innerHTML=SETS.map((s,i)=>`<button data-i="${i}">${s.map(c=>CH[c].n).join(' → ')}</button>`).join('');
-$('edit').addEventListener('click',()=>{stopAuto();showEd();$('ed').hidden=false});
-$('add').addEventListener('click',pick(i=>{if(prog.length<8){prog.push(i);showEd()}}));
-$('list').addEventListener('click',pick(i=>{prog.splice(i,1);showEd()}));
-$('sets').addEventListener('click',pick(i=>{prog=[...SETS[i]];showEd()}));
-$('done').addEventListener('click',()=>{$('ed').hidden=true;go(0)});
+$('edit').addEventListener('click',()=>{stopAuto();sel=-1;showEd();$('ed').hidden=false});
+$('add').addEventListener('click',pick(i=>{if(prog.length<8){prog.push(i);len.push(4);sel=prog.length-1;showEd()}}));
+$('list').addEventListener('click',pick(i=>{sel=sel===i?-1:i;showEd()}));
+$('lens').addEventListener('click',pick(n=>{if(sel<0)return;if(n)len[sel]=n;else{prog.splice(sel,1);len.splice(sel,1);sel=-1}showEd()}));
+$('sets').addEventListener('click',pick(i=>{prog=[...SETS[i]];len=prog.map(()=>4);sel=-1;showEd()}));
+$('done').addEventListener('click',()=>{$('ed').hidden=true;go(0);wave()});
 $('go').addEventListener('click',()=>{unlock();$('go').hidden=true;const t0=performance.now();(function w(){if(ctx&&ctx.state==='running')strum(1,.7,.04);else if(performance.now()-t0<1500)setTimeout(w,40)})()});
 addEventListener('keydown',e=>{
  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||!$('ed').hidden||!$('go').hidden)return;const k=e.key.toLowerCase();
