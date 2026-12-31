@@ -1,0 +1,361 @@
+<!doctype html>
+<!-- まねする鳥 v0.1 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="author" content="boonie-lab"><meta name="copyright" content="© 2026 boonie-lab">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dce5da"><meta name="color-scheme" content="light"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="まねする鳥">
+<link rel="icon" type="image/png" href="data:image/png;base64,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"><link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>まねする鳥</title>
+<style>
+:root{--bg:#dce5da;--ink:#20323a;--sub:#4c5f62;--line:#b3c3b8;--bird:#1f6f7c;--model:#c9562c;--paper:#f3f5ec}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP","Yu Gothic",sans-serif;touch-action:manipulation}
+main{max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 24px);position:relative}
+h1{font-size:15px;font-weight:600}
+header{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+button{font:inherit;color:inherit;border:1.5px solid var(--ink);background:transparent;border-radius:12px;min-height:46px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible{outline:3px solid var(--model);outline-offset:2px}
+#more{border:0;width:44px;padding:0;font-size:22px;margin-right:-10px}
+#stage{display:block;width:100%;height:230px}
+#say{min-height:3.2em;text-align:center;text-wrap:balance;word-break:auto-phrase;white-space:pre-line;display:grid;place-items:center}
+.main{display:grid;gap:8px;margin:8px 0 18px}
+#teach{background:var(--model);background:#b84a22;border-color:#b84a22;color:#fff;font-size:17px;min-height:54px}
+#teach.rec{background:var(--ink);border-color:var(--ink)}
+#sample{border:0;text-decoration:underline;text-underline-offset:4px;color:var(--sub);min-height:44px}
+section{border-top:1.5px solid var(--line);padding:14px 0}
+h2{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+h2 span{font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg{gap:0}.seg button{border-radius:0;margin-left:-1.5px}.seg button:first-child{border-radius:12px 0 0 12px;margin:0}.seg button:last-child{border-radius:0 12px 12px 0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.ears button{padding:6px 2px;line-height:1.3}.ears small{display:block;color:var(--sub);font-size:12px;min-height:1.3em}
+.ears .on{background:var(--paper)}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:4px}
+.ck input{width:20px;height:20px;accent-color:var(--bird)}
+#chart{display:block;width:100%;height:250px}
+.key{display:flex;gap:18px;font-size:13px;color:var(--sub);margin-bottom:4px}.key i{display:inline-block;width:20px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.bar{display:grid;grid-template-columns:4em 1fr 3em;gap:10px;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}
+.bar b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar b i{display:block;height:100%;background:var(--bird);width:100%;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.bar em{font-style:normal;text-align:right}
+.note{font-size:13px;color:var(--sub);margin-top:8px}
+dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);padding:20px;width:min(340px,88vw);margin:auto}
+dialog::backdrop{background:#20323a88}
+dialog div{display:grid;gap:8px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.bar b i{transition:none}}
+</style></head><body><main>
+<header><h1>まねする鳥</h1><button id="more" aria-label="メニュー">…</button></header>
+<canvas id="stage" role="img" aria-label="止まり木の鳥"></canvas>
+<p id="say" aria-live="polite"></p>
+<div class="main"><button id="teach">声を教える</button><button id="sample">マイクなしで、ホーホケキョ風を教える</button></div>
+<div id="after" hidden>
+<section><h2>練習 <span id="cnt"></span></h2>
+<div class="row seg"><button data-m="rest">休む</button><button data-m="slow">ゆっくり</button><button data-m="fast">早送り</button></div>
+<label class="ck"><input type="checkbox" id="aloud">練習の声も聞く</label></section>
+<section><h2>聞き比べ</h2>
+<div class="row ears"><button data-p="model">お手本<small>ふしだけ</small></button><button data-p="first">最初<small>0回</small></button><button data-p="mid">途中<small></small></button><button data-p="now">今<small></small></button></div></section>
+<section><h2>声のかたち</h2>
+<div class="key"><span><i style="background:#c9562c"></i>お手本</span><span><i style="background:#1f6f7c"></i>鳥</span></div>
+<canvas id="chart" role="img" aria-label="お手本と鳥の声の高さと響きの比較"></canvas></section>
+<section><h2>どこまで似た？</h2>
+<div class="bar"><span>高さ</span><b><i></i></b><em></em></div><div class="bar"><span>大きさ</span><b><i></i></b><em></em></div><div class="bar"><span>響き</span><b><i></i></b><em></em></div>
+<p class="note">最初のでたらめな声が0、お手本とぴったり同じなら100。言葉に聞こえるかどうかの点数ではありません。</p></section>
+</div>
+<dialog id="ask"><p id="askt"></p><div><button id="yes"></button><button id="no">やめる</button></div></dialog>
+<dialog id="menu"><p>まねする鳥 v0.1<br>© 2026 boonie-lab<br>このアプリは boonie-lab がつくりました。</p>
+<p class="note">録音は残しません。声の高さ・大きさ・響きの数字だけを、この端末に残します。どこにも送りません。</p>
+<div><button id="again">同じお手本で、最初から</button><button id="upd">最新版にする</button><button id="close">閉じる</button></div></dialog>
+</main>
+<script>
+function birdCore(){
+  const SR=16000,HOP=320,PW=640,N=1024,NB=16,KSTEP=3,NK=5; // 1コマ=20ms、つまみは60msごと
+  const cosT=new Float32Array(N/2),sinT=new Float32Array(N/2),rev=new Uint16Array(N);
+  for(let i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=Math.sin(2*Math.PI*i/N)}
+  for(let i=0;i<N;i++){let r=0;for(let b=0;b<10;b++)if(i>>b&1)r|=1<<(9-b);rev[i]=r}
+  function fft(re,im){
+    for(let i=0;i<N;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+    for(let s=2;s<=N;s<<=1){const h=s>>1,st=N/s;
+      for(let i=0;i<N;i+=s)for(let k=0;k<h;k++){const c=cosT[k*st],d=sinT[k*st],a=i+k,b=a+h;
+        const x=re[b]*c+im[b]*d,y=im[b]*c-re[b]*d;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}
+  }
+  const win=new Float32Array(PW);for(let i=0;i<PW;i++)win[i]=.5-.5*Math.cos(2*Math.PI*(i+.5)/PW);
+  const re=new Float32Array(N),im=new Float32Array(N),wac=new Float32Array(300);
+  re.set(win);fft(re,im);for(let i=0;i<N;i++){re[i]=re[i]*re[i]+im[i]*im[i];im[i]=0}fft(re,im);
+  for(let i=0;i<300;i++)wac[i]=re[i]/re[0];
+  const mel=f=>2595*Math.log10(1+f/700),imel=m=>700*(10**(m/2595)-1);
+  // 響き：16本の帯。warp は「のどの大きさの差」をならすための縮尺
+  function bank(warp){const lo=mel(180),hi=mel(6600),B=[];
+    for(let b=0;b<NB;b++){const c=[-1,0,1].map(d=>imel(lo+(hi-lo)*(b+1+d*1.25)/(NB+1))/warp*N/SR);
+      const w=[];let sum=0,k0=Math.max(1,Math.floor(c[0]));
+      for(let k=k0;k<=Math.min(N/2-1,Math.ceil(c[2]));k++){const v=k<c[1]?(k-c[0])/(c[1]-c[0]):(c[2]-k)/(c[2]-c[1]);const q=Math.max(0,v);w.push(q);sum+=q}
+      B.push({k0,w:w.map(x=>x/(sum||1))})}
+    return B}
+  // 聞く：音 → 高さ・大きさ・響きの数字
+  function hear(x,warp){
+    const B=bank(warp||1),F=Math.max(1,Math.ceil(x.length/HOP)),o={n:F,db:new Float32Array(F),st:new Float32Array(F),v:new Float32Array(F),sp:new Float32Array(F*NB)};
+    for(let f=0;f<F;f++){
+      const s=f*HOP+(HOP>>1)-(PW>>1);let e=0;re.fill(0);im.fill(0);
+      for(let i=0;i<PW;i++){const q=s+i;const v=q>=0&&q<x.length?x[q]*win[i]:0;re[i]=v;e+=v*v}
+      o.db[f]=10*Math.log10(e/(PW*.375)+1e-9);
+      fft(re,im);
+      for(let i=0;i<N;i++){re[i]=re[i]*re[i]+im[i]*im[i];im[i]=0}
+      let m=0;const top=[];
+      for(let b=0;b<NB;b++){let a=0;const g=B[b];for(let k=0;k<g.w.length;k++)a+=re[g.k0+k]*g.w[k];const d=10*Math.log10(a+1e-6);top.push(d)}
+      const mx=Math.max(...top);for(let b=0;b<NB;b++){top[b]=Math.max(top[b],mx-42);m+=top[b]/NB}
+      for(let b=0;b<NB;b++)o.sp[f*NB+b]=top[b]-m;
+      if(o.db[f]>-62){
+        fft(re,im);const r0=re[0]||1;let best=0,bl=0;
+        const R=l=>re[l]/r0/wac[l];
+        for(let l=7;l<230;l++){const a=R(l);if(a>.45&&a>=R(l-1)&&a>R(l+1)){const sc=a-.012*Math.log2(l);if(sc>best){best=sc;bl=l}}}
+        if(bl){const a=R(bl-1),b=R(bl),c=R(bl+1),p=bl+.5*(a-c)/(a-2*b+c||1);o.st[f]=12*Math.log2(SR/p/110);o.v[f]=1}
+      }
+    }
+    return o}
+  function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const noise=new Float32Array(SR*4);{const r=rng(7);for(let i=0;i<noise.length;i++)noise[i]=r()*2-1}
+  // 鳴く：つまみの楽譜 → 音。つまみは 0高さ 1大きさ 2口の開き 3口の奥行き 4かすれ（どれも0〜1）
+  function sing(sc,frames,home){
+    const L=frames*HOP,y=new Float32Array(L),K=sc.length/NK;let ph=0,a1=0,a2=0,b1=0,b2=0,c1=0,c2=0,lp=0,hp=0;
+    let F1=0,F2=0,amp=0,br=0,inc=0,p=[0,0,0,0,0,0,0,0,0];
+    const rs=(f,bw)=>{const r=Math.exp(-Math.PI*bw/SR),c=2*r*Math.cos(2*Math.PI*f/SR);return[c,-r*r,1-c+r*r]};
+    for(let i=0;i<L;i++){
+      if(i%40===0){const u=Math.min(K-1.0001,Math.max(0,(i/HOP-.5)/KSTEP)),k=u|0,t=u-k;
+        const g=j=>sc[k*NK+j]*(1-t)+sc[Math.min(K-1,k+1)*NK+j]*t;
+        inc=110*2**((home+(g(0)-.5)*36)/12)/SR;const A=g(1);amp=A<.03?0:10**((A-1)*46/20);
+        F1=260*(1150/260)**g(2);F2=Math.max(F1+250,800*(3300/800)**g(3));br=g(4);
+        p=[...rs(F1,95),...rs(F2,130),...rs(3700,260)]}
+      ph+=inc;if(ph>=1)ph-=1;
+      let s=2*ph-1;if(ph<inc){const t=ph/inc;s-=t+t-t*t-1}else if(ph>1-inc){const t=(ph-1)/inc;s-=t*t+t+t+1}
+      const nz=noise[i%noise.length];
+      lp+=.35*(s-lp);const voiced=lp*(1-br)*(1-br*.4),n=nz*br*.5;
+      let v=voiced+n*.7;
+      let q=p[2]*v+p[0]*a1+p[1]*a2;a2=a1;a1=q;q=p[5]*q+p[3]*b1+p[4]*b2;b2=b1;b1=q;
+      const par=q*3;let z=p[8]*(v)+p[6]*c1+p[7]*c2;c2=c1;c1=z;
+      const h=nz-hp;hp=nz;
+      y[i]=amp*(par+z*.25+h*br*br*.16)*.55}
+    return y}
+  const knots=n=>Math.max(3,Math.ceil(n/KSTEP)+1);
+  const med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
+  // のどの「素の響き」：先生と鳥の声質の差を半分だけならす
+  let neutral=null;
+  function neut(){if(neutral)return neutral;const n=48,sc=new Float32Array(knots(n)*NK),r=rng(3);for(let k=0;k<sc.length/NK;k++){sc[k*NK]=.5;sc[k*NK+1]=.9;sc[k*NK+2]=r();sc[k*NK+3]=r();sc[k*NK+4]=.15}
+    const h=hear(sing(sc,n,20)),m=new Float32Array(NB);for(let f=0;f<n;f++)for(let b=0;b<NB;b++)m[b]+=h.sp[f*NB+b]/n;return neutral=m}
+  // お手本を作る。残すのは数字だけ
+  function lesson(x){
+    let pk=0;for(const v of x)pk=Math.max(pk,Math.abs(v));if(pk<.004)return{err:'quiet'};
+    const h=hear(x,1/1.12);const s=[...h.db].sort((a,b)=>a-b),fl=s[s.length*.1|0],mx=s[s.length-1-(s.length*.02|0)];
+    if(mx<-52)return{err:'quiet'};if(mx-fl<9&&h.n>90)return{err:'noisy'};
+    const th=Math.max(mx-32,Math.min(fl+7,mx-10));
+    // 連続3コマ以上の声だけを採用（カチッという音を避ける）
+    let a=-1,z=-1,run=0;for(let i=0;i<h.n;i++){run=h.db[i]>th?run+1:0;if(run>=3){if(a<0)a=i-2;z=i}}
+    if(a<0||z-a<7)return{err:'short'};a=Math.max(0,a-2);z=Math.min(h.n-1,z+3);const n=z-a+1;
+    const t={n,db:[],st:[],v:[],sp:[]};
+    for(let i=a;i<=z;i++){t.db.push(Math.max(-46,h.db[i]-mx));t.st.push(h.st[i]);t.v.push(h.v[i]&&h.db[i]>th-4?1:0);for(let b=0;b<NB;b++)t.sp.push(h.sp[i*NB+b])}
+    // 高さの飛びをならす
+    const m0=med(t.st.filter((_,i)=>t.v[i]));
+    for(let i=0;i<n;i++)if(t.v[i]){while(t.st[i]-m0>9.5)t.st[i]-=12;while(m0-t.st[i]>9.5)t.st[i]+=12}
+    const c=t.st.slice();for(let i=0;i<n;i++)if(t.v[i]){const w=[];for(let j=-2;j<=2;j++)if(t.v[i+j])w.push(c[i+j]);if(w.length>2)t.st[i]=med(w)}
+    t.center=m0;t.voiced=t.v.reduce((p,q)=>p+q,0);
+    t.home=Math.max(17,Math.min(52,m0));for(let i=0;i<n;i++)t.st[i]+=t.home-m0;
+    const ne=neut(),mean=new Float32Array(NB);let ws=0;for(let i=0;i<n;i++){const w=wt(t.db[i]);ws+=w;for(let b=0;b<NB;b++)mean[b]+=w*t.sp[i*NB+b]}
+    for(let i=0;i<n;i++)for(let b=0;b<NB;b++)t.sp[i*NB+b]=+(t.sp[i*NB+b]-.5*(mean[b]/ws-ne[b])).toFixed(1);
+    t.db=t.db.map(v=>+v.toFixed(1));t.st=t.st.map(v=>+v.toFixed(2));
+    return t}
+  function wt(db){return Math.max(.04,Math.min(1,(db+40)/30))}
+  const REF=-20; // 鳥の「いちばん大きい声」の基準
+  // 比べる：コマごとの違い [高さ, 大きさ, 響き]
+  function compare(t,h){const E=[new Float32Array(t.n),new Float32Array(t.n),new Float32Array(t.n)];
+    for(let f=0;f<t.n;f++){const w=wt(t.db[f]),d=Math.max(-46,h.db[f]-REF);
+      const l=(t.db[f]-d)/9;E[1][f]=Math.sqrt(1+l*l)-1;
+      const loud=d>-30;
+      if(t.v[f]){if(h.v[f]){const q=(t.st[f]-h.st[f])/2;E[0][f]=w*1.3*(Math.sqrt(1+q*q)-1)}else E[0][f]=w*3.2}else E[0][f]=h.v[f]&&loud?.8:0;
+      let s=0;for(let b=0;b<NB;b++){const q=(t.sp[f*NB+b]-h.sp[f*NB+b])/7;s+=q*q}E[2][f]=w*1.5*(Math.sqrt(1+s/NB)-1)*1.6}
+    return E}
+  const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+  function hatch(t,seed){const r=rng(seed),K=knots(t.n),s=new Float32Array(K*NK);let c=[r(),r(),r(),r(),r()];
+    for(let k=0;k<K;k++)for(let j=0;j<NK;j++){c[j]+=(r()-.5)*.9;if(c[j]<0)c[j]=-c[j]*.5;if(c[j]>1)c[j]=1-(c[j]-1)*.5;c[j]=Math.min(1,Math.max(0,c[j]));s[k*NK+j]=j===4?c[j]*.6:j===1?.45+.55*c[j]:c[j]}
+    return s}
+  // 練習する鳥
+  function pupil(t,st){
+    const K=knots(t.n),r=Math.random,g=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
+    const P={score:Float32Array.from(st.score),step:st.step?Float32Array.from(st.step):new Float32Array(K).fill(.22),count:st.count||0,kept:st.kept||0,first:st.first||null,E:null};
+    const listen=s=>compare(t,hear(sing(s,t.n,t.home)));
+    P.parts=()=>P.E.map(mean);
+    P.base=()=>{P.E=listen(P.score);if(!P.first)P.first=P.parts()};P.base();
+    P.practice=()=>{
+      if(P.count%8===0)P.base();
+      const s=P.score.slice(),sp=4,off=r()*sp|0,touched=[],leap=r()<.08;
+      for(let k=off;k<K;k+=sp){const old=s.slice(k*NK,k*NK+NK),two=r()<.4&&k+1<K,z=leap?.4:P.step[k];const m=r()*NK|0;
+        for(let j=0;j<NK;j++)if(j===m||r()<.3){const d=g()*z;for(let q=0;q<(two?2:1);q++){const i=(k+q)*NK+j;let v=s[i]+d;if(v<0)v=-v*.5;if(v>1)v=1-(v-1)*.5;s[i]=Math.min(1,Math.max(0,v))}}
+        touched.push([k,two])}
+      const E=listen(s);let any=0;
+      for(const[k,two]of touched){const a=Math.max(0,(k-1)*KSTEP-1),b=Math.min(t.n,(k+(two?2:1))*KSTEP+2);let o=0,n=0;
+        for(let f=a;f<b;f++)for(let e=0;e<3;e++){o+=P.E[e][f];n+=E[e][f]}
+        if(b>a&&n<o-1e-4){any++;for(let i=k*NK;i<Math.min(K,k+(two?2:1))*NK;i++)P.score[i]=s[i];for(let f=a;f<b;f++)for(let e=0;e<3;e++)P.E[e][f]=E[e][f];if(!leap)P.step[k]=Math.min(.35,P.step[k]*1.25)}
+        else if(!leap)P.step[k]=Math.max(.02,P.step[k]*.965)}
+      P.count++;if(any)P.kept++;return any}
+    return P}
+  return{SR,HOP,NB,NK,KSTEP,hear,sing,lesson,hatch,pupil,knots,rng,REF}
+}
+
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],C=birdCore(),KEY='mimic-bird-v1';
+let S=null,view=null,mode='rest',playing=null,recState=null,modelH=null;
+const say=t=>{$('#say').textContent=t};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* 練習係（別の場所で計算して、画面を重くしない） */
+function workerMain(core){const C=core();let P=null,t=null,mode='rest',tm=0,left=0,snaps=[],gen=0,last=0;
+  const MARK=[0,10,30,100,300,1000,3000,10000];
+  const sum=a=>a[0]+a[1]+a[2];
+  function post(why){P.base();const h=C.hear(C.sing(P.score,t.n,t.home)),p=P.parts();
+    postMessage({gen,why,mode,score:[...P.score],step:[...P.step],count:P.count,kept:P.kept,first:P.first,parts:p,snaps,h:{db:h.db,st:h.st,v:h.v,sp:h.sp}});last=Date.now()}
+  function snap(){if(MARK.includes(P.count))snaps.push({c:P.count,s:[...P.score],e:sum(P.parts())})}
+  function tick(){clearTimeout(tm);if(mode==='rest'||!P)return;
+    const n=mode==='fast'?4:1;for(let i=0;i<n;i++){P.practice();snap()}
+    if(mode==='fast'&&(left-=n)<=0){mode='rest';post('tired');return}
+    if(mode==='slow'||Date.now()-last>220)post('go');
+    tm=setTimeout(tick,mode==='fast'?100:1000)}
+  onmessage=e=>{const d=e.data;
+    if(d.load){clearTimeout(tm);t=d.load.t;gen=d.load.gen;mode='rest';P=C.pupil(t,d.load);snaps=d.load.snaps||[];if(!snaps.length)snap();post('load')}
+    if(d.mode&&P){mode=d.mode;left=3000;if(mode==='rest'){clearTimeout(tm);post('rest')}else tick()}}}
+const W=new Worker(URL.createObjectURL(new Blob(['('+workerMain+')('+birdCore+')'],{type:'text/javascript'})));
+let saved=0;
+W.onmessage=e=>{const d=e.data;if(!S||d.gen!==S.gen)return;
+  view=d.h;Object.assign(S,{score:d.score,step:d.step,count:d.count,kept:d.kept,first:d.first,parts:d.parts,snaps:d.snaps});
+  if(d.why==='tired'){mode='rest';say('たくさん練習して、ひと休み。「今」を聞いてみて。')}
+  if(d.why!=='go'||Date.now()-saved>1500)save();
+  ui()};
+W.onerror=()=>say('練習の計算が動きませんでした。ブラウザを新しくすると動くかもしれません。');
+function save(){if(!S)return;saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,gen:0}))}catch(e){}}
+function setMode(m){mode=m;W.postMessage({mode:m});if(m==='slow')say('1秒に1回、鳴いては比べています。');if(m==='fast')say('練習中。近づいた鳴き方だけを残しています。');if(m==='rest')say('休んでいます。');ui()}
+const sum=a=>a[0]+a[1]+a[2];
+function midSnap(){const now=sum(S.parts),f=sum(S.first),h=(f+now)/2;return S.snaps.filter(s=>s.c>0&&s.c<S.count).sort((a,b)=>Math.abs(a.e-h)-Math.abs(b.e-h))[0]}
+
+/* 音を出す */
+let ac=null,src=null;
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+async function audio(){if(!ac||ac.state==='closed')ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')await ac.resume();return ac}
+function up3(x){const n=x.length*3,y=new Float32Array(n),R=8,T=[];
+  for(let p=0;p<3;p++){const w=[];let s=0;for(let k=-R+1;k<=R;k++){const d=k-p/3,v=(d===0?1:Math.sin(Math.PI*d)/(Math.PI*d))*(.5+.5*Math.cos(Math.PI*d/(R+.5)));w.push(v);s+=v}T.push(w.map(v=>v/s))}
+  for(let i=0;i<n;i++){const b=i/3|0,w=T[i%3];let s=0;for(let k=0;k<w.length;k++){const q=b+k-R+1;if(q>=0&&q<x.length)s+=x[q]*w[k]}y[i]=s}return y}
+function stop(){if(src){src.onended=null;try{src.stop()}catch(e){}src=null}playing=null;$$('.ears .on').forEach(b=>b.classList.remove('on'))}
+async function play(x,meta){stop();session('playback');const a=await audio();const y=up3(x);let pk=0;for(const v of y)pk=Math.max(pk,Math.abs(v));
+  const g=Math.min(2.4,.8/(pk||1)),L=y.length;for(let i=0;i<L;i++)y[i]*=g*Math.min(1,i/300,(L-i)/900);
+  const b=a.createBuffer(1,L,48000);b.getChannelData(0).set(y);const s=src=a.createBufferSource();s.buffer=b;s.connect(a.destination);
+  const env=C.hear(x).db;playing={t0:a.currentTime,dur:L/48000,env,...meta};
+  return new Promise(r=>{s.onended=()=>{if(src===s)stop();r()};s.start()})}
+function modelTune(){const t=S.t,L=t.n*C.HOP,y=new Float32Array(L);let ph=0,st=t.home,am=0;
+  for(let i=0;i<L;i++){const f=i/C.HOP|0;if(t.v[f])st+=(t.st[f]-st)*.006;am+=((t.v[f]?10**(t.db[f]/20):0)-am)*.004;ph+=110*2**(st/12)/C.SR;y[i]=.3*am*(Math.sin(6.2832*ph)+.25*Math.sin(12.5664*ph))}return y}
+$$('[data-p]').forEach(b=>b.onclick=async()=>{const k=b.dataset.p;if(!S||recState)return;
+  if(playing&&playing.k===k){stop();return}
+  const s=k==='first'?S.snaps[0].s:k==='mid'?midSnap()?.s:S.score;if(!s)return;
+  const p=play(k==='model'?modelTune():C.sing(Float32Array.from(s),S.t.n,S.t.home),{k,bird:k!=='model'});
+  b.classList.add('on');try{await p}catch(e){say('音を出せませんでした。もう一度押してみて。')}});
+let aloudT=0;
+setInterval(()=>{if($('#aloud').checked&&S&&mode!=='rest'&&!playing&&!recState&&!document.hidden&&ac&&ac.state==='running'&&Date.now()>aloudT){
+  aloudT=Date.now()+S.t.n*20+1600;play(C.sing(Float32Array.from(S.score),S.t.n,S.t.home),{k:'loud',bird:true})}},300);
+$('#aloud').onchange=e=>{if(e.target.checked){session('playback');audio();if(mode==='rest')say('練習を始めると、途中の声が聞こえます。')}else if(playing&&playing.k==='loud')stop()};
+
+/* 声を聞く */
+function to16k(x,sr){const r=sr/C.SR,n=Math.floor(x.length/r),y=new Float32Array(n),H=Math.ceil(r*8);
+  for(let i=0;i<n;i++){const c=i*r;let s=0,w=0;for(let k=Math.ceil(c-H);k<=c+H;k++){const d=(k-c)/r*.94,v=(Math.abs(d)<1e-6?1:Math.sin(Math.PI*d)/(Math.PI*d))*(.5+.5*Math.cos(Math.PI*(k-c)/(H+1)));w+=v;if(k>=0&&k<x.length)s+=x[k]*v}y[i]=s/w}
+  let m=0;for(const v of y)m+=v/n;let l=0,px=0;for(let i=0;i<n;i++){const v=y[i]-m;l=v-px+.975*l;px=v;y[i]=l}return y}
+const WHY={quiet:'声が小さくて聞こえなかったみたい。もう少し近くで。',noisy:'まわりの音にまぎれたみたい。もう一度、近くで。',short:'短すぎたみたい。もう少し長く。'};
+async function record(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('ここではマイクが使えません。公開版（https）をSafariやChromeで開いてください。');return}
+  const before=mode;stop();if(mode!=='rest')setMode('rest');
+  recState={lv:0,wait:true};ui();say('マイクの許可を待っています。');session('play-and-record');
+  let st,rc;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    rc=new(window.AudioContext||window.webkitAudioContext)();await rc.resume();
+    const sr=rc.sampleRate,max=sr*2.8,buf=[];let n=0;
+    const m=rc.createMediaStreamSource(st),p=rc.createScriptProcessor(2048,1,1);
+    await new Promise(done=>{recState={lv:0,end:done,prog:0};say('どうぞ。2秒くらいの短い声で。');ui();
+      p.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);buf.push(new Float32Array(d));n+=d.length;let s=0;for(const v of d)s+=v*v;recState.lv=Math.max(Math.sqrt(s/d.length)*6,recState.lv*.7);recState.prog=n/max;if(n>=max)done()};
+      m.connect(p);p.connect(rc.destination);setTimeout(done,6000)});
+    p.onaudioprocess=null;p.disconnect();m.disconnect();
+    const x=new Float32Array(n);let o=0;for(const b of buf){x.set(b,o);o+=b.length}
+    buf.length=0;const cut=Math.min(x.length,sr*.12|0);
+    recState=null;learn(n>sr*.3?C.lesson(to16k(x.subarray(cut),sr)):{err:'short'})
+  }catch(e){recState=null;const n=e&&e.name;say(n==='NotAllowedError'?'マイクが許可されていません。ブラウザの設定で、このページのマイクを許可してください。':n==='NotFoundError'?'マイクが見つかりませんでした。':'マイクをうまく使えませんでした。もう一度押してみて。')}
+  if(st)st.getTracks().forEach(t=>t.stop());if(rc)rc.close().catch(()=>{});session('playback');ui()}
+let gen=0;
+function learn(t){if(t.err){say(WHY[t.err]);return}
+  start(t);say(t.voiced<t.n*.15?'覚えたけれど、高さがはっきりしない音かも。練習させてみて。':'覚えたよ。まだ、でたらめな声です。\n練習させてみて。')}
+function start(t){stop();mode='rest';S={t,score:[...C.hatch(t,Math.random()*1e9|0)],count:0,kept:0,snaps:[],gen:++gen};load()}
+function load(){modelH=null;W.postMessage({load:S})}
+function uguisu(){const y=new Float32Array(C.SR*1.7);let ph=0;const seg=[[.05,.85,1050,1050],[.93,1.03,1500,1850],[1.05,1.15,2050,1500],[1.17,1.42,1750,1150]];
+  for(let i=0;i<y.length;i++){const t=i/C.SR;for(const[a,b,f,g]of seg)if(t>=a&&t<b){const u=(t-a)/(b-a);ph+=(f+(g-f)*u)/C.SR;y[i]=.25*Math.min(1,(t-a)/(a<.1?.18:.02),(b-t)/.04)*Math.sin(6.2832*ph)}}return y}
+function ask(t,y,f){if(!S||S.count<1){f();return}$('#askt').textContent=t;$('#yes').textContent=y;$('#yes').onclick=()=>{$('#ask').close();f()};$('#ask').showModal()}
+$('#no').onclick=()=>$('#ask').close();
+$('#teach').onclick=()=>{if(recState){if(recState.end)recState.end();return}ask('新しい声を教えると、今まで練習した声は忘れます。','新しい声を教える',record)};
+$('#sample').onclick=()=>{if(!recState)ask('新しい声を教えると、今まで練習した声は忘れます。','ホーホケキョ風を教える',()=>learn(C.lesson(uguisu())))};
+$$('[data-m]').forEach(b=>b.onclick=()=>{if(S&&!recState)setMode(b.dataset.m)});
+$('#more').onclick=()=>$('#menu').showModal();$('#close').onclick=()=>$('#menu').close();
+$('#again').onclick=()=>{$('#menu').close();if(!S||recState)return;const t=S.t;start(t);say('同じお手本で、また最初から。前とちがう鳴き方から始まります。')};
+$('#upd').onclick=()=>{$('#menu').close();if(location.hostname!=='boonie-lab.github.io'){say('公開版（GitHub）で使えるボタンです。');return}if(navigator.onLine===false){say('ネットにつながってから押してね。');return}save();location.replace(location.pathname+'?v='+Date.now())};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(recState&&recState.end)recState.end();if(mode!=='rest'){setMode('rest')}save()}});
+
+/* 画面 */
+function ui(){const r=recState;$('#teach').textContent=r?(r.wait?'許可を待っています':'聞いています（押すと終わる）'):S?'新しい声を教える':'声を教える';$('#teach').classList.toggle('rec',!!r);
+  $('#sample').disabled=!!r;$('#again').hidden=!S;$('#after').hidden=!S||!S.parts;if(!S||!S.parts)return;
+  $('#cnt').textContent=S.count.toLocaleString()+'回鳴いて、'+S.kept.toLocaleString()+'回残した';
+  $$('[data-m]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===mode);b.disabled=!!r});$$('[data-p]').forEach(b=>b.disabled=!!r);
+  const m=midSnap();$('[data-p=mid]').disabled=!!r||!m;$('[data-p=mid] small').textContent=m?m.c.toLocaleString()+'回':'まだ';$('[data-p=now] small').textContent=S.count.toLocaleString()+'回';
+  $$('.bar').forEach((b,i)=>{const v=S.first[i]>1e-6?Math.max(0,Math.min(100,100*(1-S.parts[i]/S.first[i]))):0;b.querySelector('b i').style.transform=`scaleX(${v/100})`;b.querySelector('em').textContent=Math.round(v)});
+  chart()}
+function fit(c){const d=Math.min(3,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
+function chart(){if(!view||!S)return;const[g,w]=fit($('#chart')),t=S.t,n=t.n,H=150,X=f=>4+(w-8)*(f+.5)/n;
+  let lo=1e9,hi=-1e9;for(let i=0;i<n;i++)if(t.v[i]){lo=Math.min(lo,t.st[i]);hi=Math.max(hi,t.st[i])}if(lo>hi){lo=t.home-6;hi=t.home+6}
+  const pad=Math.max(5,(12-(hi-lo))/2);lo-=pad;hi+=pad;const Y=s=>Math.max(8,Math.min(H-8,H-(s-lo)/(hi-lo)*H));
+  g.fillStyle='#f3f5ec';g.beginPath();g.roundRect?g.roundRect(0,0,w,H,10):g.rect(0,0,w,H);g.fill();
+  
+  const line=(st,v,db,off,col,k)=>{g.strokeStyle=col;g.lineCap='round';for(let i=1;i<n;i++)if(v[i]&&v[i-1]&&db[i]-off>-34&&Math.abs(st[i]-st[i-1])<7){g.lineWidth=k*(.6+Math.max(0,(db[i]-off+34)/34)*6);g.beginPath();g.moveTo(X(i-1),Y(st[i-1]));g.lineTo(X(i),Y(st[i]));g.stroke()}};
+  line(t.st,t.v,t.db,0,'#e2a184',1.9);line(view.st,view.v,view.db,C.REF,'#1f6f7c',.75);
+  g.font='12px sans-serif';g.lineWidth=4;g.strokeStyle='#f3f5ec';for(const[a,y]of[['高い',16],['低い',H-8]]){g.strokeText(a,8,y);g.fillStyle='#4c5f62';g.fillText(a,8,y)}
+  // 響き：下から上へ、低い音〜高い音の強さ
+  const strip=(sp,db,off,y,rgb,lab)=>{const h=34,cw=(w-8)/n;for(let i=0;i<n;i++){const a=Math.max(0,Math.min(1,(db[i]-off+40)/30));for(let b=0;b<C.NB;b++){const q=Math.max(0,Math.min(1,(sp[i*C.NB+b]+8)/26))*a;g.fillStyle=`rgba(${rgb},${q.toFixed(2)})`;g.fillRect(4+i*cw,y+h-(b+1)*h/C.NB,cw+.6,h/C.NB+.4)}}
+    g.strokeStyle='#b3c3b8';g.lineWidth=1;g.strokeRect(4,y,w-8,h)};
+  g.fillStyle='#4c5f62';g.fillText('響き（濃いほど強い）',4,H+20);strip(t.sp,t.db,0,H+27,'201,86,44');strip(view.sp,view.db,C.REF,H+65,'31,111,124')}
+let beak=0,tilt=0,blinkAt=2000,hop=0;
+function draw(ts){requestAnimationFrame(draw);if(document.hidden)return;
+  const[g,w,h]=fit($('#stage')),tm=ts/1000,P=playing;let open=0;
+  if(P&&P.bird&&ac){const f=(ac.currentTime-P.t0)*50|0;open=f<P.env.length&&f>=0?Math.max(0,Math.min(1,(P.env[f]+46)/30)):0}
+  else if(mode!=='rest'&&!P)open=Math.max(0,Math.sin(tm*(mode==='fast'?17:7)))*.28*(Math.sin(tm*1.3)>-.3?1:0);
+  beak+=(open-beak)*.45;const hear=(recState&&!recState.wait)||(P&&!P.bird);tilt+=((hear?.3:0)-tilt)*.12;
+  const cx=w/2,by=h-38,br=calm?0:Math.sin(tm*2.1)*1.4;
+  g.lineCap='round';g.lineJoin='round';
+  // 止まり木
+  g.strokeStyle='#7b6650';g.lineWidth=9;g.beginPath();g.moveTo(cx-w*.43,by+17);g.quadraticCurveTo(cx-20,by+6,cx+w*.43,by+11);g.stroke();
+  g.lineWidth=5;g.beginPath();g.moveTo(cx+w*.27,by+9);g.lineTo(cx+w*.35,by-16);g.stroke();
+  g.fillStyle='#7f9c74';for(const[a,b,r]of[[.36,-24,.5],[.33,-20,-1.3]]){g.save();g.translate(cx+w*a,by+b);g.rotate(r);g.beginPath();g.ellipse(9,0,13,5.5,0,0,7);g.fill();g.restore()}
+  g.save();g.translate(cx-4,by);
+  // しっぽ
+  g.fillStyle='#174e59';g.beginPath();g.moveTo(34,-38);g.lineTo(92,14);g.lineTo(76,24);g.lineTo(18,-14);g.fill();
+  // 足
+  g.strokeStyle='#b7793a';g.lineWidth=3.5;for(const x of[-9,9]){g.beginPath();g.moveTo(x,-10);g.lineTo(x,8);g.moveTo(x-7,10);g.lineTo(x+6,9);g.stroke()}
+  // からだ
+  g.save();g.translate(0,-48);g.rotate(-.32);g.fillStyle='#1f6f7c';g.beginPath();g.ellipse(4,0,39,47+br+beak*3,0,0,7);g.fill();
+  g.save();g.clip();g.fillStyle='#e6b45c';g.beginPath();g.ellipse(-25-beak*2,2,27+beak*4,42,.12,0,7);g.fill();g.restore();
+  g.fillStyle='#174e59';g.beginPath();g.moveTo(4,-16);g.bezierCurveTo(40,-18,46,20,34,50);g.bezierCurveTo(16,42,0,14,4,-16);g.fill();g.restore();
+  // あたま
+  g.save();g.translate(-17,-104-br*.5-beak*3);g.rotate(tilt+beak*.16);
+  g.fillStyle='#1f6f7c';g.beginPath();g.arc(0,0,28,0,7);g.fill();
+  g.strokeStyle='#1f6f7c';g.lineWidth=5;for(const a of[0,.35]){g.beginPath();g.moveTo(6,-24);g.quadraticCurveTo(12+a*20,-38,20+a*18,-39+a*22);g.stroke()}
+  g.fillStyle='#f3f5ec';g.beginPath();g.ellipse(-10,2,13,12,0,0,7);g.fill();
+  const bl=ts>blinkAt&&ts<blinkAt+130;if(ts>blinkAt+130)blinkAt=ts+1800+Math.random()*3500;
+  if(bl){g.strokeStyle='#20323a';g.lineWidth=2.5;g.beginPath();g.moveTo(-14,0);g.lineTo(-5,0);g.stroke()}else{g.fillStyle='#20323a';g.beginPath();g.arc(-10,0,5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(-11.6,-1.8,1.5,0,7);g.fill()}
+  const o=beak*.55;g.fillStyle='#d9822b';g.save();g.translate(-24,5);g.rotate(o*.55);g.beginPath();g.moveTo(1,-7);g.quadraticCurveTo(-14,-7,-20,3);g.lineTo(1,2);g.fill();g.restore();
+  g.fillStyle='#b9651c';g.save();g.translate(-24,6);g.rotate(-o);g.beginPath();g.moveTo(1,0);g.lineTo(-13,1);g.quadraticCurveTo(-8,7,1,6);g.fill();g.restore();
+  g.restore();g.restore();
+  // 聞いているとき：届いた音の大きさ
+  if(recState&&!recState.wait){const L=Math.min(1,recState.lv);g.strokeStyle='#c9562c';for(let i=0;i<3;i++){g.globalAlpha=Math.max(.12,Math.min(1,L*3-i*.6));g.lineWidth=4;g.beginPath();g.arc(cx-w*.36,by-96,10+i*12,-.8,.8);g.stroke()}g.globalAlpha=1;g.fillStyle='#c9562c';g.fillRect(cx-w*.43,h-5,w*.86*Math.min(1,recState.prog),4)}
+}
+addEventListener('resize',()=>S&&S.parts&&chart());
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.t&&s.t.sp.length===s.t.n*C.NB&&s.score.length===C.knots(s.t.n)*C.NK)S={...s,gen:++gen}}catch(e){}
+if(S){load();say('前に覚えた声を、覚えています。')}else say('短い声を1つ教えると、鳥がまねを始めます。');
+ui();requestAnimationFrame(draw);
+</script></body></html>
