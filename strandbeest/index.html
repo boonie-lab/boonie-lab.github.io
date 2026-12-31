@@ -84,19 +84,19 @@ footer{padding:0 var(--r) calc(30px + env(safe-area-inset-bottom,0px)) var(--l);
 <section><h2>実験</h2><div class="g">
 <article><img src="necks.jpg" alt=""><div><h3>実験の棚</h3><p>途中でやめたもの、温めているもの、計算の記録。</p><button data-go="shelf" aria-label="実験の棚をひらく">ひらく</button></div></article></div></section>
 </div>
-<footer>v0.8　つくった人 boonie-lab</footer>
+<footer>v0.8.2　つくった人 boonie-lab</footer>
 </main>
 <div id="stage" hidden></div><div id="safe"></div>
 <script>
 {
 /* 部屋（ページ）の一覧。足すときは、ここと、data-go のついたボタンを足す。
    up は、棚からひらいたときのもどる先。入口からひらいたときは、入口へもどる（via が覚えておく）。棚のカードは shelf.html の CARDS に足す */
-const ROOMS={walk:{file:'walk.html',name:'歩き試作 v0.8.2'},'walk-v07':{file:'walk-v07.html',name:'歩き試作 v0.7'},'walk-v06':{file:'walk-v06.html',name:'歩き試作 v0.6'},
+const ROOMS={walk:{file:'walk.html',name:'歩き試作 v0.8.3'},'walk-v07':{file:'walk-v07.html',name:'歩き試作 v0.7'},'walk-v06':{file:'walk-v06.html',name:'歩き試作 v0.6'},
   workshop:{file:'workshop.html',name:'組み立て工房'},evolution:{file:'evolution.html',name:'脚の長さ探し'},island:{file:'island.html',name:'進化の島'},
   experiment:{file:'experiment.html',name:'ごほうびの穴'},lab:{file:'lab.html',name:'くらべる台'},
   caterpillar:{file:'caterpillar.html',name:'イモムシ型'},'caterpillar-lab':{file:'caterpillar.html#lab',name:'イモムシ型は進める？',up:'shelf'},steer:{file:'steer.html',name:'イモムシ型は曲がれる？',up:'shelf'},
   'caterpillar-how':{file:'caterpillar-how.html',name:'イモムシ型のしくみ'},
-  waves:{file:'waves.html',name:'波うちぎわ v0.11.2'},'waves-how':{file:'waves-how.html',name:'波を計算でつくるしくみ'},
+  waves:{file:'waves.html',name:'波うちぎわ v0.11.4'},'waves-how':{file:'waves-how.html',name:'波を計算でつくるしくみ'},
   shelf:{file:'shelf.html',name:'実験の棚'},necks:{file:'necks.html',name:'向かい合う2頭の首',up:'shelf'},compare:{file:'compare.html',name:'3頭くらべ',up:'shelf'},ground:{file:'ground.html',name:'地面くらべ',up:'shelf'}};
 const $=i=>document.getElementById(i),gate=$('gate'),stage=$('stage');
 let now='',pushed=false,from=null;

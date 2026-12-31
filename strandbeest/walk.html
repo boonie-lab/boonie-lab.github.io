@@ -30,6 +30,7 @@ button{font:inherit;color:inherit;border:0;background:none;min-height:44px;curso
 #more .tg{display:flex;gap:6px}#more .tg button{flex:1;border-radius:9px;padding:0 4px;background:var(--key)}
 #more .tg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #more h2{margin:0 0 5px;font-size:13px;font-weight:600;color:var(--sub)}#more .tg+h2{margin-top:12px}
+#moon{display:flex;align-items:center;gap:8px;margin:10px 0 12px;font-size:14px;line-height:1.4}
 #more p{margin:10px 0 0;font-size:13px;color:var(--sub)}
 /* 時刻と風のホイール。板は敷かず、目盛りと文字だけを景色にのせる */
 .wh{--w:min(200px,calc((100% - 98px)/2));width:var(--w);bottom:calc(12px + var(--s-bottom,env(safe-area-inset-bottom)));text-align:center}
@@ -49,7 +50,7 @@ button{font:inherit;color:inherit;border:0;background:none;min-height:44px;curso
 <div id="ui">
   <button id="home" aria-label="入口へもどる">‹ 入口</button>
   <div id="top"><button id="view" aria-label="視点を切りかえる。今は全体">視点：全体</button><button id="watch">眺める</button><button id="dots" aria-label="そのほかの設定" aria-expanded="false" aria-controls="more">…</button></div>
-  <div id="more" hidden><h2>時間（「流れる」は1分で30分）</h2><div class="tg" role="group" aria-label="時間の流れ"><button data-t="stop" aria-pressed="false">止める</button><button data-t="flow" aria-pressed="true">流れる</button><button data-t="now" aria-pressed="false">今の時間</button></div><h2>開いたとき（次からも、この始まり方）</h2><div class="tg" role="group" aria-label="開いたとき"><button data-o="eve" aria-pressed="true">夕方から</button><button data-o="now" aria-pressed="false">今の時間</button></div><h2>生き物らしさのもと</h2><div class="tg" role="group" aria-label="生き物らしさのもと"><button id="flex" aria-pressed="true">しなり</button><button id="gap" aria-pressed="true">ズレ</button><button id="gust" aria-pressed="true">風のむら</button></div><p>v0.8.2　つくった人 boonie-lab</p></div>
+  <div id="more" hidden><h2>時間（「流れる」は1分で30分）</h2><div class="tg" role="group" aria-label="時間の流れ"><button data-t="stop" aria-pressed="false">止める</button><button data-t="flow" aria-pressed="true">流れる</button><button data-t="now" aria-pressed="false">今の時間</button></div><div id="moon"></div><h2>開いたとき（次からも、この始まり方）</h2><div class="tg" role="group" aria-label="開いたとき"><button data-o="eve" aria-pressed="true">夕方から</button><button data-o="now" aria-pressed="false">今の時間</button></div><h2>生き物らしさのもと</h2><div class="tg" role="group" aria-label="生き物らしさのもと"><button id="flex" aria-pressed="true">しなり</button><button id="gap" aria-pressed="true">ズレ</button><button id="gust" aria-pressed="true">風のむら</button></div><p>v0.8.3　つくった人 boonie-lab</p></div>
   <div id="wt" class="wh"><button id="clock">17:00 夕</button><canvas id="hour" role="slider" tabindex="0" aria-label="時刻" aria-valuemin="0" aria-valuemax="24"></canvas></div>
   <button id="puff">吹く</button>
   <div id="ww" class="wh"><span id="now">横風 5.0</span><canvas id="wind" role="slider" tabindex="0" aria-label="風の強さ" aria-valuemin="0" aria-valuemax="10"></canvas></div>
@@ -86,7 +87,7 @@ for(let i=0;i<ROWS;i++)for(const side of[-1,1]){
   const own={};for(const k in HOLY)own[k]=HOLY[k]*(1+(k==='m'||k==='a'||k==='l'?0:rs()*.007));
   legs.push({row:i,side,own,ideal:table(HOLY,side),odd:table(own,side),z:rows[i].z+side*.045,pen:0,load:0,on:false,wob:0,wobv:0,px:0,pz:0,lastx:1e9});
 }
-const S={wind:5,flex:true,gap:true,gust:true,puff:0,h:17,hg:17,time:'flow'};
+const S={wind:5,flex:true,gap:true,gust:true,puff:0,h:17,hg:17,time:'flow',real:false,w:0};
 const B={x:0,y:1.75,z:0,vx:0,vy:0,vz:0,yaw:0,pit:0,rol:0,wy:0,wp:0,wr:0,th:0,om:0,sail:0,wind:0,t:0,fx:1,gp:1};
 /* 翼：横風（-z から +z）を受けて左右に振れ、ひねりながら軸を回す。
    脚の軸の歯車が、翼の軸の同じ大きさの歯車とかみ合う（脚1周で翼1往復。v0.7は2往復）。
@@ -313,7 +314,7 @@ uniform mat4 uM;out vec3 P,Nn;out float vt;void main(){vec3 d=Bb-A;float l=lengt
  vec3 n=u*v.x+w*v.y;P=mix(A,Bb,v.z)+4.*v.z*(1.-v.z)*bend+n*rt.x;Nn=n;vt=rt.y;gl_Position=uM*vec4(P,1.);}`;
 try{
 pEnv=prog(`out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,0.,1.);}`,
-`in vec2 q;out vec4 o;uniform vec3 uR,uUp,uF,uMoon,uPole,uDs;uniform float uMo,uSt,uDi,uAng;uniform vec2 uTan;uniform float uSft,uBx,uBz,uSho;uniform highp sampler2D uSand;
+`in vec2 q;out vec4 o;uniform vec3 uR,uUp,uF,uMoon,uMl,uPole,uDs;uniform float uMo,uSt,uDi,uAng;uniform vec2 uTan;uniform float uSft,uBx,uBz,uSho;uniform highp sampler2D uSand;
 float sd(vec2 p){return textureLod(uSand,p/vec2(24.576,12.288),0.).r;}
 float gh(vec2 p){return .022*sin(p.x*.55+p.y*.3)+.018*sin(p.y*.8-p.x*.23+1.)+.009*sin(p.x*1.7-p.y*1.1);}
 // 星：空の向きをマス目に分け、ところどころに1つずつ置く。空ごと、ゆっくり回る
@@ -327,7 +328,7 @@ void main(){vec3 d=normalize(uF+uR*q.x*uTan.x+uUp*(q.y+uSft)*uTan.y);gl_FragDept
    if(uSt>0.)c+=vec3(.8,.88,1.)*stars(d)*uSt*smoothstep(.0,.22,d.y);
    c+=uDs*uDi*smoothstep(.99968,.99982,dot(d,uSd));                      // 太陽
    if(uMo>0.){float m=max(dot(d,uMoon),0.);c+=uMo*vec3(.22,.27,.36)*(.35*pow(m,60.)+.8*pow(m,900.));   // 月：太陽のある側だけ光る
-     vec3 r=(d-uMoon*m)/.022;float l=dot(r,r);if(l<1.&&m>.9){vec3 n=r-uMoon*sqrt(1.-l);c=mix(c,mix(c*.9+vec3(.012,.015,.02),vec3(2.3,2.15,1.8)*(.8+.4*ns(r.xy*3.+5.)),smoothstep(.0,.3,dot(n,uSd))),uMo*smoothstep(1.,.88,l));}}vec2 k=d.xz/(d.y+.12);float cl=smoothstep(.48,.85,fbm(k*vec2(.55,1.5)+uT*.004));
+     vec3 r=(d-uMoon*m)/.022;float l=dot(r,r);if(l<1.&&m>.9){vec3 n=r-uMoon*sqrt(1.-l);c=mix(c,mix(c*.9+vec3(.012,.015,.02),vec3(2.3,2.15,1.8)*(.8+.4*ns(r.xy*3.+5.)),smoothstep(.0,.3,dot(n,uMl))),uMo*smoothstep(1.,.88,l));}}vec2 k=d.xz/(d.y+.12);float cl=smoothstep(.48,.85,fbm(k*vec2(.55,1.5)+uT*.004));
    c=mix(c,mix(uCd,uCl,.35+.65*pow(max(dot(d,uSd),0.),3.)),cl*.6*smoothstep(.01,.16,d.y));o=vec4(tone(c),1.);return;}
  float t=-uEye.y/d.y;vec3 p=uEye+d*t;if(t<60.){t=(gh(p.xz)-uEye.y)/d.y;p=uEye+d*t;}
  // 足あとのへこみ：視線を砂の中へ少しずつ進めて、本当の深さで当てる
@@ -404,7 +405,32 @@ const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r
 function view(e,t){const f=norm([t[0]-e[0],t[1]-e[1],t[2]-e[2]]),r=norm(cross(f,[0,1,0])),u=cross(r,f);return{f,r,u,m:[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1]};}
 /* 時刻 → 光。日の出5時・日の入り19時。月は太陽の4時間あとを、同じ道すじで追いかける（夕方に見える三日月） */
 const WEST=[-.546,-.838],SOUTH=[-.838,.546],TI=.35;   // [x,z] の向きと、太陽の道の傾き
-const arc=h=>{h=((h%24)+24)%24;const a=h>=5&&h<=19?(h-5)/14*Math.PI:Math.PI*(1+((h-19+24)%24)/10),c=-Math.cos(a),s=Math.sin(a),q=s*Math.sin(TI);
+/* 今日の空：「今の時間」のとき、日の出・日の入りと月の満ち欠けを、今日の東京あたりに合わせる。
+   色の表 KEYS は「日の出5時・日の入り19時」のまま使い、本物の時刻を、表の時刻に読みかえる（vh）。日の出・日の入りの前後2時間は同じ速さ、あいだを伸び縮みさせる。
+   月は、太陽から離れた角度 e（0＝新月、90＝半月、180＝満月、270＝欠けていく半月）で、形と昇る時刻が決まる。高さの季節差は入れていない */
+const TODAY={at:-1};
+function today(){const t=Date.now();if(Math.abs(t-TODAY.at)<6e4)return TODAY;const r=Math.PI/180,sn=x=>Math.sin(x*r),D=(t/864e5)-10957.5,T=D/36525;
+ // 太陽：均時差と赤緯（よく使われる近似式）。東経139.8度・北緯35.7度、日本時間
+ const j=new Date(t+324e5),n=(Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate())-Date.UTC(j.getUTCFullYear(),0,1))/864e5+.5,g=2*Math.PI/365*n,C=k=>Math.cos(k*g),Z=k=>Math.sin(k*g);
+ const eq=229.18*(.000075+.001868*C(1)-.032077*Z(1)-.014615*C(2)-.040849*Z(2)),d=.006918-.399912*C(1)+.070257*Z(1)-.006758*C(2)+.000907*Z(2)-.002697*C(3)+.00148*Z(3);
+ const H=Math.acos(Math.cos(90.833*r)/(Math.cos(35.7*r)*Math.cos(d))-Math.tan(35.7*r)*Math.tan(d))/r/15,noon=12-(139.8-135)/15-eq/60;
+ // 月と太陽の黄経の差（大きい項だけ。誤差は1度くらい）
+ const L=297.8502+445267.1114*T,M=357.5291+35999.0503*T,P=134.9634+477198.8676*T,F=93.2721+483202.0175*T;
+ const e=L+6.289*sn(P)+1.274*sn(2*L-P)+.658*sn(2*L)+.214*sn(2*P)-.185*sn(M)-.114*sn(2*F)-1.915*sn(M)-.02*sn(2*M);
+ return Object.assign(TODAY,{at:t,noon,rise:noon-H,set:noon+H,e:((e%360)+360)%360});}
+const vh=h=>{const{rise:a,set:b}=today();h=((h%24)+24)%24;if(h<a-2)h+=24;const K=[[a-2,3],[a+2,7],[b-2,17],[b+2,21],[a+22,27]];let i=0;while(i<3&&h>K[i+1][0])i++;return K[i][1]+(h-K[i][0])/(K[i+1][0]-K[i][0])*(K[i+1][1]-K[i][1]);};
+const litOf=e=>(1-Math.cos(e*Math.PI/180))/2;
+const moonName=e=>e<8||e>=352?'新月':e<60?'満ちていく三日月':e<112?'満ちていく半月':e<170?'満ちていく、満月まえの月':e<190?'満月':e<248?'欠けはじめた月':e<300?'欠けていく半月':'欠けていく細い月';
+// 月の絵と言葉（メニュー用）
+function moonSay(el){const e=today().e,k=e>180,q=k?360-e:e,x=Math.abs(Math.cos(q*Math.PI/180))*9,nm=moonName(e);
+ el.innerHTML='<svg width="26" height="26" viewBox="-11 -11 22 22" aria-hidden="true" style="flex:none"><circle r="10" fill="#3b4152"/><path'+(k?' transform="scale(-1,1)"':'')+' d="M0-9A9 9 0 0 1 0 9A'+x.toFixed(2)+' 9 0 0 '+(q<90?0:1)+' 0-9" fill="#ffe9b8"/></svg><span><span></span><span style="display:inline-block"></span></span>';
+ const s=el.lastChild.children;s[0].textContent='今日の月：'+nm;s[1].textContent=(nm==='新月'?'（ほとんど見えない）':'（明るい部分 '+Math.round(litOf(e)*100)+'%）');}
+// 時刻 → 太陽と月。w＝今日の空をどれだけ混ぜるか（0＝いつもの空、1＝今日の空）
+const ang=h=>{h=((h%24)+24)%24;return h>=5&&h<=19?(h-5)/14*Math.PI:Math.PI*(1+((h-19+24)%24)/10);};
+const mixA=(a,b,w)=>{const T=2*Math.PI;let d=((b-a)%T+T)%T;if(d>Math.PI)d-=T;return a+d*w;};
+function heaven(h,w){let v=h,ma=ang(h-4),e=60;if(w>0){const D=today();let d=vh(h)-h;d=((d+12)%24+24)%24-12;v=h+d*w;ma=mixA(ma,(h-D.noon-D.e/15+6)/12*Math.PI,w);e=mixA(e*Math.PI/180,D.e*Math.PI/180,w)*180/Math.PI;}
+ return{v:((v%24)+24)%24,moon:pos(ma),ml:pos(ma+e*Math.PI/180),g:Math.min(1.75,.2+1.55*Math.sqrt(litOf(e)))*Math.min(1,litOf(e)/.02)};}
+const pos=a=>{const c=-Math.cos(a),s=Math.sin(a),q=s*Math.sin(TI);
   return norm([WEST[0]*c+SOUTH[0]*q,s*Math.cos(TI),WEST[1]*c+SOUTH[1]*q]);};
 const POLE=norm([-SOUTH[0]*Math.cos(TI),Math.sin(TI),-SOUTH[1]*Math.cos(TI)]);
 const LK=['uL','uHz','uMd','uZn','uGl','uAs','uAg','uCd','uCl'];
@@ -421,12 +447,12 @@ const KEYS=[[3.7,NIGHT,.68],
  [19.5,[[2.2,1,.5],[.46,.24,.22],[.14,.16,.31],[.04,.07,.18],[.5,.16,.08],[.13,.16,.26],[.09,.08,.10],[.11,.11,.18],[.38,.18,.18]],.56],
  [20.8,NIGHT,.68]];
 const ramp=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);},MOONL=[.46,.72,1.26];
-function light(h){h=((h%24)+24)%24;const n=KEYS.length;let i=0,t=0;
+function light(h,w=0){const hin=h,Q=heaven(((h%24)+24)%24,w);h=Q.v;const n=KEYS.length;let i=0,t=0;
   if(h>=KEYS[n-1][0])i=n-2,t=1;else if(h>KEYS[0][0]){while(h>=KEYS[i+1][0])i++;t=(h-KEYS[i][0])/(KEYS[i+1][0]-KEYS[i][0]);}
-  const a=KEYS[i],b=KEYS[i+1],o={sun:arc(h),moon:arc(h-4)};LK.forEach((k,j)=>o[k]=a[1][j].map((v,c)=>v+(b[1][j][c]-v)*t));o.uEx=a[2]+(b[2]-a[2])*t;
+  const a=KEYS[i],b=KEYS[i+1],o={sun:pos(ang(h)),moon:Q.moon,ml:Q.ml};LK.forEach((k,j)=>o[k]=a[1][j].map((v,c)=>v+(b[1][j][c]-v)*t));o.uEx=a[2]+(b[2]-a[2])*t;
   // 影をつくる光は1つだけ。太陽が沈んで弱まりきってから、月に交代する
-  o.uDs=o.uL;const y=o.sun[1],my=o.moon[1];o.uDi=ramp(-.02,.02,y)*7;o.uSt=ramp(-.06,-.30,y);o.uMo=ramp(-.02,.03,my)*ramp(-.08,-.32,y);
-  if(y>-.02){const f=ramp(-.01,.14,y);o.main=o.sun;o.uL=o.uL.map(v=>v*f);}else{const f=o.uMo*ramp(.0,.12,my);o.main=my>-.02?o.moon:o.sun;o.uL=MOONL.map(v=>v*f);}
+  o.uDs=o.uL;const y=o.sun[1],my=o.moon[1];o.uDi=ramp(-.02,.02,y)*7;o.uSt=ramp(-.06,-.30,y);o.uMo=ramp(-.02,.03,my)*ramp(-.08,-.32,y)*Math.min(1,Q.g*3);
+  if(y>-.02){const f=ramp(-.01,.14,y);o.main=o.sun;o.uL=o.uL.map(v=>v*f);}else{const f=o.uMo*ramp(.0,.12,my);o.main=my>-.02?o.moon:o.sun;o.uL=MOONL.map(v=>v*f*Math.min(.95,Q.g));}
   // 月のない真夜中：目が暗さに慣れたように、日かげの光と明るさを少し上げる
   const nm=ramp(-.10,-.35,y)*(1-o.uMo*ramp(0,.10,my));o.uEx*=1+.35*nm;o.uAs=o.uAs.map(v=>v*(1+1.5*nm));o.uAg=o.uAg.map(v=>v*(1+1.5*nm));
   o.uDay=Math.min(1,.06+ramp(-.25,.2,y)*.94);return o;}
@@ -474,31 +500,34 @@ const windW=wheel('wind','wind',{ppu:24,step:.5,big:2,max:10,key:.5,get:()=>S.wi
 for(const k of['flex','gap','gust'])$(k).onclick=()=>{S[k]=!S[k];$(k).setAttribute('aria-pressed',S[k]);};
 const BANDS=[[6.5,'朝'],[12,'昼'],[17,'夕'],[22.25,'夜']],bandOf=h=>h>=4.5&&h<9.5?'朝':h>=9.5&&h<15.5?'昼':h>=15.5&&h<19.3?'夕':'夜',day=h=>((h%24)+24)%24;
 const clock=h=>{const m=Math.floor(h*60+.02)%1440;return (m/60|0)+':'+String(m%60).padStart(2,'0');};let shown='';
-function showHour(){const c=clock(S.h)+' '+bandOf(S.h);if(c!==shown){shown=c;$('clock').textContent=c;$('clock').setAttribute('aria-label',c+'。押すと次の時間帯へ');$('hour').setAttribute('aria-valuenow',S.h.toFixed(2));$('hour').setAttribute('aria-valuetext',c);}}
+// 今日の空のときは、昼・夕・夜の名前も、今日の日の出と日の入りで決める
+const bandNow=h=>{if(!S.real)return bandOf(h);const{rise:a,set:b}=today();return h>=a-.5&&h<9.5?'朝':h>=9.5&&h<b-2?'昼':h>=b-2&&h<b+.3?'夕':'夜';};
+function showHour(){const c=clock(S.h)+' '+bandNow(S.h);if(c!==shown){shown=c;$('clock').textContent=c;$('clock').setAttribute('aria-label',c+'。押すと次の時間帯へ');$('hour').setAttribute('aria-valuenow',S.h.toFixed(2));$('hour').setAttribute('aria-valuetext',c);}}
 /* 時間の流れ：止める／流れる（1分で30分）／今の時間（この端末の時計）。
    「今の時間」のときに時刻をさわったら、そこから「流れる」にする */
-const FLOW=.5/60,setTime=m=>{S.time=m;for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===m);},leaveNow=()=>{if(S.time==='now')setTime('flow');};
+const FLOW=.5/60,setTime=m=>{S.time=m;if(m==='now')S.real=true;for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===m);},leaveNow=()=>{S.real=false;if(S.time==='now')setTime('flow');};
 for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{hourW.stop();setTime(b.dataset.t);if(b.dataset.t==='stop')S.hg=S.h;};
 /* 開いたとき：「夕方から」（17時から流れる）か「今の時間」。この端末と、入口（index.html）の保存場所に覚えておく。端末の分は消えることがあるので、入口から届いたほうを使う。
    上の3択は見ている間だけの切りかえで、こちらの設定は変えない */
 let startAt='eve',touched=false;for(const e of document.querySelectorAll('#hour,#clock,[data-t],[data-o]'))for(const k of['pointerdown','keydown'])e.addEventListener(k,()=>{touched=true;});
 const OPEN='strandbeest-walk-open',opening=o=>{const now=o==='now';startAt=now?'now':'eve';for(const b of document.querySelectorAll('[data-o]'))b.setAttribute('aria-pressed',(b.dataset.o==='now')===now);
-  setTime(now?'now':'flow');if(!now)S.hg=17;};
+  setTime(now?'now':'flow');if(!now){S.hg=17;S.real=false;}};
 {let o='';try{o=localStorage.getItem(OPEN);}catch{}
- opening(o);if(o==='now'){const n=new Date();S.h=S.hg=n.getHours()+n.getMinutes()/60;}}
+ opening(o);if(o==='now'){const n=new Date();S.h=S.hg=n.getHours()+n.getMinutes()/60;S.w=1;}}
 for(const b of document.querySelectorAll('[data-o]'))b.onclick=()=>{hourW.stop();opening(b.dataset.o);try{localStorage.setItem(OPEN,b.dataset.o);}catch{}if(parent!==self)parent.postMessage({sb:'opening',o:b.dataset.o},'*');};
 // 入口から設定が届いたとき。もう時間をさわっていたら、変えない
-self.__opening=o=>{if(touched||o!=='now'&&o!=='eve'||o===startAt)return;opening(o);const n=new Date();S.h=S.hg=o==='now'?n.getHours()+n.getMinutes()/60:17;};
+self.__opening=o=>{if(touched||o!=='now'&&o!=='eve'||o===startAt)return;opening(o);const n=new Date();S.h=S.hg=o==='now'?n.getHours()+n.getMinutes()/60:17;S.w=o==='now'?1:0;};
 const hourW=wheel('hour','time',{ppu:28,step:.5,big:3,key:.25,get:()=>S.hg,set:v=>{leaveNow();S.hg=day(v);},show:()=>S.h});showHour();
 $('clock').onclick=()=>{hourW.stop();leaveNow();S.hg=(BANDS.find(b=>b[0]>S.hg+.1)||BANDS[0])[0];if(calm.matches)S.h=S.hg;};
 // 目あての時刻へ、間の時刻を通りながら移る（近いほうへ回るので、0時もまたげる）
 function moveHour(dt){
+  {const g=S.real?1:0,d=g-S.w;S.w=Math.abs(d)<.002?g:S.w+d*(1-Math.exp(-dt*2.2));}   // いつもの空と今日の空を、なめらかに入れかえる
   if(S.time==='now'){const n=new Date();S.hg=n.getHours()+n.getMinutes()/60+n.getSeconds()/3600;}else if(S.time==='flow'&&!hourW.busy())S.hg=day(S.hg+dt*FLOW);
   let d=S.hg-S.h;if(d){if(d>12)d-=24;if(d<-12)d+=24;const fast=hourW.busy();
   const s=d*(1-Math.exp(-dt*(fast?25:2.2)))+Math.sign(d)*dt*.25;S.h=Math.abs(s)>=Math.abs(d)||Math.abs(d)<.004?S.hg:day(S.h+s);}showHour();}
 const VIEWS=[['far','全体'],['foot','足もと'],['up','見上げる']];let vi=0;
 $('view').onclick=()=>{vi=(vi+1)%3;go(VIEWS[vi][0]);$('view').textContent='視点：'+VIEWS[vi][1];$('view').setAttribute('aria-label','視点を切りかえる。今は'+VIEWS[vi][1]);};
-const more=v=>{$('more').hidden=!v;$('dots').setAttribute('aria-expanded',v);};$('dots').onclick=()=>more($('more').hidden);
+const more=v=>{$('more').hidden=!v;if(v)moonSay($('moon'));$('dots').setAttribute('aria-expanded',v);};$('dots').onclick=()=>more($('more').hidden);
 // 眺める：操作を全部消す。軽いタップかキーで戻る
 let watching=false,ht=0;
 function watch(v){if(v===watching)return;watching=v;more(false);ui.classList.toggle('off',v);ui.inert=v;clearTimeout(ht);$('hint').textContent=v?'画面をタップすると、操作が戻ります':'';$('hint').classList.toggle('on',v);
@@ -517,7 +546,7 @@ let scale=1,lift=.1,shoZ=B.z;   // 海岸線は、流される生き物にゆっ
 function draw(dt){
   const dpr=Math.min(devicePixelRatio||1,2)*scale,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   const e=1-Math.exp(-dt*4);lift+=((watching?.02:innerWidth>innerHeight?.05:.10)-lift)*e;for(const k in goal)cam[k]+=(goal[k]-cam[k])*e;const e2=1-Math.exp(-dt*2.5);shoZ+=(B.z-shoZ)*(1-Math.exp(-dt*.05));cam.tx+=(B.x+B.vx*.35-cam.tx)*e2;cam.tz+=(B.z-cam.tz)*e2;
-  build();sendSand();const L=light(S.h),SUND=L.main;document.documentElement.classList.toggle('night',L.uDay<.88);
+  build();sendSand();const L=light(S.h,S.w),SUND=L.main;document.documentElement.classList.toggle('night',L.uDay<.88);
   // 影
   const c=[B.x+.1,2.3,B.z],LV=view([c[0]+SUND[0]*20,c[1]+SUND[1]*20,c[2]+SUND[2]*20],c),X=4.3,Y=Math.max(3.4,2.7*Math.hypot(SUND[0],SUND[2])+3.9*Math.max(0,SUND[1])),N=8,F=70;
   const LP=mul([1/X,0,0,0,0,1/Y,0,0,0,0,-2/(F-N),0,0,0,-(F+N)/(F-N),1],LV.m);
@@ -534,7 +563,7 @@ function draw(dt){
   const VP=mul([1/(th*as),0,0,0,0,1/th,0,0,0,sh,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0],V.m);
   const use=p=>{gl.useProgram(p.p);gl.uniform3fv(p.u('uSun'),SUND);gl.uniform3fv(p.u('uSd'),L.sun);for(const k of LK)gl.uniform3fv(p.u(k),L[k]);gl.uniform1f(p.u('uEx'),L.uEx);gl.uniform1f(p.u('uDay'),L.uDay);gl.uniform3fv(p.u('uEye'),eye);gl.uniform1f(p.u('uT'),B.t);gl.uniformMatrix4fv(p.u('uVP'),false,VP);gl.uniformMatrix4fv(p.u('uM'),false,VP);gl.uniformMatrix4fv(p.u('uLP'),false,LP);gl.uniform1i(p.u('uSh'),0);gl.uniform1i(p.u('uSand'),1);gl.uniform1f(p.u('uBx'),B.x);return p;};
   use(pTube);gl.bindVertexArray(vT);gl.drawArraysInstanced(gl.TRIANGLES,0,cyl.length/3,nT);
-  let p=use(pEnv);gl.uniform1f(p.u('uBz'),B.z);gl.uniform1f(p.u('uSho'),shoZ);gl.uniform3fv(p.u('uMoon'),L.moon);gl.uniform3fv(p.u('uPole'),POLE);gl.uniform3fv(p.u('uDs'),L.uDs);for(const k of['uMo','uSt','uDi'])gl.uniform1f(p.u(k),L[k]);gl.uniform1f(p.u('uAng'),S.h/24*TAU);gl.uniform3fv(p.u('uR'),V.r);gl.uniform3fv(p.u('uUp'),V.u);gl.uniform3fv(p.u('uF'),V.f);gl.uniform2f(p.u('uTan'),th*as,th);gl.uniform1f(p.u('uSft'),sh);gl.bindVertexArray(vE);gl.drawArrays(gl.TRIANGLES,0,3);
+  let p=use(pEnv);gl.uniform1f(p.u('uBz'),B.z);gl.uniform1f(p.u('uSho'),shoZ);gl.uniform3fv(p.u('uMoon'),L.moon);gl.uniform3fv(p.u('uMl'),L.ml);gl.uniform3fv(p.u('uPole'),POLE);gl.uniform3fv(p.u('uDs'),L.uDs);for(const k of['uMo','uSt','uDi'])gl.uniform1f(p.u(k),L[k]);gl.uniform1f(p.u('uAng'),S.h/24*TAU);gl.uniform3fv(p.u('uR'),V.r);gl.uniform3fv(p.u('uUp'),V.u);gl.uniform3fv(p.u('uF'),V.f);gl.uniform2f(p.u('uTan'),th*as,th);gl.uniform1f(p.u('uSft'),sh);gl.bindVertexArray(vE);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   gl.uniform1f(use(pPrint).u('uDose'),dose);gl.bindVertexArray(vP);gl.drawArraysInstanced(gl.TRIANGLES,0,6,prints.length);
   use(pSail);gl.bindVertexArray(vS);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
