@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<title>イモムシ型は曲がれる？</title>
+<meta name="claude:search" content="テオ・ヤンセンのイモムシ型ストランドビーストを真上から見て、曲がれるかを試す実験ページ。帆の角度、鼻先のかたち、体の長さ、体の硬さを変えて風を吹かせると、砂浜に通り道と足あとが残り、前の結果とくらべられる。動きはその場の力学計算の結果。走っている途中でも帆を動かして舵をとれる。Strandbeest caterpillar steering, top view simulation.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--ink:#2a231b;--paper:#f8f1e3;--rust:#a8441c;--key:#e6d8bd;--sub:#64553f;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#d8bf94;color:var(--ink);font:15px/1.45 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;min-height:44px;border-radius:9px;background:var(--key);padding:0 6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#head{position:fixed;left:calc(14px + var(--s-left,env(safe-area-inset-left)));top:calc(10px + var(--s-top,env(safe-area-inset-top)));pointer-events:none;text-shadow:0 0 6px #ecd9b4,0 0 3px #ecd9b4}
+h1{font-size:17px;margin:0;line-height:1.3}
+#stat{font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0 0}
+#info{position:fixed;right:calc(10px + var(--s-right,env(safe-area-inset-right)));top:calc(8px + var(--s-top,env(safe-area-inset-top)));width:44px;font-weight:700;background:rgba(248,241,227,.8)}
+#note{position:fixed;z-index:2;right:calc(10px + var(--s-right,env(safe-area-inset-right)));top:calc(58px + var(--s-top,env(safe-area-inset-top)));width:min(320px,calc(100% - 20px));background:var(--paper);border-radius:14px;padding:12px 14px;font-size:14px}
+#note p{margin:0 0 8px}#note p:last-child{margin:0;color:var(--sub)}
+#panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--s-bottom,env(safe-area-inset-bottom)));width:min(460px,calc(100% - 16px));background:rgba(248,241,227,.95);border-radius:16px;padding:8px 12px 10px;display:grid;gap:5px}
+.row{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:8px}
+.row>b{font-size:13px;color:var(--sub);line-height:1.25}
+.seg{display:flex;gap:5px}.seg button{flex:1;font-size:14px;line-height:1.2;padding:0 2px}
+.sl{display:flex;align-items:center;gap:8px}.sl output{width:74px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+input{flex:1;height:44px;margin:0;accent-color:var(--rust)}
+#go{flex:2;background:var(--rust);color:#fff;font-weight:600}
+#sbhome,#walk{position:fixed;background:rgba(248,241,227,.8);border-radius:22px;padding:0 13px;font-weight:600}
+#sbhome{left:calc(10px + var(--s-left,env(safe-area-inset-left)));top:calc(8px + var(--s-top,env(safe-area-inset-top)))}
+#walk{right:calc(10px + var(--s-right,env(safe-area-inset-right)));top:calc(58px + var(--s-top,env(safe-area-inset-top)))}
+h1{padding-left:70px;line-height:44px}#head{top:calc(8px + var(--s-top,env(safe-area-inset-top)))}
+#res{margin:2px 0;font-weight:600}
+@media(min-aspect-ratio:1/1){#head{left:calc(84px + var(--s-left,env(safe-area-inset-left)))}h1{padding:0;line-height:1.3}#walk{top:calc(8px + var(--s-top,env(safe-area-inset-top)));right:calc(62px + var(--s-right,env(safe-area-inset-right)))}#panel{left:calc(10px + var(--s-left,env(safe-area-inset-left)));transform:none;width:min(360px,46%);max-height:calc(100% - 62px);overflow-y:auto}}
+@media(max-height:460px){#panel{gap:3px;padding:6px 10px}button{min-height:38px}input{height:36px}#res{font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="真上から見た砂浜と、イモムシ型の通り道"></canvas>
+<div id="head"><h1>イモムシ型は曲がれる？</h1><p id="stat">風は下から上へ</p></div>
+<button id="sbhome" aria-label="実験の棚へもどる">‹ 棚</button>
+<button id="walk" aria-label="もう1つの実験「イモムシ型は進める？」へ">進める？ ›</button>
+<button id="info" aria-label="説明" aria-expanded="false">…</button>
+<div id="note" hidden>
+<p>イモムシ型を真上から見ています。帆の向きで曲がれるか、鼻先や長さで変わるかを試すページです。風は下から上へ、いつも5.5m。30秒で止まります。</p>
+<p>動きは力学の計算ですが、上から見た大まかな模型です。体のねじれ、横だおれ、砂の起伏は入っていません。重さ、帆の大きさ、体の硬さは仮の数字です。</p>
+<p>テオ・ヤンセンは、イモムシ型は舵がとれないと書いています。ここで曲がっても、実物が曲がれるとは限りません。</p>
+<p>オレンジの矢印は帆が引く力、青い矢印は鼻先の面が押される力。黒い点は、いま地面についている足です。</p>
+<p>v0.1.2　つくった人 boonie-lab</p></div>
+<section id="panel" aria-label="ためす">
+<p id="res" aria-live="polite" hidden></p>
+<div class="row"><b id="l0">帆の角度</b><div class="sl"><input id="ang" type="range" min="-40" max="40" step="5" value="20" aria-labelledby="l0"><output id="angv"></output></div></div>
+<div class="row"><b>どの帆</b><div class="seg" role="group" aria-label="どの帆" data-k="side"></div></div>
+<div class="row"><b>鼻先</b><div class="seg" role="group" aria-label="鼻先" data-k="nose"></div></div>
+<div class="row set"><b>長さ</b><div class="seg" role="group" aria-label="長さ" data-k="len"></div></div>
+<div class="row set"><b>体の硬さ</b><div class="seg" role="group" aria-label="体の硬さ" data-k="ei"></div></div>
+<div class="seg"><button id="go">風を吹かせる</button><button id="fast" aria-pressed="false">3倍速</button><button id="clr" hidden>跡を消す</button></div>
+</section>
+<script>
+{
+'use strict';
+const $=i=>document.getElementById(i);
+/* ===== 選べるもの ===== */
+const OPT={side:['両方','左だけ','右だけ'],nose:['今のまま','1m前へ','1m前＋面'],len:['1.9m','3.8m','7.7m','15m'],ei:['やわらかい','硬い']};
+const WAVES=[1,2,4,8],EIS=[30,200],WIND=5.5,SEC=30,DT=1/10000;
+let C={ang:20,side:0,nose:0,len:1,ei:0};
+/* ===== 1. 力学（上から見た平面）。x＝風下（画面の上）、z＝画面の右 =====
+   体は棒の鎖。足は着いた場所をばねで覚え、踏んばりの限度を超えると滑る。
+   波が前へ抜けるので、足は「車輪の底」のように後ろへ送られる（Vs＝転がる速さ） */
+function make(){
+  const w=WAVES[C.len],n=16*w+1,EI=EIS[C.ei],d=.12,m=14.8/33,A=()=>new Float64Array(n);
+  const x=A(),z=A(),vx=A(),vz=A(),fx=A(),fz=A(),u=A(),a0=A(),a1=A(),b0=A(),b1=A(),on=new Uint8Array(n),P={n,x,z,vx,vz,u,on,ph:0,Vs:0,t:0,Fx:0,Fz:0,fin:0,step,head};
+  for(let i=0;i<n;i++){x[i]=(i-n+1)*d;z[i]=1e-4*Math.sin(i);}
+  function head(){return Math.atan2(z[n-1]-z[0],x[n-1]-x[0])*180/Math.PI;}
+  function step(wind,angL,angR,nose,fin,dt){
+    P.t+=dt;const U=wind*Math.min(1,P.t/2);
+    for(let i=0;i<n;i++){fx[i]=-.15*m*vx[i];fz[i]=-.15*m*vz[i];}
+    for(let i=0;i<n-1;i++){const dx=x[i+1]-x[i],dz=z[i+1]-z[i],L=Math.sqrt(dx*dx+dz*dz),ux=dx/L,uz=dz/L,f=1.5e4*(L-d)+15*((vx[i+1]-vx[i])*ux+(vz[i+1]-vz[i])*uz);fx[i]+=f*ux;fz[i]+=f*uz;fx[i+1]-=f*ux;fz[i+1]-=f*uz;}
+    // 横に曲げられると、まっすぐに戻ろうとする
+    const d3=d*d*d;for(let i=1;i<n-1;i++){const a=x[i]-x[i-1],b=z[i]-z[i-1],c=x[i+1]-x[i],e=z[i+1]-z[i],k=(a*e-b*c)/d3,kd=(a*(vz[i+1]-vz[i])-b*(vx[i+1]-vx[i])-c*(vz[i]-vz[i-1])+e*(vx[i]-vx[i-1]))/d3,g=EI*(k+.004*kd)/d,p=-b/d,q=a/d,r=-e/d,s=c/d;
+      fx[i-1]-=g*p;fz[i-1]-=g*q;fx[i]+=g*(p+r);fz[i]+=g*(q+s);fx[i+1]-=g*r;fz[i+1]-=g*s;}
+    // 足：波1つのうち約1/4が地面につく
+    let cnt=0;for(let i=0;i<n;i++){let q=i/16-P.ph;q-=Math.floor(q);if(q<.27)cnt++;}
+    const mx=.9*m*9.8*n/(cnt*2);let S=0;
+    for(let i=0;i<n;i++){let q=i/16-P.ph;q-=Math.floor(q);const l=i?i-1:0,r=i<n-1?i+1:i;let cx=x[r]-x[l],cz=z[r]-z[l];const L=Math.sqrt(cx*cx+cz*cz);cx/=L;cz/=L;
+      const ry=-(U-vx[i])*cz-vz[i]*cx,wf=.03*ry*Math.abs(ry);fx[i]-=cz*wf;fz[i]+=cx*wf;   // 体の棒が受ける横風
+      if(q<.27){if(!on[i]){on[i]=1;u[i]=.24;a0[i]=a1[i]=b0[i]=b1[i]=0;}u[i]-=P.Vs*dt;
+        const om=((vz[r]-vz[l])*cx-(vx[r]-vx[l])*cz)/L,vf=vx[i]*cx+vz[i]*cz-P.Vs,vt=-vx[i]*cz+vz[i]*cx+om*u[i];let Mz=0;
+        for(let k=0;k<2;k++){const a=k?a1:a0,b=k?b1:b0,sd=k?.5:-.5,vl=vf-om*sd;a[i]+=vl*dt;b[i]+=vt*dt;let fl=-3000*a[i]-20*vl,ft=-3000*b[i]-20*vt;const F=Math.sqrt(fl*fl+ft*ft);if(F>mx){fl*=mx/F;ft*=mx/F;a[i]=-fl/3000;b[i]=-ft/3000;}
+          S-=fl;fx[i]+=fl*cx-ft*cz;fz[i]+=fl*cz+ft*cx;Mz+=ft*u[i]-fl*sd;}
+        const g=Mz/L;fx[r]-=cz*g;fz[r]+=cx*g;fx[l]+=cz*g;fz[l]-=cx*g;}else on[i]=0;}
+    P.Vs+=(S-6.3*WAVES_OF(n)*P.Vs)/3*dt;P.ph+=P.Vs*dt/1.92;
+    // 帆：左右半分ずつ。面に垂直な力だけを受ける。強い風は逃がす
+    const e=n-1;let cx=x[e]-x[e-1],cz=z[e]-z[e-1];const L=Math.sqrt(cx*cx+cz*cz);cx/=L;cz/=L;let Fx=0,Fz=0,Mz=0;
+    for(let k=0;k<2;k++){const a=k?angR:angL,sd=k?.7:-.7,ca=Math.cos(a),sa=Math.sin(a),nx=cx*ca-cz*sa,nz=cz*ca+cx*sa,r=(U-vx[e])*nx-vz[e]*nz,p=Math.abs(r),f=1.44*r*p*(p>4.6?Math.pow(4.6/p,2.6):1),gx=f*nx,gz=f*nz;Fx+=gx;Fz+=gz;Mz+=(gz*cx-gx*cz)*nose-(gx*cx+gz*cz)*sd;}
+    P.Fx+=(Fx-P.Fx)*dt*8;P.Fz+=(Fz-P.Fz)*dt*8;let ff=0;
+    if(fin){const ry=-(U-vx[e])*cz-vz[e]*cx;ff=.72*fin*ry*Math.abs(ry);Fx-=cz*ff;Fz+=cx*ff;Mz+=ff*nose;}P.fin+=(ff-P.fin)*dt*8;
+    const g=Mz/L;fx[e]+=Fx-cz*g;fz[e]+=Fz+cx*g;fx[e-1]+=cz*g;fz[e-1]-=cx*g;
+    for(let i=0;i<n;i++){vx[i]+=fx[i]/m*dt;vz[i]+=fz[i]/m*dt;x[i]+=vx[i]*dt;z[i]+=vz[i]*dt;}
+  }
+  return P;
+}
+const WAVES_OF=n=>(n-1)/16;
+/* ===== 2. 進める ===== */
+let W=make(),mode='ready',feet=[],path=[],ghosts=[],acc=0,fast=false,was=new Uint8Array(200);
+const INKS=['#1f5f8b','#7a3d86','#2f6b3a','#8a5a12'];let ink=0;
+const angs=()=>{const a=C.ang*Math.PI/180;return[C.side===2?0:a,C.side===1?0:a];};
+function sim(dt){const[aL,aR]=angs(),no=C.nose?1:0,fi=C.nose===2?1:0;acc+=dt;let k=Math.floor(acc/DT);acc-=k*DT;
+  while(k>0&&W.t<SEC){const m=Math.min(k,50);for(let i=0;i<m;i++)W.step(WIND,aL,aR,no,fi,DT);k-=m;
+    for(let i=0;i<W.n;i++){if(W.on[i]&&!was[i]){const l=i?i-1:0,r=i<W.n-1?i+1:i,cx=W.x[r]-W.x[l],cz=W.z[r]-W.z[l],L=Math.hypot(cx,cz);for(const s of[-.5,.5])feet.push(W.x[i]+(cx*.24-cz*s)/L,W.z[i]+(cz*.24+cx*s)/L);}was[i]=W.on[i];}
+    if(feet.length>9000)feet.splice(0,2000);
+    const e=W.n-1,p=path[path.length-1];if(!p||Math.hypot(W.x[e]-p[0],W.z[e]-p[1])>.15)path.push([W.x[e],W.z[e]]);}
+  if(!Number.isFinite(W.x[0])){reset();return;}
+  if(W.t>=SEC)finish();}
+const dir=(v,z='まっすぐ')=>Math.abs(v)<1.5?z:(v>0?'右へ':'左へ')+Math.abs(v).toFixed(0)+'°';
+const speed=()=>{let a=0,b=0;for(let i=0;i<W.n;i++){a+=W.vx[i];b+=W.vz[i];}return Math.hypot(a,b)/W.n;};
+let moved=false,vavg=0;
+function reset(){W=make();was.fill(0);feet=[];path=[];acc=0;vavg=0;moved=false;}
+function start(){if(mode!=='ready')reset();mode='run';$('res').hidden=true;ui();}
+function finish(){const h=W.head(),tip=W.n-1,side=W.z[tip],v=vavg;mode='done';
+  const name=OPT.len[C.len]+(moved?' 途中で操作':' '+(C.ang?['両方','左','右'][C.side]+dir(C.ang):'帆まっすぐ')+['','・鼻1m','・鼻1m＋面'][C.nose])+(C.ei?'・硬い':'');
+  if(path.length>1){ghosts.push({path,name,ink:INKS[ink++%4]});if(ghosts.length>4)ghosts.shift();}
+  let s='30秒で、体は'+(Math.abs(h)<1.5?'まっすぐのまま':dir(h)+'向いた')+'。鼻先は風下へ'+W.x[tip].toFixed(0)+'m'+(Math.abs(side)>.5?'、'+(side>0?'右':'左')+'へ'+Math.abs(side).toFixed(0)+'m':'')+'。';
+  if(v<.35)s+='帆が風を受けにくくなって、ほとんど止まった。';
+  $('res').textContent=s;$('res').hidden=false;ui();}
+/* ===== 3. 操作 ===== */
+for(const g of document.querySelectorAll('[data-k]')){const k=g.dataset.k;OPT[k].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.dataset.i=i;b.onclick=()=>{C[k]=i;change(k==='len'||k==='ei');};g.append(b);});}
+function change(rebuild){if(mode==='run'&&!rebuild)moved=true;else if(mode!=='run'){mode='ready';reset();$('res').hidden=true;}ui();}
+$('ang').oninput=e=>{C.ang=+e.target.value;change(false);};
+$('go').onclick=()=>{if(mode==='run'){mode='ready';reset();ui();}else start();};
+$('fast').onclick=()=>{fast=!fast;ui();};
+$('clr').onclick=()=>{ghosts=[];ui();};
+$('info').onclick=()=>{const v=$('note').hidden;$('note').hidden=!v;$('info').setAttribute('aria-expanded',v);};
+$('c').onclick=()=>{$('note').hidden=true;$('info').setAttribute('aria-expanded',false);};
+function ui(){for(const g of document.querySelectorAll('[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',+b.dataset.i===C[g.dataset.k]);
+  $('ang').value=C.ang;$('angv').textContent=dir(C.ang);$('ang').setAttribute('aria-valuetext',dir(C.ang));$('fast').setAttribute('aria-pressed',fast);
+  for(const r of document.querySelectorAll('.set'))r.hidden=mode==='run';
+  $('walk').hidden=mode==='run';$('go').textContent=mode==='run'?'最初にもどす':mode==='done'?'もう一度':'風を吹かせる';$('clr').hidden=!ghosts.length||mode==='run';
+  if(mode!=='run')$('stat').textContent='風は下から上へ（5.5m）';}
+/* ===== 4. 絵 ===== */
+const cv=$('c'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+// 砂の粒と、風の筋
+const tile=document.createElement('canvas');tile.width=tile.height=256;{const t=tile.getContext('2d');t.fillStyle='#dcc59b';t.fillRect(0,0,256,256);for(let i=0;i<5200;i++){t.fillStyle=Math.random()<.5?'rgba(120,85,45,.13)':'rgba(255,245,220,.2)';t.fillRect(Math.random()*256,Math.random()*256,1.3,1.3);}}
+const sand=g.createPattern(tile,'repeat'),wisp=Array.from({length:26},()=>[Math.random(),Math.random(),.5+Math.random()]);
+const cam={x:-1.5,z:0,s:40};
+function area(w,h){const r=$('panel').getBoundingClientRect();return w>h?{l:r.right+8,t:16,r:w-12,b:h-12}:{l:10,t:$('head').getBoundingClientRect().bottom+6,r:w-10,b:r.top-10};}
+function draw(dt){
+  const D=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*D)||cv.height!==Math.round(h*D)){cv.width=Math.round(w*D);cv.height=Math.round(h*D);}
+  const a=area(w,h),aw=Math.max(60,a.r-a.l),ah=Math.max(60,a.b-a.t),n=W.n,mid=n>>1,len=(n-1)*.12;let tx,tz,ts;
+  if(mode==='done'){let x0=-len,x1=1,z0=-2,z1=2;for(const q of ghosts)for(const p of q.path){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1]);}x1+=2;tx=(x0+x1)/2;tz=(z0+z1)/2;ts=Math.min(ah/(x1-x0+2),aw/(z1-z0+5),60);}
+  else{tx=W.x[mid]+len*.12;tz=W.z[mid];ts=Math.min(ah/(len*1.25+4.5),aw/Math.max(6,len*.6+3));}
+  const e=1-Math.exp(-dt*(mode==='run'?4:3));cam.x+=(tx-cam.x)*e;cam.z+=(tz-cam.z)*e;cam.s+=(ts-cam.s)*e;
+  const s=cam.s,ox=(a.l+a.r)/2,oy=(a.t+a.b)/2,X=z=>ox+(z-cam.z)*s,Y=x=>oy-(x-cam.x)*s;
+  g.setTransform(D,0,0,D,0,0);const m=new DOMMatrix([1,0,0,1,X(0)%256,Y(0)%256]);sand.setTransform(m);g.fillStyle=sand;g.fillRect(0,0,w,h);
+  // 5mごとの線
+  const st=s<9?10:5;g.lineWidth=1;g.strokeStyle='rgba(110,78,40,.22)';g.fillStyle='rgba(84,60,32,.75)';g.font='13px "Hiragino Sans","Noto Sans JP",sans-serif';g.textAlign='left';
+  for(let v=Math.ceil((cam.x-(h-oy)/s)/st)*st;v<cam.x+oy/s;v+=st){const y=Y(v);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();if(v>=0&&y>a.t+8&&y<a.b)g.fillText(v+'m',a.l,y-4);}
+  for(let v=Math.ceil((cam.z-ox/s)/st)*st;v<cam.z+(w-ox)/s;v+=st){const q=X(v);g.beginPath();g.moveTo(q,0);g.lineTo(q,h);g.stroke();}
+  g.lineCap=g.lineJoin='round';
+  for(const q of ghosts){const own=mode==='done'&&q===ghosts[ghosts.length-1];g.strokeStyle=q.ink;g.globalAlpha=own?.95:.55;g.lineWidth=own?4:2.5;g.beginPath();q.path.forEach((p,i)=>i?g.lineTo(X(p[1]),Y(p[0])):g.moveTo(X(p[1]),Y(p[0])));g.stroke();g.globalAlpha=1;}
+  // 足あと
+  const fr=Math.max(1,.055*s);g.fillStyle='rgba(98,66,32,.42)';for(let i=0;i<feet.length;i+=2){const q=X(feet[i+1]),y=Y(feet[i]);if(q>-9&&q<w+9&&y>-9&&y<h+9)g.fillRect(q-fr/2,y-fr/2,fr,fr);}
+  body(X,Y,s);
+  // 風の筋
+  if(mode==='run'){g.strokeStyle='rgba(255,252,240,.62)';g.lineWidth=1.5;for(const p of wisp){if(!calm.matches)p[1]-=dt*WIND*s*p[2]*(fast?2:1)/h;if(p[1]<-.15){p[1]=1.1;p[0]=Math.random();}g.beginPath();g.moveTo(p[0]*w,p[1]*h);g.lineTo(p[0]*w,p[1]*h+22+26*p[2]);g.stroke();}}
+  // 通り道の名前
+  if(mode==='done'){g.font='600 13px "Hiragino Sans","Noto Sans JP",sans-serif';g.textAlign='center';const used=[];for(const q of[...ghosts].reverse()){const p=q.path[q.path.length-1],tw=g.measureText(q.name).width/2+4;let lx=Math.min(a.r-tw,Math.max(a.l+tw,X(p[1]))),ly=Math.max(a.t+10,Y(p[0])-16);while(used.some(o=>Math.abs(o[1]-ly)<17&&Math.abs(o[0]-lx)<o[2]+tw))ly+=17;used.push([lx,ly,tw]);g.lineWidth=4;g.strokeStyle='#f1e2c2';g.strokeText(q.name,lx,ly);g.fillStyle=q.ink;g.fillText(q.name,lx,ly);}}
+}
+function body(X,Y,s){const{n,x,z,on}=W,L=(x1,z1,x2,z2)=>{g.beginPath();g.moveTo(X(z1),Y(x1));g.lineTo(X(z2),Y(x2));g.stroke();},cs=[],e=n-1;
+  for(let i=0;i<n;i++){const l=i?i-1:0,r=i<e?i+1:i,a=x[r]-x[l],b=z[r]-z[l],k=Math.hypot(a,b);cs.push([a/k,b/k]);}
+  const [aL,aR]=angs(),[cx,cz]=cs[e],no=C.nose?1:.12,hx=x[e]+cx*no,hz=z[e]+cz*no;
+  // 影→本体の順に同じ形を2回描く
+  for(const sh of[1,0]){const o=sh?.22:0,col=(c)=>sh?'rgba(70,45,20,.28)':c;
+    for(let i=0;i<n;i++){let q=i/16-W.ph;q-=Math.floor(q);const up=.5-.5*Math.cos((q-.135)*2*Math.PI),[a,b]=cs[i],lift=o*(.6+up);g.strokeStyle=col('hsl(38 '+(46+up*8)+'% '+(34+up*30)+'%)');g.lineWidth=Math.max(1,.035*s);L(x[i]-b*-.5-lift,z[i]+a*-.5+lift,x[i]-b*.5-lift,z[i]+a*.5+lift);}
+    g.strokeStyle=col('#7b5a2c');g.lineWidth=Math.max(1,.03*s);for(const sd of[-.44,.44]){g.beginPath();for(let i=0;i<n;i++){const q=X(z[i]+cs[i][0]*sd+o),y=Y(x[i]-cs[i][1]*sd-o);i?g.lineTo(q,y):g.moveTo(q,y);}g.stroke();}
+    for(const sd of[-.44,.44])L(x[e]-cz*sd-o,z[e]+cx*sd+o,hx-o,hz+o);
+    if(C.nose===2){g.strokeStyle=col('#2c6f9c');g.lineWidth=Math.max(3,.09*s);L(hx-cx*.5-o,hz-cz*.5+o,hx+cx*.5-o,hz+cz*.5+o);}
+    // 帆：上から見ると、厚みのある弓なりの線
+    for(let k=0;k<2;k++){const a=k?aR:aL,sd=k?1:-1,nx=cx*Math.cos(a)-cz*Math.sin(a),nz=cz*Math.cos(a)+cx*Math.sin(a),tx=-nz*sd,tz=nx*sd,bl=mode==='run'?.28:.08,p=(t,q)=>[X(hz+tz*t+nz*q+o),Y(hx+tx*t+nx*q-o)];
+      g.beginPath();g.moveTo(...p(.12,0));g.quadraticCurveTo(...p(.85,bl*2),...p(1.6,.05));g.strokeStyle=col('#8d6a3a');g.lineWidth=Math.max(5,.17*s);g.stroke();if(!sh){g.strokeStyle='#fffaf0';g.lineWidth=Math.max(3,.11*s);g.stroke();}}}
+  g.fillStyle='#22180d';for(let i=0;i<n;i++)if(on[i])for(const sd of[-.5,.5]){g.beginPath();g.arc(X(z[i]+cs[i][0]*sd+cs[i][1]*W.u[i]),Y(x[i]-cs[i][1]*sd+cs[i][0]*W.u[i]),Math.max(1.4,.05*s),0,7);g.fill();}
+  if(mode!=='run')return;
+  const arrow=(fx,fz,c)=>{const f=Math.hypot(fx,fz);if(f<1.5)return;const k=Math.min(75,18+f*1.9)/f,x1=X(hz),y1=Y(hx),x2=x1+fz*k,y2=y1-fx*k,t=Math.atan2(y2-y1,x2-x1);for(const[lw,cc]of[[8,'#fbf3e2'],[4.5,c]]){g.strokeStyle=cc;g.lineWidth=lw;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.moveTo(x2-11*Math.cos(t-.55),y2-11*Math.sin(t-.55));g.lineTo(x2,y2);g.lineTo(x2-11*Math.cos(t+.55),y2-11*Math.sin(t+.55));g.stroke();}};
+  arrow(W.Fx,W.Fz,'#d2571d');if(C.nose===2)arrow(-cz*W.fin,cx*W.fin,'#1f6ea5');}
+let last=0,lab=0;
+function frame(t){if(self.__stop)return;requestAnimationFrame(frame);const dt=Math.min(.06,(t-last)/1000||.016);last=t;tick(dt);
+  if(mode==='run'&&t-lab>150){lab=t;$('stat').textContent='向き '+dir(W.head())+'　速さ '+vavg.toFixed(1)+'m　あと'+Math.ceil(SEC-W.t)+'秒';}}
+function tick(dt){if(mode==='run'){sim(dt*(fast?3:1));vavg+=(speed()-vavg)*Math.min(1,dt*3*(fast?3:1));}draw(dt);}
+self.__t={C,W:()=>W,make,tick,start,mode:()=>mode,ui};
+const boot=d=>{if(d&&d.C)Object.assign(C,d.C);reset();ui();requestAnimationFrame(frame);};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({C}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script>
+/* 入口（index.html）とのやりとり。入口の中で開いているときは、入口に「もどる」「ひらく」を伝える */
+{
+const inside=parent!==self,st=document.documentElement.style,$=i=>document.getElementById(i);
+$('sbhome').onclick=()=>{if(inside)parent.postMessage({sb:'home'},'*');else location.href='shelf.html';};
+$('walk').onclick=()=>{if(inside)parent.postMessage({sb:'open',id:'caterpillar-lab'},'*');else location.href='caterpillar.html#lab';};
+// iPhoneの上下の余白は、入口が測って教えてくれる
+addEventListener('message',e=>{if(e.source!==parent||e.data?.sb!=='safe')return;$('sbhome').textContent=e.data.up?'‹ 棚':'‹ 入口';$('sbhome').setAttribute('aria-label',e.data.up?'実験の棚へもどる':'入口へもどる');for(const k of['top','right','bottom','left'])st.setProperty('--s-'+k,(+e.data[k]||0)+'px');});
+if(inside)parent.postMessage({sb:'ready'},'*');
+}
+</script>
+</body>
+</html>

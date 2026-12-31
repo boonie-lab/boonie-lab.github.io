@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>実験の棚</title>
+<meta name="claude:search" content="ストランドビースト作りの途中で生まれた、動く実験、途中でやめたもの、温め中の案、計算の記録を並べた棚。札でしぼりこみ、カードをひらくと、何を試して、どうなって、なぜ止めて、どこに使えそうかを読める。Strandbeest experiments shelf, archive.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--ink:#fbf3e4;--sub:#cfc8d6;--bg:#2a2740;--key:#3a3558;--hot:#ff9a4d;color-scheme:dark;
+--l:max(5vw,18px,var(--s-left,env(safe-area-inset-left,0px)));--r:max(5vw,18px,var(--s-right,env(safe-area-inset-right,0px)))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;word-break:auto-phrase;overflow-x:clip}
+h1,h2,p,dl,dd{margin:0}button{font:inherit;cursor:pointer;border:0;color:inherit}:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+header,main,footer{max-width:1240px;margin:auto;padding:0 var(--r) 0 var(--l)}
+header{padding-top:calc(14px + var(--s-top,env(safe-area-inset-top,0px)))}
+#sbhome{min-height:44px;padding:0 18px;border-radius:22px;background:var(--key);font-size:15px;font-weight:700}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin-top:18px}header p{margin-top:6px;color:var(--sub)}
+#tags{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 18px}
+#tags button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--key);font-size:15px}#tags button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+article{background:var(--key);border-radius:18px;overflow:hidden}
+.pic{display:grid;grid-template-columns:34% minmax(0,1fr)}.pic img{width:100%;height:100%;max-height:230px;object-fit:cover}
+.top{padding:14px 16px}.tag{font-size:13px;font-weight:700;color:#ffc08f}h2{font-size:18px;line-height:1.4}.top p{font-size:15px;line-height:1.6;color:var(--sub);margin-top:4px}
+.go{margin-top:10px;min-height:44px;padding:0 24px;border-radius:22px;background:var(--hot);color:#241503;font-weight:700}
+summary{min-height:44px;padding:9px 16px;cursor:pointer;font-size:15px;font-weight:700;border-top:1px solid #514a75}
+dl{padding:2px 16px 16px;font-size:15px;line-height:1.65}dt{font-size:13px;font-weight:700;color:#ffc08f;margin-top:8px}
+footer{padding-top:26px;padding-bottom:calc(30px + var(--s-bottom,env(safe-area-inset-bottom,0px)));font-size:13px;color:var(--sub)}
+@media(max-width:680px){#list{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><button id="sbhome">‹ 入口</button><h1>実験の棚</h1><p>途中でやめたもの、温めているもの、計算の記録。あとで掘り返せるように、とっておく。</p></header>
+<main><div id="tags" role="group" aria-label="札でしぼりこむ"></div><div id="list"></div></main>
+<footer>距離や重さは、見積もりを入れた計算の結果。実物とは違うことがある。</footer>
+<script>
+{
+/* 札の種類：[名前, カードの4つの見出し] */
+const DONE=['何を試した','どうなった','なぜ止めた','使えそうなところ'],SEED=['どんな案','わかっていること','まだのこと','使えそうなところ'],NOW=['何を試せる','わかっていること','まだのこと','使えそうなところ'],CALC=['何を試した','どうなった','気をつけること','使えそうなところ'];
+const TAG={move:['動く実験',DONE],stop:['途中でやめた',DONE],warm:['温め中',SEED],calc:['計算の記録',CALC]};
+/* カード。足すときは1つ増やす。札をかえるときは tag を書きかえる。go があると「動かす」がつく（入口の ROOMS にも足す）。
+   h があると、4つの見出しを札とは別のものにする（まだ続いている実験は NOW） */
+const CARDS=[
+{tag:'move',h:NOW,go:'caterpillar-lab',pic:'caterpillar-lab.jpg',name:'イモムシ型は進める？',say:'ひもや脚を減らして、予想してから風を吹かせる。',
+ t:['枠を結ぶひも（両方、上だけ、下だけ、なし）と、脚の組の数を変えて、追い風5.5mで進むかを見る。','ひもが両方あると、10か所すべてで進んだ（秒速2.3m）。上だけだと、ほとんど進まない。下だけだと止まる。ひもなしは砂の起伏しだいで、40か所のうち進んだのは12か所。','長さ、重さ、帆の大きさは、まだここでは変えられない。横だおれも入っていない。','1回の結果だけでは決められない、とわかる実験。']},
+{tag:'move',h:NOW,go:'steer',pic:'steer.jpg',name:'イモムシ型は曲がれる？',say:'真上から見て、帆の角度や鼻先を変える。',
+ t:['帆の角度、どの帆を動かすか、鼻先、体の長さと硬さを変える。走っている途中でも帆を動かせて、通った跡が残る。','帆を20度ひねると曲がる。短いほどよく曲がる。向きが変わるほど帆が風を受けにくくなるので、一周はできない。','上から見た大まかな模型で、体のねじれや砂の起伏は入っていない。テオはイモムシ型は舵がとれないと書いているので、実物も曲がれるとは言えない。','ジグザグに、にょろにょろ歩くしくみの下調べ。']},
+{tag:'move',go:'necks',pic:'necks.jpg',name:'向かい合う2頭の首',say:'風だけで、会話しているように見えるか。',
+ t:['まったく同じ作りの、しなる首を2つ向かい合わせに置いて、風だけで動かした。','首だけだと、風下の子が少し遅れて、ほぼ同じ動きを返す（風5mで約0.9秒）。ただ、揺れは小さい。風車で首を曲げると大きくうねるが、それぞれのペースになる。','写実的にしても、感動は薄そうだった。行き先がなく、揺れ続けるだけだから。','しなる管の計算は、イモムシ型の土台になりそう。']},
+{tag:'move',go:'compare',pic:'compare.jpg',name:'嵐と砂の3頭くらべ v0.3',say:'重さと足底のちがう3頭を、同時に放す。',
+ t:['重さ3つと足底3つを、向かい風の嵐、やわらかい砂、嵐の砂でくらべた。','軽い子は嵐で転び、重い子は砂に埋まる。やや重くて大きい足底をつけた子は、嵐の砂も歩けた。','くらべる台に、まとめて入れたから。','4場面を順に見る流れ。足底なしの子が、埋まったあとに1歩、2歩と歩くところも見られる。']},
+{tag:'move',go:'ground',pic:'ground.jpg',name:'地面くらべ v0.1',say:'同じ1頭を、砂・氷・雪に並べて放す。',
+ t:['固い砂、氷、深い雪で、足と風を変えながらくらべた。','氷でも、風がおだやかなら普通に歩けた。向かい風の嵐では、氷の軽い子は転ばずに、後ろへ73m流された。','くらべる台に、まとめて入れたから。','草地や岩場など、地面を増やしたくなったとき。']},
+{tag:'stop',name:'あの夫婦がいなかったら？',say:'先祖の2頭を抜いて、進化をやり直す。',
+ t:['よく歩く脚の先祖になった2頭を、はじめの群れから抜いた。いる世界と、いない世界を8回ずつ進化させた。','2頭がいるかいないかで、差があるとは言えなかった。','先祖が2頭だけだったのは、最初の1回だけ。ほかの回は20〜28頭が先祖なので、2頭抜いても変わらなくて当たり前だった。','この途中で採点の抜け穴が見つかり、「ごほうびの穴」になった。「別の島で進化したら」の案は、進化の島になった。']},
+{tag:'stop',name:'嵐と砂の筋書き',say:'雪駄、鼻緒、靴下で、困りごとを乗りこえる。',
+ t:['嵐で倒れる→重くする→砂に埋まる→雪駄をはく→鼻緒でとめる→靴下をかぶせる、という一連の流れ。','30kgの体で、鼻緒だけだと向かい風の嵐で転び、靴下をかぶせると歩ききった。','山場に出会える重さがせまく、仮の条件のために大変になりすぎた。目的は、条件のちがいを体感することだった。','1つ解決すると次の困りごとが生まれる、という形。靴下はぬれると重くなるので、海の話にもつながる。']},
+{tag:'stop',name:'帆が体を押す歩き方',say:'つんのめって、転んでしまう。',
+ t:['後ろからの風を帆で受けて、体ごと押す力だけで歩けるか。','30秒で、風2mなら4m進む。風3mでは6回中4回、5m以上では全部転んだ。','帆が高い所にあって、つんのめるから。かわりに、横風で羽ばたいて軸を回す翼にした（今のv0.8）。','前につっかえ棒をつければ、歩けるかもしれない。']},
+{tag:'warm',name:'ジグザグに、にょろにょろ歩く',say:'イモムシ型を、左右に曲げながら歩かせる。',
+ t:['何かの仕掛けで、右へ左へと曲がりながら進ませる。何歩かごとに帆が反対を向く、曲がりすぎるとひもが帆を戻す、など。','上から見た計算では、帆をひねると曲がる。「イモムシ型は曲がれる？」で、走っている途中に帆を左右へ動かすと、手動で試せる。','どんな仕掛けなら、風の力だけで左右をくり返せるかの計算。','イモムシ型の次の姿。上下の波に、左右のうねりが加わる。']},
+{tag:'warm',name:'前だけローラー',say:'前の足だけ転がる。速いけれど、止まれない。',
+ t:['前の足にだけ、回るローラーをつける。','固い地面、10秒、体重約13〜15kgで、向かい風10mでも前へ9m進む。追い風14mだと88mの暴走になる。やわらかい砂では沈む。','止まれないのを、杭やブレーキでどうするか。','「速いけど止まれない」を次の困りごとにする進化。']},
+{tag:'warm',name:'つっかえ棒',say:'前に突き出した1本の棒で、転ばないようにする。',
+ t:['テオの「オルディス」の前にある1本の棒を、つんのめり防止とみて、まねする。','テオがそのためにつけた棒なのかは、確認が必要。','歩けるかどうかの計算。','「帆が体を押す歩き方」の復活。']},
+{tag:'warm',name:'丸い足底',say:'テオの足先は、幅が広くて底が丸い。',
+ t:['くらべる台の足底を、平らな板から丸い底に変える。','広さで埋まりにくく、丸さが足首の代わりになりそう。これは写真を見ての推測。','丸い底の計算。今の足底は、広さしか変えられない。','くらべる台の新しい足底。']},
+{tag:'warm',name:'浜辺の1年',say:'1年に1か所だけ作り変えて、前の子は化石で残す。',
+ t:['1回を1年とする。季節ごとの困りごとを見て、年の終わりに1か所だけ作り変える。','テオも、浜辺で1年ためしては作り変える、をくり返しているという話から。','困りごとの選び方と、季節や天気の作り方。','環境に応えた進化の筋書き。']},
+{tag:'warm',name:'向きを直すしくみ',say:'横風でも、自分でまっすぐ向きなおす。',
+ t:['舵や尾びれなど、体の向きを自分で直すしくみを考える。','今の歩き試作は、まっすぐ向く力を、しくみなしで足している。流されるぶんを打ち消そうと頭を風上へ向けたら、翼が正面から風を受けて、後ろへ押し戻された。','どんなしくみなら、風の力だけで向きを保てるかの計算。','歩き試作の「ごまかし」をなくせる。横へ押されて斜めに進む、イモムシ型にも使えるかもしれない。']},
+{tag:'calc',name:'イモムシ型は、どこまで長くできる？',say:'急に歩けなくなる長さはなく、だんだん遅くなる。',
+ t:['横から見た計算で、体の長さを3.8mから23mまで変えて、追い風5.5mで進ませた。帆の大きさがそのままのときと、体に合わせて大きくしたときをくらべた。','帆がそのままだと、3.8mで秒速2.3m、7.7mで1.8m、15mで1.3m、23mで1.0m。帆も大きくすると、どの長さでも秒速2.3〜2.4mで、遅くならない。','棒やひもが壊れることと、横だおれは入っていない。','「イモムシ型は進める？」に、長さを足すとき。']},
+{tag:'calc',name:'足の裏くらべ',say:'はだし、雪駄、ローラー、前だけローラー。',
+ t:['足の裏を4種類に変えて、固い地面、やわらかい砂、強い風で歩かせた。','とてもやわらかい砂で、23kgの体は、はだしだと0m、広い雪駄（200平方cm）だと10秒で5.5m。ローラーは、固い地面の追い風14mで87m流された。','この計算の雪駄は、いつも砂に平らにつく、理想の足首つき。','くらべる台の、足底とローラーのもとになった。']},
+{tag:'calc',name:'足首くらべ',say:'雪駄をどうとめるか。固定、鼻緒、靴下。',
+ t:['14cm角の雪駄を、固定する、鼻緒でとめる、靴下（もとの角度にもどすばね）をかぶせる、でくらべた。','13kgの体は、鼻緒だけだと向かい風10mで全部転び、ほどよい靴下なら全部歩いた。きつすぎる靴下は、かえって遅くなった。','砂よけや、ぬれた重さは入っていない。','ゆるい足首は、くらべる台の足底で使っている。']},
+{tag:'calc',name:'脚全体の大きさ',say:'大きいほど、よく進む。',
+ t:['脚全体を同じ比率で、小さくしたり大きくしたりした。','軽い体、固い砂、12秒で、0.7倍は7.0m、もとは9.6m、1.4倍は12.3m。','大きくしたときに棒が折れるかは、入っていない。','「体がずっと小さかったら？」「どこまで大きくできる？」の実験。']},
+{tag:'calc',name:'足あとが斜めに並ぶ理由',say:'足あとから、クランクの並び方が読める。',
+ t:['同じ脚の寸法で、足のつく場所だけを計算した。','クランクは3つで1セット。端から順番に足をつくので、階段のようにずれて斜め線になる。2つで1セットなら互い違い、順番を折り返すと山形になる。','風やすべりは入っていない。本物もこの順番かは、確認が必要。','足あとの模様から、どんな体かを当てる遊び。']}
+];
+const $=i=>document.getElementById(i),inside=parent!==self,st=document.documentElement.style;
+const el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t)e.textContent=t;return e;};
+const mem={get(k){try{return sessionStorage.getItem('sbshelf-'+k);}catch(e){return null;}},set(k,v){try{sessionStorage.setItem('sbshelf-'+k,v);}catch(e){}}};
+let pick=mem.get('tag');if(!Object.hasOwn(TAG,pick))pick='';
+const cards=CARDS.map(c=>{const a=el('article'),top=el('div','top'),d=el('details'),dl=el('dl');
+  top.append(el('div','tag',TAG[c.tag][0]),el('h2','',c.name),el('p','',c.say));
+  if(c.go){const b=el('button','go','動かす');b.setAttribute('aria-label',c.name+'を動かす');b.onclick=()=>{mem.set('y',scrollY);if(inside)parent.postMessage({sb:'open',id:c.go},'*');else location.href=c.go+'.html';};top.append(b);}
+  if(c.pic){const w=el('div','pic'),i=el('img');i.src=c.pic;i.alt='';w.append(i,top);a.append(w);}else a.append(top);
+  (c.h||TAG[c.tag][1]).forEach((h,i)=>dl.append(el('dt','',h),el('dd','',c.t[i])));d.append(el('summary','','くわしく'),dl);a.append(d);$('list').append(a);return a;});
+const tabs=[['','すべて'],...Object.entries(TAG).map(([k,v])=>[k,v[0]])].map(([k,n])=>{const b=el('button','',n+' '+CARDS.filter(c=>!k||c.tag===k).length);b.onclick=()=>{pick=k;mem.set('tag',k);show();};$('tags').append(b);return[k,b];});
+function show(){for(const[k,b]of tabs)b.setAttribute('aria-pressed',k===pick);cards.forEach((a,i)=>a.hidden=!!pick&&CARDS[i].tag!==pick);}
+show();requestAnimationFrame(()=>scrollTo(0,+mem.get('y')||0));
+$('sbhome').onclick=()=>{mem.set('y',0);if(inside)parent.postMessage({sb:'home'},'*');else location.href='index.html';};
+addEventListener('message',e=>{if(e.source!==parent||e.data?.sb!=='safe')return;for(const k of['top','right','bottom','left'])st.setProperty('--s-'+k,(+e.data[k]||0)+'px');});
+if(inside)parent.postMessage({sb:'ready'},'*');
+}
+</script>
+</body></html>

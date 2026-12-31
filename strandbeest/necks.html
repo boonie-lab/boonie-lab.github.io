@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>向かい合う2頭の首（計算の試し）</title>
+<meta name="claude:search" content="向かい合わせに置いた同じ作りの2頭のしなる首が、風だけで動く計算実験。首だけと羽つき、風の向き3つ、風の強さ3つを切りかえて、線の絵で見くらべる。結果の数字と、見積もりで決めた条件も載せている。Strandbeest, flexible neck simulation.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181c);--text-primary:light-dark(#20242a,#e8eaed);--text-secondary:light-dark(#5a616b,#a5adb8);--border-strong:#8f98a3;--bg-accent:light-dark(#dcebfb,#1d3a57);--text-accent:light-dark(#0c447c,#b5d4f4);--border-accent:light-dark(#85b7eb,#378add)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:760px;padding:16px;background:var(--bg);color:var(--text-primary);font:16px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif}
+h1{font-size:22px;margin:0 0 4px}h3{font-size:16px;margin:22px 0 4px}p,ul{margin:0 0 8px}ul{padding-left:1.3em}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--border-strong);border-radius:8px;background:none;color:inherit;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--border-strong);padding:5px 6px;text-align:left}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}small{color:var(--text-secondary)}
+
+:root,:root[data-theme]{color-scheme:dark;--bg:#2a2740;--text-primary:#fbf3e4;--text-secondary:#cfc8d6;--border-strong:#8f87ad;--bg-accent:#ff9a4d;--text-accent:#241503;--border-accent:#ff9a4d}
+body{padding:calc(14px + var(--s-top,env(safe-area-inset-top,0px))) calc(16px + var(--s-right,env(safe-area-inset-right,0px))) calc(20px + var(--s-bottom,env(safe-area-inset-bottom,0px))) calc(16px + var(--s-left,env(safe-area-inset-left,0px)))}
+#sbhome{border:0;border-radius:22px;background:#3a3558;font-weight:700;margin-bottom:12px}
+</style></head><body>
+<button id="sbhome" aria-label="実験の棚へもどる">‹ 棚</button>
+<h1>向かい合う2頭の首（計算の試し）</h1>
+<p>まったく同じ作りの2頭を向かい合わせに置いて、風だけで動かした。</p>
+<h2 class="sr">向かい合わせに置いた同じ作りの2頭のしなる首が、風だけで動く様子。風の向き、強さ、しくみを変えられる。</h2>
+<style>
+.r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.r>span{font-size:13px;color:var(--text-secondary);width:5.5em}
+.r button[aria-pressed=true]{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+</style>
+<canvas id="cv" role="img" aria-label="向かい合う2頭のしなる首" style="width:100%;height:330px;display:block"></canvas>
+<div style="margin-top:10px">
+<div class="r" role="group" aria-label="しくみ"><span>しくみ</span><button data-k="mode" data-v="0">首だけ</button><button data-k="mode" data-v="1">羽つき</button></div>
+<div class="r" role="group" aria-label="風の向き"><span>風の向き</span><button data-k="deg" data-v="0">左から</button><button data-k="deg" data-v="45">ななめ</button><button data-k="deg" data-v="90">真横</button></div>
+<div class="r" role="group" aria-label="風の強さ"><span>風の強さ</span><button data-k="U" data-v="3">3m</button><button data-k="U" data-v="5">5m</button><button data-k="U" data-v="8">8m</button></div>
+<div class="r"><span></span><button id="pl">止める</button></div>
+</div>
+<script>
+(()=>{
+const N=12,L=3,D=L/N,DT=1/2000,GAPX=7,TAU=Math.PI*2;
+let sd=o0=>{let x=o0;return()=>(x=x*16807%2147483647)/2147483647};
+const R1=sd(77),WV=Array.from({length:22},(_,i)=>{const k=.15*Math.pow(40,i/21)*(.9+.2*R1());return[k,Math.pow(k,-.33),(R1()*2-1)*.7*k,R1()*TAU,R1()*TAU]}),WN=Math.sqrt(WV.reduce((a,w)=>a+w[1]*w[1]/2,0));
+function gust(s,c,k){let a=0;for(const w of WV)a+=w[1]*Math.sin(w[0]*s+w[2]*c+w[2+k]);return a/WN;}
+function make(U,deg,mode,o={}){
+ const TI=o.TI??.2,EI=o.EI??60,a=deg*Math.PI/180,wx=Math.cos(a),wz=Math.sin(a);let t=0;
+ const wind=(x,z)=>{const s=(x*wx+z*wz)-U*t,c=-x*wz+z*wx,u=U*(1+TI*gust(s,c,1)),v=U*TI*.7*gust(s,c,2);return[u*wx-v*wz,0,u*wz+v*wx];};
+ const mk=dir=>{const p=[],v=[],m=[],k=[],pre=[],w=[];let ang=1.15,x=dir*-GAPX/2,y=1;
+  for(let i=0;i<=N;i++){const f=i/N,tp=1-.6*f;p.push([x,y,0]);v.push([0,0,0]);m.push(.35*D*tp+(i==N?.08:0));k.push(EI*tp*tp/D);w.push(.08*tp*D+(i==N?.03:0));x+=dir*D*Math.cos(ang);y+=D*Math.sin(ang);ang-=.075;}
+  return{dir,p,v,m,k,w,th:o.th??0,om:0,rx:dir*-GAPX/2,rw:0};};
+ const A=mk(1),B=mk(-1),S={A,B,U,get t(){return t},wind,step};
+ for(const n of[A,B]){n.T0=[];for(let i=0;i<N;i++){const q=n.p[i],r=n.p[i+1];n.T0.push([(r[0]-q[0])/D,(r[1]-q[1])/D,0]);}
+  n.k0=[];for(let i=0;i<N;i++){let M=0;for(let j=i+1;j<=N;j++)M+=n.m[j]*9.8*(n.p[j][0]-n.p[i][0])*n.dir;n.k0.push(M/n.k[i]);}}
+ function one(n,other){const F=n.p.map((_,i)=>[0,-9.8*n.m[i],0]);
+  let cu=0,cs=0;const c1=Math.cos(n.th),s1=Math.sin(n.th),c2=Math.cos(n.th*.62+1),s2=Math.sin(n.th*.62+1),AM=o.AM??.085;
+  if(mode){cu=AM*.8*s2;cs=AM*s1;}
+  let load=0;
+  const e=[],l=[];for(let i=0;i<N;i++){const q=n.p[i],r=n.p[i+1],d=[r[0]-q[0],r[1]-q[1],r[2]-q[2]],h=Math.hypot(...d);l.push(h);e.push(d.map(z=>z/h));
+   const vr=(n.v[i+1][0]-n.v[i][0])*e[i][0]+(n.v[i+1][1]-n.v[i][1])*e[i][1]+(n.v[i+1][2]-n.v[i][2])*e[i][2],f=3000*(h-D)+3*vr;for(let c=0;c<3;c++){F[i][c]+=f*e[i][c];F[i+1][c]-=f*e[i][c];}}
+  for(let i=0;i<N;i++){const b0=[Math.cos(1.225)*n.dir,Math.sin(1.225),0],p0=i?e[i-1]:b0,h0=i?n.T0[i-1]:b0,q=e[i];
+   const up=[-h0[1]*n.dir,h0[0]*n.dir,0],r0=n.k0[i]+cu,g=[];for(let c=0;c<3;c++)g.push(q[c]-p0[c]-(n.T0[i][c]-h0[c])-up[c]*r0-(c==2?cs:0));
+   if(mode){load+=n.k[i]*((g[0]*up[0]+g[1]*up[1])*AM*.8*.62*c2+g[2]*AM*c1);}
+   const dv=[];for(let c=0;c<3;c++){const ve=(n.v[i+1][c]-n.v[i][c])/D-(i?(n.v[i][c]-n.v[i-1][c])/D:0);dv.push(n.k[i]*(g[c]+(o.damp??.0008)*ve));}
+   const ap=(I,s)=>{const u=I<0?null:e[I];if(!u)return;const h=dv[0]*u[0]+dv[1]*u[1]+dv[2]*u[2];for(let c=0;c<3;c++){const f=s*(dv[c]-h*u[c])/l[I];F[I+1][c]-=f;F[I][c]+=f;}};ap(i,1);ap(i-1,-1);}
+  for(let i=1;i<=N;i++){const p=n.p[i],W=wind(p[0],p[2]),r=[W[0]-n.v[i][0],-n.v[i][1],W[2]-n.v[i][2]],h=Math.hypot(...r)*.5*1.2*1.1*n.w[i];for(let c=0;c<3;c++)F[i][c]+=h*r[c]-(o.fric??1)*n.m[i]*n.v[i][c];}
+  if(mode){const W=wind(n.rx,0);let un=W[0]*n.dir;
+   const dx=n.rx-other.rx,al=dx*wx,off=Math.abs(dx*wz);if(al>0)un*=1-.3*Math.exp(-Math.pow(off/.9,2));n.un=un;
+   const R=.5,G=o.G??14,om=n.om*G,q=.5*1.2*Math.PI*R*R*R*.12*(un*Math.abs(un)-Math.sign(om)*Math.pow(om*R/2.2,2));
+   n.om+=((q*G+load)-.5*Math.tanh(n.om*20)-.2*n.om)/(.012*G*G+.3)*DT;n.th+=n.om*DT;}
+  for(let i=1;i<=N;i++)for(let c=0;c<3;c++){n.v[i][c]+=F[i][c]/n.m[i]*DT;n.p[i][c]+=n.v[i][c]*DT;}
+ }
+ function step(){one(A,B);one(B,A);t+=DT;}
+ return S;}
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),q={mode:0,deg:0,U:8},pl=document.getElementById('pl');
+let s,run=!(document.documentElement.hasAttribute('data-reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches),last=0,acc=0,P=[],spin=[0,0];
+const reset=()=>{s=make(q.U,q.deg,q.mode);for(let i=0;i<3/DT;i++)s.step();P=Array.from({length:26},()=>[Math.random()*12-6,Math.random()*4.2+.2,Math.random()*8-4]);
+document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(q[b.dataset.k])===b.dataset.v));draw();};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw(){const w=cv.clientWidth,h=330,d=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=h*d;}
+g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const z=Math.min(w/9.4,66),X=p=>[w/2+(p[0]+p[2]*.42)*z,h-30-(p[1]-p[2]*.26)*z];
+const ln=(a,b,W,c)=>{const u=X(a),v=X(b);g.strokeStyle=c;g.lineWidth=W;g.lineCap='round';g.beginPath();g.moveTo(...u);g.lineTo(...v);g.stroke();};
+const ink=css('--text-primary'),sub=css('--border-strong'),cA='#ffb469',cB='#7fd6c2';
+ln([-4.6,0,0],[4.6,0,0],1,sub);
+for(const p of P){const W=s.wind(p[0],p[2]);ln(p,[p[0]-W[0]*.07,p[1],p[2]-W[2]*.07],1.2,sub);}
+[s.A,s.B].forEach((n,ni)=>{const c=ni?cB:cA,b=n.p[0],D=n.dir,ring=[];
+for(const f of[[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]])ln([b[0]+f[0],0,f[1]],b,3,c);
+if(q.mode){const fx=b[0]-D*.35,a0=spin[ni];ln([fx,1,0],b,2.5,c);for(let i=0;i<4;i++){const a=a0+i*TAU/4;ln([fx,1,0],[fx,1+.5*Math.sin(a),.5*Math.cos(a)],4,c);}}
+for(let i=0;i<=N;i++){const a=n.p[Math.max(0,i-1)],e=n.p[Math.min(N,i+1)],t=[e[0]-a[0],e[1]-a[1],e[2]-a[2]],l=Math.hypot(...t),u=[-t[1]/l*D,t[0]/l*D,0],m=Math.hypot(...u)||1,R=.17*(1-.8*i/N);
+const y=u.map(v=>v/m),s1=[(t[1]*y[2]-t[2]*y[1])/l,(t[2]*y[0]-t[0]*y[2])/l,(t[0]*y[1]-t[1]*y[0])/l];
+ring.push([[0,1],[.87,-.5],[-.87,-.5]].map(k=>n.p[i].map((v,c2)=>v+R*(k[1]*y[c2]+k[0]*s1[c2]))));}
+ring.forEach((r,i)=>{for(let k=0;k<3;k++){ln(r[k],r[(k+1)%3],1,c);if(i)ln(ring[i-1][k],r[k],2.4,c);}});});}
+function frame(t){if(!cv.isConnected)return;requestAnimationFrame(frame);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(!run)return;acc+=dt;while(acc>DT){s.step();acc-=DT;}
+[s.A,s.B].forEach((n,i)=>spin[i]+=n.om*3*dt);
+for(const p of P){const W=s.wind(p[0],p[2]);p[0]+=W[0]*dt;p[2]+=W[2]*dt;if(p[0]>6)p[0]-=12;if(p[0]<-6)p[0]+=12;if(p[2]>4)p[2]-=8;if(p[2]<-4)p[2]+=8;}draw();}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{q[b.dataset.k]=+b.dataset.v;reset();});
+const lab=()=>pl.textContent=run?'止める':'動かす';pl.onclick=()=>{run=!run;lab();};lab();
+new ResizeObserver(draw0=>s&&draw()).observe(cv);
+reset();requestAnimationFrame(frame);
+})();
+</script>
+
+<h3>首だけ：少し遅れて返事をする</h3>
+<table><tr><th>左からの風</th><th>風下の子の遅れ</th><th>鼻先の上下の揺れ（風上／風下）</th></tr>
+<tr><td>3m</td><td>約1.3秒</td><td>2.4／2.8cm</td></tr><tr><td>5m</td><td>約0.9秒</td><td>6.0／8.7cm</td></tr><tr><td>8m</td><td>約0.75秒</td><td>11.8／21.8cm</td></tr></table>
+<ul><li>上下は逆に動く。背中に風を受けると頭が下がり、顔に受けると上がる。</li><li>真横の風だと、2頭がほぼ同時に同じほうへ揺れる。</li></ul>
+<h3>羽つき：大きくうねるが、それぞれのペース</h3>
+<ul><li>鼻先が左右に1mくらい振れる。首の動きに、はっきりしたつながりは出なかった。</li><li>左から5mの風で、軸の速さは風上13.4回転／分、風下8.8回転／分（風かげで弱まる）。</li><li>真横の風だと、風車がほぼ止まる。</li></ul>
+<h3>見積もりで決めたこと</h3>
+<ul><li>首は長さ3m、重さは1mあたり約350g（先端に近いほど軽い）、曲げにくさ60。2頭の間は7m。風のむらは2割、風かげは3割減。</li><li>風車が管を引いて首を曲げるしくみは、こちらの設計。本物と同じかは要確認。</li><li>絵の風車は、見やすいように計算よりゆっくり回している。</li></ul>
+<p><small>v0.1　2026-12-24　つくった人 boonie-lab</small></p>
+<script>
+{
+const inside=parent!==self,st=document.documentElement.style;
+document.getElementById('sbhome').onclick=()=>{if(inside)parent.postMessage({sb:'home'},'*');else location.href='shelf.html';};
+addEventListener('message',e=>{if(e.source!==parent||e.data?.sb!=='safe')return;for(const k of['top','right','bottom','left'])st.setProperty('--s-'+k,(+e.data[k]||0)+'px');});
+if(inside)parent.postMessage({sb:'ready'},'*');
+}
+</script>
+</body></html>

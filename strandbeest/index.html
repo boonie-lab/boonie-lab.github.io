@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ストランドビースト"><meta name="theme-color" content="#2a2740">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><title>ストランドビーストの浜辺</title>
+<meta name="claude:search" content="風で歩く砂浜の生き物（ストランドビースト）のページをまとめた入口。夕方の砂浜の大きな写真を「歩行型」「イモムシ型」「波うちぎわ」で切り替えると、下に並ぶページも入れ替わる。どれも3Dで眺められ、「入口」ボタンでもどれる。組み立て工房、イモムシ型のしくみ、波を計算でつくるしくみ、脚の長さ探し、進化の島、ごほうびの穴、くらべる台、歩き試作の前の版、やめた案や計算の記録を並べた実験の棚も、絵つきの札からひらける。Strandbeest hub, gallery, launcher.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--ink:#fbf3e4;--sub:#cfc8d6;--bg:#2a2740;--key:#3a3558;--hot:#ff9a4d;--dark:#2b1a26;color-scheme:dark;
+--l:max(5vw,18px,env(safe-area-inset-left,0px));--r:max(5vw,18px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.65 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;word-break:auto-phrase;overflow-x:clip}
+h1,h2,h3,p{margin:0}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="gate">
+<style>
+.hero{position:relative;height:86vh;height:86svh;min-height:480px;max-height:900px;color:var(--dark);background:#d9a066}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.hero header,.hero div{position:absolute;left:var(--l);right:var(--r)}
+.hero header{top:calc(26px + env(safe-area-inset-top,0px))}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.2}.hero header p{margin-top:8px;font-weight:600}
+.hero img{transition:opacity .5s}.off img{opacity:0}
+.hero picture[data-type=wave] img{object-position:50% 0}
+.hero picture[data-type=wave]:not(.off)~header{text-shadow:0 0 14px rgba(255,240,215,.8)}
+.hero div{bottom:24px;max-width:760px}
+.hero nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hero nav button{min-height:76px;padding:9px 14px;border:0;border-radius:18px;text-align:left;font-size:14px;line-height:1.45;background:rgba(255,243,226,.72);color:var(--dark)}
+.hero nav span{display:inline-block}.hero nav b{display:block;font-size:19px;line-height:1.4}
+.hero nav button[aria-pressed=true]{background:var(--dark);color:#fff3e2}
+#one{display:none}
+#go{margin-top:10px;min-height:52px;padding:0 34px;border:0;border-radius:26px;background:var(--hot);color:#241503;font-weight:700;font-size:18px}
+@media(max-height:520px){.hero{height:96svh;min-height:300px}.hero header{top:calc(14px + env(safe-area-inset-top,0px))}h1{font-size:28px}.hero div{bottom:12px}.hero nav button{min-height:62px;padding:5px 14px}#go{margin-top:8px;min-height:46px}}
+@media(max-width:680px){.hero nav{gap:6px}.hero nav button{min-height:52px;padding:4px;border-radius:16px;text-align:center}.hero nav b{font-size:min(16px,4.1vw);white-space:nowrap}.hero nav span{display:none}
+#one{display:block;width:fit-content;margin-top:8px;padding:5px 14px;border-radius:14px;background:rgba(255,243,226,.72);font-size:15px;line-height:1.5}}
+@media(max-aspect-ratio:1/1){.hero img{object-position:50% 50%}}
+</style>
+<section class="hero" id="hero">
+<picture data-type="walk"><source media="(max-aspect-ratio:1/1)" srcset="walk-tall.jpg"><img src="walk-wide.jpg" alt="夕焼けの砂浜を、背の高い翼を立てて歩く骨組みの生き物。うしろに足あとが続いている"></picture>
+<picture data-type="worm"><source media="(max-aspect-ratio:1/1)" srcset="worm-tall.jpg"><img src="worm-wide.jpg" alt="夕方の砂浜を、扇形の白い帆に引かれて、体を波うたせて進む骨組みの生き物"></picture>
+<picture data-type="wave"><source media="(max-aspect-ratio:1/1)" srcset="waves-tall.jpg"><img src="waves-wide.jpg" alt="夕日が海に沈むころの波うちぎわ。白い泡を立てて波が寄せている"></picture>
+<header><h1>ストランドビーストの浜辺</h1><p id="lead">風で動く生き物を、ながめて、知って、くらべる。</p></header>
+<div><nav aria-label="ながめるものをえらぶ"><button data-pick="walk"><b>歩行型</b><span>軸を回して、</span><span>長い脚で歩く</span></button><button data-pick="worm"><b>イモムシ型</b><span>波を送って、</span><span>うねるように進む</span></button><button data-pick="wave"><b>波うちぎわ</b><span>毎回計算で、</span><span>寄せては返す</span></button></nav><p id="one"></p><button id="go">砂浜へ行く</button></div>
+</section>
+<style>
+.rest{padding:14px var(--r) 40px var(--l);max-width:1240px;margin:auto}
+.rest section{margin-top:34px}.rest h2{font-size:24px;line-height:1.35;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.g article{position:relative;display:grid;grid-template-columns:38% minmax(0,1fr);background:var(--key);border-radius:18px;overflow:hidden}
+.g img{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:cover;object-position:50% 45%}
+.g div{padding:14px 16px}h3{font-size:18px;line-height:1.4}.g p{font-size:15px;line-height:1.55;color:var(--sub);margin-top:4px}
+.g button{margin-top:10px;min-height:44px;padding:0 24px;border:0;border-radius:22px;background:var(--hot);color:#241503;font-weight:700}.g button::after{content:"";position:absolute;inset:0}
+.old{color:var(--sub);font-size:15px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.old button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--key);color:var(--ink);font-size:14px}
+footer{padding:0 var(--r) calc(30px + env(safe-area-inset-bottom,0px)) var(--l);max-width:1240px;margin:auto;font-size:13px;color:var(--sub)}
+@media(max-width:680px){.g{grid-template-columns:minmax(0,1fr)}}
+#stage{position:fixed;inset:0;z-index:9;background:var(--bg)}#stage[hidden]{display:none}
+#stage iframe{display:block;border:0;width:100%;height:100%}
+#stage p{position:absolute;inset:0;display:grid;place-items:center;font-weight:600}#stage iframe{position:relative}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+</style>
+<div class="rest">
+<div data-type="walk">
+<section><p class="old">前の姿 <button data-go="walk-v07">v0.7 はやい羽ばたき</button> <button data-go="walk-v06">v0.6 ゆったりした帆</button></p></section>
+<section><h2>しくみを知る</h2><div class="g">
+<article><img src="workshop.jpg" alt=""><div><h3>組み立て工房</h3><p>なぜ歩けるのかを、1場面ずつ見て、指で押して確かめる。</p><button data-go="workshop" aria-label="組み立て工房をひらく">ひらく</button></div></article></div></section>
+<section><h2>脚の進化を見る</h2><div class="g">
+<article><img src="evolution.jpg" alt=""><div><h3>脚の長さ探し</h3><p>でたらめな脚から、歩ける脚が生まれるまで。</p><button data-go="evolution" aria-label="脚の長さ探しをひらく">ひらく</button></div></article>
+<article><img src="island.jpg" alt=""><div><h3>進化の島</h3><p>その場で本当に進化させる。毎回ちがう結果になる。</p><button data-go="island" aria-label="進化の島をひらく">ひらく</button></div></article>
+<article><img src="experiment.jpg" alt=""><div><h3>おまけ：ごほうびの穴</h3><p>点のつけ方をまちがえると、進化はどうなる？</p><button data-go="experiment" aria-label="おまけ：ごほうびの穴をひらく">ひらく</button></div></article></div></section>
+<section><h2>くらべる</h2><div class="g">
+<article><img src="lab.jpg" alt=""><div><h3>くらべる台</h3><p>条件が1つだけちがう3体を、同時に放して見くらべる。</p><button data-go="lab" aria-label="くらべる台をひらく">ひらく</button></div></article></div></section>
+</div>
+<div data-type="worm" hidden>
+<section><h2>しくみを知る</h2><div class="g">
+<article><img src="caterpillar-how.jpg" alt=""><div><h3>イモムシ型のしくみ</h3><p>風だけで、なぜ進めるのかを、5つの場面で見る。</p><button data-go="caterpillar-how" aria-label="イモムシ型のしくみをひらく">ひらく</button></div></article></div></section>
+<section><h2>ためす</h2><div class="g">
+<article><img src="caterpillar-lab.jpg" alt=""><div><h3>イモムシ型は進める？</h3><p>ひもや脚を減らして、予想してから風を吹かせる。</p><button data-go="caterpillar-lab" aria-label="イモムシ型は進める？をひらく">ひらく</button></div></article>
+<article><img src="steer.jpg" alt=""><div><h3>イモムシ型は曲がれる？</h3><p>真上から見て、帆の角度や鼻先を変える。</p><button data-go="steer" aria-label="イモムシ型は曲がれる？をひらく">ひらく</button></div></article></div></section>
+</div>
+<div data-type="wave" hidden>
+<section><h2>しくみを知る</h2><div class="g">
+<article><img src="waves-how.jpg" alt=""><div><h3>波を計算で<wbr><span style="white-space:nowrap">つくるしくみ</span></h3><p>海をマス目に分けて、波ができるまでを、7つの場面で見る。</p><button data-go="waves-how" aria-label="波を計算でつくるしくみをひらく">ひらく</button></div></article></div></section>
+</div>
+<section><h2>実験</h2><div class="g">
+<article><img src="necks.jpg" alt=""><div><h3>実験の棚</h3><p>途中でやめたもの、温めているもの、計算の記録。</p><button data-go="shelf" aria-label="実験の棚をひらく">ひらく</button></div></article></div></section>
+</div>
+<footer>v0.8　つくった人 boonie-lab</footer>
+</main>
+<div id="stage" hidden></div><div id="safe"></div>
+<script>
+{
+/* 部屋（ページ）の一覧。足すときは、ここと、data-go のついたボタンを足す。
+   up は、棚からひらいたときのもどる先。入口からひらいたときは、入口へもどる（via が覚えておく）。棚のカードは shelf.html の CARDS に足す */
+const ROOMS={walk:{file:'walk.html',name:'歩き試作 v0.8.2'},'walk-v07':{file:'walk-v07.html',name:'歩き試作 v0.7'},'walk-v06':{file:'walk-v06.html',name:'歩き試作 v0.6'},
+  workshop:{file:'workshop.html',name:'組み立て工房'},evolution:{file:'evolution.html',name:'脚の長さ探し'},island:{file:'island.html',name:'進化の島'},
+  experiment:{file:'experiment.html',name:'ごほうびの穴'},lab:{file:'lab.html',name:'くらべる台'},
+  caterpillar:{file:'caterpillar.html',name:'イモムシ型'},'caterpillar-lab':{file:'caterpillar.html#lab',name:'イモムシ型は進める？',up:'shelf'},steer:{file:'steer.html',name:'イモムシ型は曲がれる？',up:'shelf'},
+  'caterpillar-how':{file:'caterpillar-how.html',name:'イモムシ型のしくみ'},
+  waves:{file:'waves.html',name:'波うちぎわ v0.11.2'},'waves-how':{file:'waves-how.html',name:'波を計算でつくるしくみ'},
+  shelf:{file:'shelf.html',name:'実験の棚'},necks:{file:'necks.html',name:'向かい合う2頭の首',up:'shelf'},compare:{file:'compare.html',name:'3頭くらべ',up:'shelf'},ground:{file:'ground.html',name:'地面くらべ',up:'shelf'}};
+const $=i=>document.getElementById(i),gate=$('gate'),stage=$('stage');
+let now='',pushed=false,from=null;
+// 型（walk＝歩行型／worm＝イモムシ型／wave＝波うちぎわ）。写真のボタンで切り替えると、同じ data-type のところだけが見える
+const WORM=['caterpillar','caterpillar-how','caterpillar-lab','steer'];let type='walk';
+const TYPES={walk:{room:'walk'},worm:{room:'caterpillar'},wave:{room:'waves',lead:'寄せては返す波を、ながめる。'}},LEAD=$('lead').textContent;
+function pick(t){type=Object.hasOwn(TYPES,t)?t:'walk';$('lead').textContent=TYPES[type].lead||LEAD;for(const e of document.querySelectorAll('.rest [data-type]'))e.hidden=e.dataset.type!==type;
+  for(const e of document.querySelectorAll('.hero picture')){e.classList.toggle('off',e.dataset.type!==type);e.ariaHidden=e.dataset.type!==type;}
+  for(const b of document.querySelectorAll('[data-pick]')){const on=b.dataset.pick===type;b.setAttribute('aria-pressed',on);if(on)$('one').textContent=[...b.querySelectorAll('span')].map(s=>s.textContent).join('');}
+  try{localStorage.setItem('strandbeest-home-type',type);}catch(e){}}
+for(const b of document.querySelectorAll('[data-pick]'))b.onclick=()=>pick(b.dataset.pick);
+let was='';try{was=localStorage.getItem('strandbeest-home-type');}catch(e){}
+pick(WORM.includes(location.hash.slice(1))?'worm':['#waves','#waves-how'].includes(location.hash)?'wave':was);
+/* 「開いたとき」（夕方から／今の時間）の設定。歩行型とイモムシ型で共通。
+   端末の保存（localStorage）は消えることがあるので、見ている本人だけの保存場所（db の data/users/本人/start）にも置き、部屋には safe と一緒に伝える */
+const OPEN='strandbeest-walk-open';let openAt='',chosen=false,writing=Promise.resolve();
+const keepHere=o=>{openAt=o;try{localStorage.setItem(OPEN,o);}catch(e){}};
+try{openAt=localStorage.getItem(OPEN)||'';}catch(e){}
+const store=(async()=>{const c=window.claude;if(!c?.use)return null;const[db,user]=await Promise.all([c.use('db'),c.use('user')]),id=await user?.id();return db&&id?db.doc('data/users/'+id+'/start'):null;})().catch(()=>null);
+store.then(async d=>{const s=await d?.get();if(chosen||!s?.exists)return;const o=s.data().open;if(o==='now'||o==='eve'){keepHere(o);safe();}}).catch(()=>{});
+function keepOpen(o){if(o!=='now'&&o!=='eve')return;chosen=true;keepHere(o);writing=writing.then(()=>store).then(d=>d?.set({open:o})).catch(()=>{});}
+const via={},upOf=id=>via[id]??(ROOMS[id]?.up||'');
+// 部屋は、ひらくたびに読みこみ、もどると片づける（3Dを裏で動かし続けないため）
+function show(id){
+  if(!Object.hasOwn(ROOMS,id))id='';
+  if(id===now)return;now=id;stage.replaceChildren();
+  gate.inert=!!id;stage.hidden=!id;document.documentElement.style.overflow=id?'hidden':'';
+  if(id){const p=document.createElement('p'),f=document.createElement('iframe');p.textContent='用意しています…';
+    f.title=ROOMS[id].name;f.allow='fullscreen';f.src=ROOMS[id].file;f.onload=()=>f.focus();stage.append(p,f);}
+  else from?.focus({preventScroll:true});
+}
+const hash=()=>location.hash.slice(1);
+function open(id,b){from=b;via[id]='';show(id);pushed=true;location.hash=id;}
+// イモムシ型の実験どうしの行き来。履歴を増やさずに入れかえるので、「もどる」は1回で棚か入口へ行く
+function swap(id){via[id]=upOf(now);show(id);const u=new URL(location.href);u.hash=id;location.replace(u);}
+let deep=false;   // 棚から、もう1つ奥をひらいているか
+function home(){const up=upOf(now);show(up);if(up?deep:pushed){if(up)deep=false;else pushed=false;history.back();}else location.hash=up||'home';}
+$('go').onclick=()=>open(TYPES[type].room,$('go'));
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>open(b.dataset.go,b);
+// スワイプや「戻る」でも行き来できるように、住所の # に合わせる
+addEventListener('hashchange',()=>{show(hash());if(!now)pushed=false;if(!upOf(now))deep=false;});
+function safe(){const c=getComputedStyle($('safe')),f=stage.querySelector('iframe');
+  f?.contentWindow?.postMessage({sb:'safe',open:openAt,up:upOf(now),top:parseFloat(c.paddingTop),right:parseFloat(c.paddingRight),bottom:parseFloat(c.paddingBottom),left:parseFloat(c.paddingLeft)},'*');}
+addEventListener('resize',safe);
+addEventListener('message',e=>{if(e.source!==stage.querySelector('iframe')?.contentWindow||!e.source)return;
+  if(e.data?.sb==='home')home();if(e.data?.sb==='opening')keepOpen(e.data.o);if(e.data?.sb==='open'&&Object.hasOwn(ROOMS,e.data.id)){const id=e.data.id;if(ROOMS[id].up===now){via[id]=now;show(id);deep=true;location.hash=id;}else if(WORM.includes(now)&&WORM.includes(id))swap(id);}if(e.data?.sb==='ready')safe();});
+show(hash());
+}
+</script>
+</body></html>
