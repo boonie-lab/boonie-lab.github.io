@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>波うちぎわ</title>
-<meta name="claude:search" content="砂浜に寄せて引く波を、映像ではなく毎回の計算で描く小さな試作。砂浜に立つ目線と見おろしを切り替えられ、大きさも間隔も違う波が届き、泡と濡れた砂の跡を残す。光と空の色は時計に合わせて朝・昼・夕・夜と変わり、夕日は海に沈み、夜は月と星が出る。時間帯と波の大きさを選んだり、止めたり、「眺める」で操作を全部消したりできる。左上の「入口」でもどる。">
+<meta name="claude:search" content="砂浜に寄せて引く波を、映像ではなく毎回の計算で描く小さな試作。砂浜に立つ目線と見おろしを切り替えられ、大きさも間隔も違う波が届き、泡と濡れた砂の跡を残す。光と空の色は時計に合わせて朝・昼・夕・夜と変わり、夕日は海に沈み、夜は月と星が出る。時間帯と波の大きさを選んだり、止めたり、「眺める」で操作を全部消したりできる。画面をなぞると左右と上に向きが変わり、上へなぞると見おろしまでなめらかにつながり、つまむと寄り引きできる。左上の「入口」でもどる。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#b99d78}
 body{font:16px/1.5 "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:#2b2118;-webkit-user-select:none;user-select:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 #home,#menu{position:fixed;z-index:2;background:#fbf4e8b3;color:#2b2118}
 #home{left:max(14px,var(--s-left,env(safe-area-inset-left)));top:max(12px,var(--s-top,env(safe-area-inset-top)));width:80px;min-width:0;padding:0}
 #menu{left:calc(max(14px,var(--s-left,env(safe-area-inset-left))) + 88px);top:max(12px,var(--s-top,env(safe-area-inset-top)));min-width:0;width:44px;padding:0;display:grid;place-items:center}
@@ -15,7 +15,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #home,#menu,#watch,#bar,#by{transition:opacity .35s}.quiet :is(#home,#menu,#watch,#bar,#by){opacity:0;pointer-events:none}
 #bar{position:fixed;left:calc(max(14px,var(--s-left,env(safe-area-inset-left))) + 138px);top:calc(max(12px,var(--s-top,env(safe-area-inset-top))) - 5px);max-width:calc(100% - 166px);display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px;border-radius:28px;background:#fbf4e8d9}
 @media(max-width:600px){#bar{left:14px;top:calc(max(12px,var(--s-top,env(safe-area-inset-top))) + 52px);max-width:calc(100% - 28px)}}
-#bar[hidden]{display:none}
+#bar[hidden],#front[hidden]{display:none}
 #size,#time{display:flex;border:0;margin:0;padding:0}#size button,#time button{min-width:0;padding:0 13px;background:none;color:#2b2118}#size button[aria-pressed=true],#time button[aria-pressed=true]{background:#e2c793}
 button{font:inherit;font-size:15px;min-width:76px;padding:0 14px;white-space:nowrap;height:44px;border:0;border-radius:22px;background:#1c6f78;color:#fff}
 button:focus-visible{outline:3px solid #2b2118;outline-offset:2px}
@@ -26,12 +26,12 @@ button:focus-visible{outline:3px solid #2b2118;outline-offset:2px}
 #msg{position:fixed;left:16px;right:16px;bottom:max(20px,var(--s-bottom,env(safe-area-inset-bottom)));text-align:center;color:#fff;font-size:17px;text-shadow:0 1px 4px #0009;transition:opacity .8s;pointer-events:none}
 </style></head><body>
 <canvas id="cv" aria-label="砂浜に寄せて引く波"></canvas>
-<div id="by">boonie-lab　v0.11.4</div>
+<div id="by">boonie-lab　v0.12.1</div>
 <div id="msg" role="status">沖から波が来るところ…</div>
 <button id="home" aria-label="入口へもどる">‹ 入口</button>
 <button id="menu" aria-label="メニュー" aria-expanded="false" aria-controls="bar"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 7q4-5 8 0t8 0M2 14q4-5 8 0t8 0"/></svg></button>
 <button id="watch">眺める</button>
-<div id="bar" hidden><div id="size" role="group" aria-label="波の大きさ"><button data-s=".035" aria-pressed="false">おだやか</button><button data-s=".08" aria-pressed="true">ふつう</button><button data-s=".18" aria-pressed="false">荒れ</button></div><div id="time" role="group" aria-label="時間帯"><button data-h="" aria-pressed="true">今の時間</button><button data-h="6.2" aria-pressed="false">朝</button><button data-h="12" aria-pressed="false">昼</button><button data-h="18.6" aria-pressed="false">夕</button><button data-h="22.2" aria-pressed="false">夜</button></div><button id="eyeb">見おろす</button><button id="go">止める</button><div id="moon"></div><div id="st"></div></div>
+<div id="bar" hidden><div id="size" role="group" aria-label="波の大きさ"><button data-s=".035" aria-pressed="false">おだやか</button><button data-s=".08" aria-pressed="true">ふつう</button><button data-s=".18" aria-pressed="false">荒れ</button></div><div id="time" role="group" aria-label="時間帯"><button data-h="" aria-pressed="true">今の時間</button><button data-h="6.2" aria-pressed="false">朝</button><button data-h="12" aria-pressed="false">昼</button><button data-h="18.6" aria-pressed="false">夕</button><button data-h="22.2" aria-pressed="false">夜</button></div><button id="eyeb">見おろす</button><button id="front" hidden>正面にもどす</button><button id="go">止める</button><div id="moon"></div><div id="st"></div></div>
 <script id="sim">
 // ===== 波の計算（浅い水の方程式）。単位は m と秒 =====
 // 場所ごとに「水の厚み h」と「流れ u(横) v(岸向き)」を持ち、重力と砂の坂だけで動かす。
@@ -280,9 +280,10 @@ function light(h,w=0){const hin=h,Q=heaven(((h%24)+24)%24,w);h=Q.v;const n=KEYS.
  // 光は1つだけ。太陽が沈んで弱まりきってから、月に交代する
  const isSun=y>-.02,f=isSun?ramp(-.01,.14,y):mo*ramp(0,.12,my),main=isSun?sun:moon,lit=isSun?L.map(v=>v*f):MOONL.map(v=>v*f*NL*Q.g);
  const nt=ramp(-.02,-.30,y),nm=ramp(-.10,-.35,y)*(1-mo*ramp(0,.10,my)),as=As.map(v=>v*(1+.5*nm));
+ // sp＝海のきらめき（光の道）。lit は沈む前に弱まるが、きらめきは太陽や月の丸が見えている間は残す
  const d=ramp(6.8,9,h)*(1-ramp(15.3,17.3,h)),o={};
  const q={H:sat(toneAt(H,ex),1.12),K:sat(toneAt(Md,ex),1.3),am:cap(toneAt(as.map(v=>v*.36),ex).map((v,j)=>v/AM0[j]*[1,1-.07*nt,1][j]),.86),lc:cap(sat(toneAt(lit.map(v=>v*.4),ex).map((v,j)=>v/LC0[j]*(isSun?.3+.7*f:1)),.75),.92),
-  sp:toneAt(lit.map(v=>v*.5),ex).map(v=>v*(isSun?1.35:1.1)),cd:toneAt(Cd,ex),cl:toneAt(Cl,ex),gl:Gl.map(v=>v*ex*1.5)};
+  sp:toneAt((isSun?L.map(v=>v*ramp(-.02,.03,y)*(.55+.45*f)):MOONL.map(v=>v*mo*(.55+.45*ramp(0,.12,my))*NL*Q.g)).map(v=>v*.5),ex).map(v=>v*(isSun?1.35:1.1)),cd:toneAt(Cd,ex),cl:toneAt(Cl,ex),gl:Gl.map(v=>v*ex*1.5)};
  // 水の深い色：日が低いほど青緑が弱まり、空の青むらさきに寄る
  const wl=q.am.map((v,j)=>v*.5+q.lc[j]*.5),lo=1-ramp(.05,.6,y);q.dp=DAY.dp.map((v,j)=>(v*(1-.6*lo)+q.K[j]*.36*.6*lo)*wl[j]);q.tq=DAY.tq.map((v,j)=>(v*(1-.6*lo)+q.K[j]*.17*.6*lo)*wl[j]);
  for(const k in q)o[k]=mix3(q[k],DAY[k],d);
@@ -325,8 +326,8 @@ void main(){vec2 u=q*.5+.5,p=u*R-.5,i=floor(p);vec4 wx,wy,gx,gy;ker(p.x-i.x,wx,g
  a.y=eb/es;a.z=rb.y;z.w=min(z.w,rb.x*1.25);
  a.xw=max(a.xw,0.);z.yzw=max(z.yzw,0.);oA=a;oZ=z;oG=g/dx;vec4 d0=texture(D0,u),d1=texture(D1,u);oD=vec4(mix(d0.xy,d1.xy,f.y),mix(d0.zw,d1.zw,f.z));}`;
 const VS=`#version 300 es
-precision highp float;layout(location=0)in vec2 a;uniform mat4 M;uniform vec2 L,R,X;uniform highp int far;uniform float cx;uniform sampler2D A,Z,D,F;uniform float ph,T;out vec2 uv,W;out vec3 P;${OFF}${ROL}
-void main(){uv=a;if(far==1){float D=a.y;P=vec3(cx+a.x*(45.+D*1.6),0.,.5*L.y/R.y-D);P.y=off(P.xz).x*(1.-smoothstep(35.,110.,D));}
+precision highp float;layout(location=0)in vec2 a;uniform mat4 M;uniform vec2 L,R,X;uniform highp int far;uniform float cx;uniform vec2 uFx;uniform sampler2D A,Z,D,F;uniform float ph,T;out vec2 uv,W;out vec3 P;${OFF}${ROL}
+void main(){uv=a;if(far==1){float D=a.y;P=vec3(cx+a.x*(45.+D*1.6)*uFx.x-uFx.y*(D+27.6),0.,.5*L.y/R.y-D);P.y=off(P.xz).x*(1.-smoothstep(35.,110.,D));}
 else{float y=texture(A,a).x+texture(Z,a).x;P=vec3(X.x+X.y*(a.x*R.x-.5)/(R.x-1.)*L.x,y,a.y*L.y);if(P.z<3.5)P.y=mix(off(P.xz).x,y,smoothstep(.1,3.5,P.z));
  vec4 d=texture(D,a);d.xz*=X.y;float n=mix(textureLod(F,(P.xz+d.zw)*.27,1.).y,textureLod(F,(P.xz+d.xy)*.27,1.).y,1.-abs(2.*ph-1.));vec4 q=texture(A,a);float ro=texture(Z,a).w;if(ro>.02){float a1,a2_;vec2 p1=tumb(P,P.xz,0.,a1),p2=tumb(P,P.xz,.5,a2_);n=mix(n,.12+.95*(textureLod(F,p1*.21,1.).x*a1+textureLod(F,p2*.21,1.).x*a2_),min(1.,ro*1.5));}
  P.y+=clamp(q.w-.25,0.,1.)*smoothstep(.04,.3,q.x)*(n-.32)*.42;W=P.xz;
@@ -414,7 +415,7 @@ void main(){
 const VB=`#version 300 es
 precision highp float;layout(location=0)in vec2 a;out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,.99999,1.);}`;
 const FB=`#version 300 es
-precision highp float;in vec2 q;out vec4 o;uniform sampler2D F;uniform vec4 V;uniform float T,uSt,uMo,uDi,uAng;uniform vec3 uH,uK,uCd,uCl,uMoon,uMl,uPole,uLc;
+precision highp float;in vec2 q;out vec4 o;uniform sampler2D F;uniform vec4 V;uniform vec2 uYw;uniform float T,uSt,uMo,uDi,uAng;uniform vec3 uH,uK,uCd,uCl,uMoon,uMl,uPole,uLc;
 ${GLW}
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 // 星：空の向きをマス目に分け、ところどころに1つずつ置く。空ごと、ゆっくり回る
@@ -422,7 +423,7 @@ float stars(vec3 d){float c=cos(uAng),s=sin(uAng);d=d*c+cross(uPole,d)*s+uPole*d
  for(int k=0;k<2;k++){vec3 q=d*(k==0?64.:120.),i=floor(q);float h=h2(i.xy+i.z*37.1+float(k)*9.);if(h<(k==0?.93:.88))continue;
   vec3 o=vec3(h2(i.yz+i.x*17.3),h2(i.zx+i.y*23.9),h2(i.xy+i.z*5.7+3.))*.5-.25;float l=length(fract(q)-.5-o);
   a+=smoothstep(k==0?.13:.17,0.,l)*(k==0?1.5:.8)*(.75+.25*sin(T*(2.+h*3.)+h*900.));}return a;}
-void main(){float sy=q.y*V.y*V.w-V.z,cz=V.w+q.y*V.y*V.z;vec3 d=normalize(vec3(q.x*V.x,sy,-cz));float e=max(d.y,0.);
+void main(){float sy=q.y*V.y*V.w-V.z,cz=V.w+q.y*V.y*V.z;float qx=q.x*V.x;vec3 d=normalize(vec3(qx*uYw.y-cz*uYw.x,sy,-qx*uYw.x-cz*uYw.y));float e=max(d.y,0.);
  vec3 c=glow(mix(uH*vec3(1.,1.011,1.022),uK*vec3(1.,1.016,1.026),1.-exp(-e*5.5)),d);
  if(uSt>0.)c+=vec3(.8,.88,1.)*stars(d)*uSt*smoothstep(.01,.13,d.y);
  float sd=dot(d,uSun);if(uDi>0.)c=mix(c,mix(vec3(1.,.82,.44),vec3(1.,.96,.82),smoothstep(-.01,.11,uSun.y)),uDi*smoothstep(.99968,.99982,sd));   // 太陽
@@ -481,28 +482,60 @@ function blend(){const dt=N0.t-P0.t,f=dt>0&&dt<CH*1.5?Math.max(0,Math.min(1,(clk
  gl.uniform1i(up.A0,q);gl.uniform1i(up.Z0,q+1);gl.uniform1i(up.D0,q+2);gl.uniform1i(up.A1,oN);gl.uniform1i(up.Z1,oN+1);gl.uniform1i(up.D1,oN+2);
  gl.uniform2f(up.R,NX,NY);gl.uniform3f(up.f,f,ra?1:f,rb?1:f);gl.uniform1f(up.dx,DX);gl.bindVertexArray(vf);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.DEPTH_TEST);}
-// カメラ：mixv=1 砂浜に立つ目線、0 見おろし
-let res=Math.min(devicePixelRatio||1,2),M=new Float32Array(16);const eye=[LW/2,11,LL-.3],sky=[0,0,0,0];let mixv=1,goal=1;
+let res=Math.min(devicePixelRatio||1,2),M=new Float32Array(16);const eye=[LW/2,11,LL-.3],sky=[0,0,0,0];
+/* カメラ：y＝左右（＋が左）、z＝寄り（1がもと）、t＝上下の1本の道。
+     t＞0 星空を見上げる ← 0 いつもの目線 → t＜0 首を下げながら、だんだん高く上がる → −drop() 見おろし
+   aim＝行き先、cam＝いま、vel＝動く速さ。計算した海は幅24mだけで、左右は鏡うつしで広げている。
+   端が見えないよう、画面のはしの角度が EDGE をこえない所で止める */
+const cam={y:0,t:0,z:1},aim={y:0,t:0,z:1},vel={y:0,t:0,z:0},RAD=Math.PI/180,EDGE=62*RAD;let half=.5,tvN=.3,tiles=[],pace=8;
+const clampTo=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=x=>x*x*(3-2*x);
+const wide=()=>Math.max(.2,Math.min(.42,.56*innerHeight/innerWidth)),pit0=()=>Math.atan(wide()*.5)-.105*Lk.nt; // 目線のときの、見える広さと首の角度
+const drop=()=>.72-pit0(),rise=t=>ease(clampTo(-t/drop(),0,1));   // rise＝どれだけ高く上がったか（0〜1）
+const lens=(z,k)=>{const t0=Math.min(.365,.42*innerHeight/innerWidth),t1=wide()*(1+.2*Lk.nt);return(t1+(t0-t1)*k)/z;};
+function limit(){aim.z=clampTo(aim.z,.8,3);aim.t=clampTo(aim.t,-drop(),40*RAD);const k=rise(aim.t),room=Math.max(0,EDGE-Math.atan(lens(aim.z,k)*innerWidth/innerHeight));
+ aim.y=clampTo(aim.y,-Math.min((20+5*k)*RAD,room),Math.min((35-10*k)*RAD,room));}
 function view(){const w=Math.round(innerWidth*res),h=Math.round(innerHeight*res),as=w/h;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}gl.viewport(0,0,w,h);
- const m=mixv*mixv*(3-2*mixv),t0=Math.min(.365,.42/as),t1=Math.max(.2,Math.min(.42,.56/as)),nt=Lk.nt,tv=t0+(t1*(1+.2*nt)-t0)*m,p1=Math.atan(t1*.5)-.105*nt,pit=.72+(p1-.72)*m;eye[1]=11+(2-11)*m;eye[2]=LL-.3+(27.6-LL+.3)*m;
- const s=Math.sin(pit),c=Math.cos(pit),n=.3,f=1500,X=1/(tv*as),Y=1/tv,A=(f+n)/(n-f),B=2*f*n/(n-f);
- // 右=+x, 前=(0,-s,-c), 上=(0,c,-s)
- sky.splice(0,4,tv*as,tv,s,c);const[ex,ey,ez]=eye,up=-(c*ey-s*ez),bk=-(s*ey+c*ez);
- M.set([X,0,0,0, 0,Y*c,A*s,-s, 0,-Y*s,A*c,-c, -X*ex,Y*up,A*bk+B,-bk]);}
+ const k=rise(cam.t),tv=lens(cam.z,k),pit=pit0()-cam.t;eye[1]=2+9*k;eye[2]=27.6+(LL-27.9)*k;
+ const s=Math.sin(pit),c=Math.cos(pit),sa=Math.sin(cam.y),ca=Math.cos(cam.y),n=.3,f=1500,X=1/(tv*as),Y=1/tv,A=(f+n)/(n-f),B=2*f*n/(n-f);
+ // R＝右、U＝上、D＝前
+ sky.splice(0,4,tv*as,tv,s,c);tvN=tv;half=Math.atan(tv*as);const R=[ca,0,-sa],U=[-sa*s,c,-ca*s],D=[-sa*c,-s,-ca*c],dt=v=>v[0]*eye[0]+v[1]*eye[1]+v[2]*eye[2];
+ for(let i=0;i<3;i++)M.set([X*R[i],Y*U[i],-A*D[i],D[i]],i*4);M.set([-X*dt(R),-Y*dt(U),A*dt(D)+B,-dt(D)],12);
+ // 横を向いて見える分だけ、鏡うつしの海を足す
+ const reach=a=>Math.tan(Math.min(1.3,a))*eye[2],l=eye[0]-reach(half+cam.y),q=eye[0]+reach(half-cam.y);
+ tiles=[[0,1],[0,-1],[2*LW,-1]];if(l<-LW)tiles.push([-2*LW,1]);if(l<-2*LW)tiles.push([-2*LW,-1]);if(q>2*LW)tiles.push([2*LW,1]);if(q>3*LW)tiles.push([4*LW,-1]);}
+// 行き先へ、ふわっと動きだして、ふわっと止まる（行きすぎないばね。pace が大きいほど速い）。動いたら true
+function turn(dt){limit();let mv=false;for(const k in cam){const d=aim[k]-cam[k];if(!d&&!vel[k])continue;mv=true;
+  if(calm.matches||Math.abs(d)<1e-5&&Math.abs(vel[k])<1e-4){cam[k]=aim[k];vel[k]=0;continue;}
+  const e=Math.exp(-pace*dt),x=-d,j=vel[k]+pace*x;cam[k]=aim[k]+(x+j*dt)*e;vel[k]=(vel[k]-pace*j*dt)*e;}return mv;}
 addEventListener('resize',view);view();
 let run=true,last=0,warm=true,meas=0,fps=60,dms=0;
+// 操作のしかたは、はじめての1回だけ出す
+const hint=()=>{try{if(localStorage.getItem('waves-look-hint'))return;localStorage.setItem('waves-look-hint','1');}catch(e){}say('なぞると向き、つまむと寄り引き。上へなぞると見おろし');};
 let want=.08,mt=0;const say=t=>{$('msg').textContent=t;$('msg').style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>$('msg').style.opacity=0,3500);};
 $('size').onclick=e=>{const b=e.target.closest('button');if(!b)return;want=+b.dataset.s;for(const x of $('size').children)x.setAttribute('aria-pressed',x===b);if(!warm)say('岸に届くまで10秒くらい');};
 // メニュー：丸ボタンで開く。10秒さわらないか、景色をさわると閉じる
-let ct=0;const menu=o=>{$('bar').hidden=!o;if(o)moonSay($('moon'));$('by').hidden=$('watch').hidden=o;$('menu').setAttribute('aria-expanded',o);clearTimeout(ct);if(o)ct=setTimeout(()=>menu(false),10000);if(o)meas=0;};
+let ct=0;const menu=o=>{$('bar').hidden=!o;$('front').hidden=!off0();$('eyeb').textContent=low()?'目線で見る':'見おろす';if(o)moonSay($('moon'));$('by').hidden=$('watch').hidden=o;$('menu').setAttribute('aria-expanded',o);clearTimeout(ct);if(o)ct=setTimeout(()=>menu(false),10000);if(o)meas=0;};
 $('menu').onclick=()=>menu($('bar').hidden);$('bar').addEventListener('click',()=>menu(true));
 // 眺める：操作を全部消す。景色を軽くタップすると戻る（歩行型の「眺める」と同じ）
 let watching=false;const UI=['home','menu','watch','bar'];
 function watch(v){if(v===watching)return;watching=v;menu(false);document.body.classList.toggle('quiet',v);for(const i of UI)$(i).inert=v;
  if(v){say('画面をタップすると、操作が戻ります');try{document.documentElement.requestFullscreen?.()?.catch(()=>{});}catch(e){}}
  else{$('msg').style.opacity=0;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}}
+// なぞると向き、つまむ（ホイール）と寄り引き。動かしたときは、タップとして扱わない
+// 横になぞる間は、水平線の高さを動かさない（指の小さな上下を拾うと、景色がぐらつくため）。はっきり向きを変えたら、もう一方に移る
+const pts=new Map();let moved=false,gap=0,x0=0,y0=0,sx=0,sy=0,axis='';
+const front=()=>{pace=3.2;Object.assign(aim,{y:0,t:0,z:1});},low=()=>aim.t<-drop()*.5,off0=()=>Math.abs(aim.y)>.01||Math.abs(aim.t)>.01||Math.abs(aim.z-1)>.02;
+cv.addEventListener('pointerdown',e=>{if(e.button)return;try{cv.setPointerCapture(e.pointerId);}catch(_){}if(!pts.size){moved=false;x0=e.clientX;y0=e.clientY;}else moved=true;pts.set(e.pointerId,[e.clientX,e.clientY]);gap=sx=sy=0;axis='';});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(!moved){if(Math.hypot(e.clientX-x0,e.clientY-y0)<8)return;moved=true;sx=Math.abs(e.clientX-x0);sy=Math.abs(e.clientY-y0);axis=sx>sy*.8?'y':'t';p[0]=e.clientX;p[1]=e.clientY;return;}
+ const dx=e.clientX-p[0],dy=e.clientY-p[1];pace=8;p[0]=e.clientX;p[1]=e.clientY;
+ if(pts.size===1){sx=sx*.88+Math.abs(dx);sy=sy*.88+Math.abs(dy);if(axis!=='y'&&sx>sy*1.6)axis='y';else if(axis!=='t'&&sy>sx*1.8)axis='t';
+  if(axis==='y')aim.y+=dx*2.3*tvN/innerHeight;else if(axis==='t')aim.t+=dy*.8/Math.min(innerHeight,600)/Math.max(1,aim.z);}else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)aim.z*=d/gap;gap=d;}limit();});
+for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{pts.delete(e.pointerId);gap=sx=sy=0;axis='';});
+cv.addEventListener('wheel',e=>{e.preventDefault();pace=8;aim.z*=Math.exp(-e.deltaY*.0015);limit();},{passive:false});
+addEventListener('keydown',e=>{const v={ArrowLeft:['y',.06],ArrowRight:['y',-.06],ArrowUp:['t',.05],ArrowDown:['t',-.05]}[e.key];if(v||e.key==='+'||e.key==='-')pace=8;if(v){aim[v[0]]+=v[1];limit();}else if(e.key==='+'||e.key==='-'){aim.z*=e.key==='+'?1.1:1/1.1;limit();}});
+$('front').onclick=()=>{front();$('front').hidden=true;$('eyeb').focus({preventScroll:true});};
 $('watch').onclick=()=>watch(true);document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)watch(false);});
-cv.onclick=()=>{if(watching)watch(false);else menu(false);};addEventListener('keydown',e=>{if(watching){if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();watch(false);}}else if(e.key==='Escape')menu(false);else if(!$('bar').hidden)menu(true);});
+cv.onclick=()=>{if(moved)return;if(watching)watch(false);else menu(false);};addEventListener('keydown',e=>{if(watching){if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();watch(false);}}else if(e.key==='Escape')menu(false);else if(!$('bar').hidden)menu(true);});
 $('time').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.h?+b.dataset.h:null;for(const x of $('time').children)x.setAttribute('aria-pressed',x===b);};
 // 空の時刻を進める。選んだ時刻へは、早回しで進んでいく（最長でも7秒くらい）
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -511,16 +544,16 @@ function sunUp(dt){const g=pick===null?nowH():pick,far=mod(g-hh,24),near=Math.mi
  {const g=pick===null?1:0,d=g-rw;rw=calm.matches||Math.abs(d)<.002?g:rw+d*(1-Math.exp(-dt*1.6));}   // いつもの空と今日の空を、なめらかに入れかえる
  if(Math.abs(hh-Lk.h)>1e-5||rw!==Lk.w){const o=Lk.nt;Lk=light(hh,rw);if(o!==Lk.nt)view();}}
 const set3=(f,o)=>{for(const k in o)gl.uniform3fv(f(k),o[k]);};
-$('eyeb').onclick=()=>{goal=1-goal;$('eyeb').textContent=goal?'見おろす':'目線で見る';};
+$('eyeb').onclick=()=>{const d=low();pace=2.6;aim.t=d?0:-drop();$('eyeb').textContent=d?'見おろす':'目線で見る';};
 $('go').onclick=()=>{run=!run;$('go').textContent=run?'止める':'動かす';};
 gl.enable(gl.DEPTH_TEST);gl.clearColor(.5,.68,.72,1);
 function draw(){blend();
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(pr);gl.uniform4fv(u('C'),F0.C);gl.uniform1f(u('cx'),LW/2);gl.uniformMatrix4fv(u('M'),false,M);gl.uniform2f(u('L'),LW,LL);gl.uniform2f(u('R'),NX,NY);gl.uniform3f(u('eye'),...eye);gl.uniform1f(u('ph'),F0.phase);gl.uniform1f(u('T'),F0.t);gl.uniform1f(u('uLo'),Lk.lo);set3(u,{uDp:Lk.dp,uTq:Lk.tq,uS:Lk.S,uG:Lk.G,uH:Lk.H,uK:Lk.K,uAm:Lk.am,uLc:Lk.lc,uSp:Lk.sp,uGl:Lk.gl,uSun:Lk.sun});
  gl.bindVertexArray(va);gl.uniform1i(u('far'),0);
- for(const[x,f]of[[0,1],[0,-1],[2*LW,-1]]){gl.uniform2f(u('X'),x,f);gl.drawElements(gl.TRIANGLES,nIx,gl.UNSIGNED_INT,0);} // 両わきは鏡うつしで広げる
- gl.bindVertexArray(vf);gl.uniform1i(u('far'),1);gl.uniform2f(u('X'),0,1);gl.drawElements(gl.TRIANGLES,nF,gl.UNSIGNED_INT,0);
- gl.useProgram(pb);gl.uniform1i(ub('F'),3);gl.uniform4f(ub('V'),...sky);gl.uniform1f(ub('T'),F0.t);set3(ub,{uH:Lk.H,uK:Lk.K,uCd:Lk.cd,uCl:Lk.cl,uGl:Lk.gl,uSun:Lk.sun,uMoon:Lk.moon,uMl:Lk.ml,uPole:POLE,uLc:Lk.lc});gl.uniform1f(ub('uSt'),Lk.st);gl.uniform1f(ub('uMo'),Lk.mo);gl.uniform1f(ub('uDi'),Lk.di);gl.uniform1f(ub('uAng'),hh/24*TAU);gl.drawArrays(gl.TRIANGLES,0,3);}
+ for(const[x,f]of tiles){gl.uniform2f(u('X'),x,f);gl.drawElements(gl.TRIANGLES,nIx,gl.UNSIGNED_INT,0);} // 両わきは鏡うつしで広げる
+ gl.bindVertexArray(vf);gl.uniform1i(u('far'),1);gl.uniform2f(u('X'),0,1);gl.uniform2f(u('uFx'),1+.35*Math.abs(cam.y),Math.tan(cam.y)*.9);gl.drawElements(gl.TRIANGLES,nF,gl.UNSIGNED_INT,0);
+ gl.useProgram(pb);gl.uniform1i(ub('F'),3);gl.uniform4f(ub('V'),...sky);gl.uniform2f(ub('uYw'),Math.sin(cam.y),Math.cos(cam.y));gl.uniform1f(ub('T'),F0.t);set3(ub,{uH:Lk.H,uK:Lk.K,uCd:Lk.cd,uCl:Lk.cl,uGl:Lk.gl,uSun:Lk.sun,uMoon:Lk.moon,uMl:Lk.ml,uPole:POLE,uLc:Lk.lc});gl.uniform1f(ub('uSt'),Lk.st);gl.uniform1f(ub('uMo'),Lk.mo);gl.uniform1f(ub('uDi'),Lk.di);gl.uniform1f(ub('uAng'),hh/24*TAU);gl.drawArrays(gl.TRIANGLES,0,3);}
 // 計算は裏方にまかせ、できあがった海を受けとって描く。裏方が使えないときは表で計算する
 let que=[],busy=false,W=null,R0=null,rate=1,spd=1;
 const local=()=>{W=null;R0=makeRunner(NX,NY,DX,seed);busy=false;};
@@ -535,8 +568,8 @@ const px1=new Uint8Array(4);function timed(){const t=performance.now();draw();gl
 function tick(now){
  requestAnimationFrame(tick);const raw=(now-last)/1000||.016,el=Math.min(.1,raw);last=now;fps=fps*.95+.05/Math.max(raw,.004);
  sunUp(el);
- if(mixv!==goal){mixv=goal>mixv?Math.min(goal,mixv+el/1.4):Math.max(goal,mixv-el/1.4);view();}
- if(warm){if(que.length){upload(que.shift());clk=N0.t;if(clk>=11){warm=false;$('msg').style.opacity=0;}}}
+ if(turn(el))view();
+ if(warm){if(que.length){upload(que.shift());clk=N0.t;if(clk>=11){warm=false;$('msg').style.opacity=0;hint();}}}
  else if(run){
   // 計算が本当に間に合わない機械では、カクカクさせずに、時計のほうを少しゆっくりにする
   const c=N0.ms/1000+.003;rate+=((c<CH*.9?1:CH*.9/c)-rate)*Math.min(1,el);
@@ -549,7 +582,7 @@ function tick(now){
   if(!open&&dms>13&&res>1.3){res=Math.max(1.3,res*.85);view();draw();}     // 描くのが重いときだけ、絵を少し粗くする（大きさを変えると画面が消えるので、すぐ描き直す）
   if(open)$('st').textContent='空の時刻 '+Math.floor(hh)+':'+String(Math.floor(hh%1*60)).padStart(2,'0')+'／1秒 '+Math.round(fps)+'コマ／海の速さ '+Math.round(spd*100)+'%／計算 '+N0.ms.toFixed(1)+'ミリ秒'+(W?'（裏）':'（表）')+'／描画 '+dms.toFixed(1)+'ミリ秒／細かさ '+res.toFixed(1)+'倍';}
  else draw();}
-if(location.hash==='#test'){local();const sea=R0.S;const d=()=>{upload(R0.pack());clk=N0.t;draw();};window.T={sea,draw:d,at(f){clk=P0.t+(N0.t-P0.t)*f;draw();},cam(m){mixv=goal=m;view();},hour(h,w=0){hh=h;Lk=light(h,w);view();}};}else requestAnimationFrame(tick);
+if(location.hash==='#test'){local();const sea=R0.S;const d=()=>{upload(R0.pack());clk=N0.t;draw();};window.T={sea,draw:d,at(f){clk=P0.t+(N0.t-P0.t)*f;draw();},cam(m){aim.t=m?0:-drop();Object.assign(cam,aim);view();},look(y,t,z=1){Object.assign(aim,{y:y*RAD,t:t*RAD,z});limit();Object.assign(cam,aim);view();return[cam.y/RAD,cam.t/RAD,cam.z].map(v=>+v.toFixed(2));},hour(h,w=0){hh=h;Lk=light(h,w);view();}};}else requestAnimationFrame(tick);
 }
 </script>
 <script>
