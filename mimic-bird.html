@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- まねする鳥 v0.2 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
+<!-- まねする鳥 v0.3 / © 2026 boonie-lab（このアプリは boonie-lab がつくりました） -->
 <html lang="ja"><head><meta charset="utf-8"><meta name="author" content="boonie-lab"><meta name="copyright" content="© 2026 boonie-lab">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#dce5da"><meta name="color-scheme" content="light"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="まねする鳥">
@@ -37,6 +37,17 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px
 .ck input{width:20px;height:20px;accent-color:var(--bird)}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
 summary::-webkit-details-marker{display:none}
+#words{list-style:none;padding:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+#words li{display:flex;border-top:1.5px solid var(--line)}#words li:first-child{border:0}
+#words button{border:0;border-radius:0;min-height:50px}
+#words .w{flex:1;min-width:0;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:12px}
+#words .w span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#words .w small{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+#words .p{width:56px;border-left:1.5px solid var(--line)}#words .p::before{content:"";display:inline-block;border:7px solid transparent;border-left:12px solid currentColor;border-right:0}
+#words .p.on{background:var(--paper)}#words .p.on::before{border:0;width:12px;height:12px;background:currentColor}
+#words .cur{background:var(--paper)}#words .cur .w span{font-weight:600;color:var(--bird)}
+.tools{display:flex;justify-content:space-between}.tools .quiet{font-size:14px;padding:6px 4px}
+input[type=text]{font:inherit;font-size:17px;width:100%;min-height:48px;border:1.5px solid var(--ink);border-radius:12px;padding:6px 12px;background:#fff;color:var(--ink);margin-top:12px}
+#chips{display:flex;flex-wrap:wrap;gap:8px}#chips button{min-height:44px;font-size:14px;padding:4px 12px}
 #chart{display:block;width:100%;height:250px}
 .key{display:flex;gap:18px;font-size:13px;color:var(--sub);margin-bottom:4px}.key i{display:inline-block;width:20px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .bar{display:grid;grid-template-columns:4em 1fr 3em;gap:10px;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}
@@ -59,18 +70,21 @@ dialog div{display:grid;gap:8px;margin-top:14px}
 <label class="ck"><input type="checkbox" id="aloud">練習の声も聞く</label></section>
 <section><h2>1つずつ聞く</h2>
 <div class="row ears"><button data-p="model">お手本<small>ふしだけ</small></button><button data-p="first">最初<small>0回</small></button><button data-p="mid">途中<small></small></button><button data-p="now">今<small></small></button></div></section>
-<section><h2>別の声を教える</h2><div class="row"><button id="teach2">マイクで教える</button><button id="sample2">ホーホケキョ風</button></div></section>
+<section><h2 id="wh">覚えた言葉</h2><ul id="words"></ul>
+<div class="tools"><button class="quiet" id="ren">名前を変える</button><button class="quiet" id="again">同じお手本で最初から</button><button class="quiet" id="del">消す</button></div>
+<h2 style="margin-top:10px">新しい言葉を教える</h2><div class="row"><button id="teach2">マイクで教える</button><button id="sample2">ホーホケキョ風</button></div></section>
 <section><details id="more2"><summary>くわしく見る</summary>
 <div class="key"><span><i style="background:#c9562c"></i>お手本</span><span><i style="background:#1f6f7c"></i>鳥</span></div>
 <canvas id="chart" role="img" aria-label="お手本と鳥の声の高さと響きの比較"></canvas>
 <h2 style="margin-top:14px">どこまで似た？</h2>
 <div class="bar"><span>高さ</span><b><i></i></b><em></em></div><div class="bar"><span>大きさ</span><b><i></i></b><em></em></div><div class="bar"><span>響き</span><b><i></i></b><em></em></div>
-<p class="note">最初のでたらめな声が0、お手本とぴったり同じなら100。言葉に聞こえるかどうかの点数ではありません。</p></details></section>
+<p class="note">でたらめな声の平均が0、お手本とぴったり同じなら100。言葉に聞こえるかどうかの点数ではありません。</p></details></section>
 </div>
 <dialog id="ask"><p id="askt"></p><div><button id="yes"></button><button id="no">やめる</button></div></dialog>
-<dialog id="menu"><p>まねする鳥 v0.2<br>© 2026 boonie-lab<br>このアプリは boonie-lab がつくりました。</p>
+<dialog id="nm"><form method="dialog"><p id="nmt"></p><input type="text" id="nmi" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="言葉の名前"><div><div id="chips"></div><button id="nmok" value="ok">決める</button></div></form></dialog>
+<dialog id="menu"><p>まねする鳥 v0.3<br>© 2026 boonie-lab<br>このアプリは boonie-lab がつくりました。</p>
 <p class="note">録音は残しません。声の高さ・大きさ・響きの数字だけを、この端末に残します。どこにも送りません。</p>
-<div><button id="again">同じお手本で、最初から</button><button id="upd">最新版にする</button><button id="close">閉じる</button></div></dialog>
+<div><button id="upd">最新版にする</button><button id="close">閉じる</button></div></dialog>
 </main>
 <script>
 function birdCore(){
@@ -166,7 +180,22 @@ function birdCore(){
     const ne=neut(),mean=new Float32Array(NB);let ws=0;for(let i=0;i<n;i++){const w=wt(t.db[i]);ws+=w;for(let b=0;b<NB;b++)mean[b]+=w*t.sp[i*NB+b]}
     for(let i=0;i<n;i++)for(let b=0;b<NB;b++)t.sp[i*NB+b]=+(t.sp[i*NB+b]-.5*(mean[b]/ws-ne[b])).toFixed(1);
     t.db=t.db.map(v=>+v.toFixed(1));t.st=t.st.map(v=>+v.toFixed(2));
-    return t}
+    t.raw=fine(x,a,z);return t}
+  // 細かいお手本：5ミリ秒ごと、40本の帯。今の鳥は使わない。あとで耳やのどを良くした時、教え直さずに済むように残す
+  const FH=80,FB=40,FW=256;
+  function fine(x,a,z){
+    const s0=Math.max(0,a*HOP-1600),s1=Math.min(x.length,(z+1)*HOP+1600),y=x.slice(s0,s1),F=Math.floor(y.length/FH),w=new Float32Array(FW),B=[],lo=mel(80),hi=mel(7600);
+    for(let i=0;i<FW;i++)w[i]=.5-.5*Math.cos(2*Math.PI*(i+.5)/FW);
+    for(let b=0;b<FB;b++){const f=[0,1,2].map(d=>imel(lo+(hi-lo)*(b+d)/(FB+1))*N/SR),q=[];let s=0;const k0=Math.max(1,Math.floor(f[0]));for(let k=k0;k<=Math.min(N/2-1,Math.ceil(f[2]));k++){const v=Math.max(0,k<f[1]?(k-f[0])/(f[1]-f[0]):(f[2]-k)/(f[2]-f[1]));q.push(v);s+=v}B.push([k0,q.map(v=>v/(s||1))])}
+    // 高さは4回ずらして聞いて、5ミリ秒ごとにそろえる
+    const H=[0,1,2,3].map(o=>hear(y.subarray(Math.min(y.length,o*FH)),1)),d=new Uint8Array(F*(FB+2));
+    for(let f=0;f<F;f++){re.fill(0);im.fill(0);const c=f*FH+(FH>>1)-(FW>>1);for(let i=0;i<FW;i++){const q=c+i;re[i]=q>=0&&q<y.length?y[q]*w[i]:0}fft(re,im);
+      const j0=Math.max(0,f-1),h=H[j0&3],g=Math.min(h.n-1,j0>>2),p=f*(FB+2);d[p]=h.v[g]?Math.max(1,Math.min(255,Math.round((h.st[g]+15)*3))):0;d[p+1]=Math.max(0,Math.min(255,Math.round((h.db[g]+100)*2)));
+      for(let b=0;b<FB;b++){let e=0;const[k0,q]=B[b];for(let k=0;k<q.length;k++){const j=k0+k;e+=(re[j]*re[j]+im[j]*im[j])*q[k]}d[p+2+b]=Math.max(0,Math.min(255,Math.round((10*Math.log10(e+1e-9)+90)*2)))}}
+    let s='';for(let i=0;i<d.length;i+=4096)s+=String.fromCharCode(...d.subarray(i,i+4096));
+    return{v:1,sr:SR,hop:FH,win:FW,nb:FB,lo:80,hi:7600,n:F,lead:a*HOP-s0,d:btoa(s)}}
+  // でたらめな声の平均点（どの言葉でも同じ決まりで出すので、くらべられる）
+  function zero(t){const o=[0,0,0];for(let i=0;i<8;i++)compare(t,hear(sing(hatch(t,101+i),t.n,t.home))).forEach((e,k)=>o[k]+=mean(e)/8);return o}
   function wt(db){return Math.max(.04,Math.min(1,(db+40)/30))}
   const REF=-20; // 鳥の「いちばん大きい声」の基準
   // 比べる：コマごとの違い [高さ, 大きさ, 響き]
@@ -201,24 +230,25 @@ function birdCore(){
         else if(!leap)P.step[k]=Math.max(.02,P.step[k]*.965)}
       P.count++;if(any)P.kept++;return any}
     return P}
-  return{SR,HOP,NB,NK,KSTEP,hear,sing,lesson,hatch,pupil,knots,rng,REF}
+  return{zero,SR,HOP,NB,NK,KSTEP,hear,sing,lesson,hatch,pupil,knots,rng,REF}
 }
 
 </script>
 <script>
 'use strict';
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],C=birdCore(),KEY='mimic-bird-v1';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],C=birdCore(),KEY='mimic-bird-v1',IDX='mimic-bird-words',WK='mimic-bird-w-',MAX=30,FIVE=['オハヨー','アリガトウ','サクラ','カタツムリ','モシモシ'];
+let L={cur:null,next:1,list:[]};
 let S=null,view=null,mode='rest',playing=null,recState=null,speed='fast',cmp=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 try{if(localStorage.getItem('mimic-bird-speed')==='slow')speed='slow'}catch(e){}
 const say=t=>{$('#say').textContent=t};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* 練習係（別の場所で計算して、画面を重くしない） */
-function workerMain(core){const C=core();let P=null,t=null,mode='rest',tm=0,left=0,snaps=[],gen=0,last=0;
+function workerMain(core){const C=core();let P=null,t=null,z=null,mode='rest',tm=0,left=0,snaps=[],gen=0,last=0;
   const MARK=[0,10,30,100,300,1000,3000,10000];
   const sum=a=>a[0]+a[1]+a[2];
   function post(why){P.base();const h=C.hear(C.sing(P.score,t.n,t.home)),p=P.parts();
-    postMessage({gen,why,mode,score:[...P.score],step:[...P.step],count:P.count,kept:P.kept,first:P.first,parts:p,snaps,h:{db:h.db,st:h.st,v:h.v,sp:h.sp}});last=Date.now()}
+    postMessage({gen,why,mode,score:[...P.score],step:[...P.step],count:P.count,kept:P.kept,first:P.first,zero:z,parts:p,snaps,h:{db:h.db,st:h.st,v:h.v,sp:h.sp}});last=Date.now()}
   function snap(){if(MARK.includes(P.count))snaps.push({c:P.count,s:[...P.score],e:sum(P.parts())})}
   function tick(){clearTimeout(tm);if(mode==='rest'||!P)return;
     const n=mode==='fast'?4:1;for(let i=0;i<n;i++){P.practice();snap()}
@@ -226,17 +256,23 @@ function workerMain(core){const C=core();let P=null,t=null,mode='rest',tm=0,left
     if(mode==='slow'||Date.now()-last>220)post('go');
     tm=setTimeout(tick,mode==='fast'?100:1000)}
   onmessage=e=>{const d=e.data;
-    if(d.load){clearTimeout(tm);t=d.load.t;gen=d.load.gen;mode='rest';P=C.pupil(t,d.load);snaps=d.load.snaps||[];if(!snaps.length)snap();post('load')}
+    if(d.load){clearTimeout(tm);t=d.load.t;gen=d.load.gen;mode='rest';P=C.pupil(t,d.load);z=d.load.zero||C.zero(t);snaps=d.load.snaps||[];if(!snaps.length)snap();post('load')}
     if(d.mode&&P){mode=d.mode;left=3000;if(mode==='rest'){clearTimeout(tm);post('rest')}else tick()}}}
 const W=new Worker(URL.createObjectURL(new Blob(['('+workerMain+')('+birdCore+')'],{type:'text/javascript'})));
 let saved=0;
 W.onmessage=e=>{const d=e.data;if(!S||d.gen!==S.gen)return;
-  view=d.h;Object.assign(S,{score:d.score,step:d.step,count:d.count,kept:d.kept,first:d.first,parts:d.parts,snaps:d.snaps});
+  view=d.h;Object.assign(S,{score:d.score,step:d.step,count:d.count,kept:d.kept,first:d.first,zero:d.zero,parts:d.parts,snaps:d.snaps});
   if(d.why==='tired'){mode='rest';say('たくさん練習して、ひと休み。\n聞き比べてみて。')}
   if(d.why!=='go'||Date.now()-saved>1500)save();
   ui()};
 W.onerror=()=>say('練習の計算が動きませんでした。ブラウザを新しくすると動くかもしれません。');
-function save(){if(!S)return;saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,gen:0}))}catch(e){}}
+const like=w=>w.zero&&w.parts?Math.max(0,Math.min(100,Math.round(100*(1-sum(w.parts)/sum(w.zero))))):0;
+function put1(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function get1(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+let full=false;
+function save(){if(!S)return;saved=Date.now();const m=L.list.find(x=>x.id===S.id);if(m){m.name=S.name;m.count=S.count;m.like=like(S)}L.cur=S.id;
+  const ok=put1(WK+S.id,{...S,gen:0})&&put1(IDX,L);if(!ok&&!full)say('保存できませんでした。\nいらない言葉を消すと、残せるようになります。');full=!ok}
+const good=w=>w&&w.t&&w.score&&w.t.sp.length===w.t.n*C.NB&&w.score.length===C.knots(w.t.n)*C.NK;
 function setMode(m){mode=m;W.postMessage({mode:m});if(m==='slow')say('1秒に1回、鳴いては比べています。');if(m==='fast')say('練習中。近づいた鳴き方だけを残しています。');if(m==='rest')say('練習を止めました。\n聞き比べてみて。');ui()}
 const sum=a=>a[0]+a[1]+a[2];
 function midSnap(){const now=sum(S.parts),f=sum(S.first),h=(f+now)/2;return S.snaps.filter(s=>s.c>0&&s.c<S.count).sort((a,b)=>Math.abs(a.e-h)-Math.abs(b.e-h))[0]}
@@ -255,7 +291,7 @@ async function audio(){const a=ac&&!dead&&ac.state==='running'?ac:wake();for(let
 function up3(x){const n=x.length*3,y=new Float32Array(n),R=8,T=[];
   for(let p=0;p<3;p++){const w=[];let s=0;for(let k=-R+1;k<=R;k++){const d=k-p/3,v=(d===0?1:Math.sin(Math.PI*d)/(Math.PI*d))*(.5+.5*Math.cos(Math.PI*d/(R+.5)));w.push(v);s+=v}T.push(w.map(v=>v/s))}
   for(let i=0;i<n;i++){const b=i/3|0,w=T[i%3];let s=0;for(let k=0;k<w.length;k++){const q=b+k-R+1;if(q>=0&&q<x.length)s+=x[q]*w[k]}y[i]=s}return y}
-function stop(){if(src){src.onended=null;try{src.stop()}catch(e){}src=null}playing=null;$$('.ears .on').forEach(b=>b.classList.remove('on'))}
+function stop(){if(src){src.onended=null;try{src.stop()}catch(e){}src=null}playing=null;$$('.ears .on,#words .on').forEach(b=>b.classList.remove('on'))}
 async function play(x,meta){stop();const a=await audio();const y=up3(x);let pk=0;for(const v of y)pk=Math.max(pk,Math.abs(v));
   const g=Math.min(2.4,.8/(pk||1)),L=y.length;for(let i=0;i<L;i++)y[i]*=g*Math.min(1,i/300,(L-i)/900);
   const b=a.createBuffer(1,L,48000);b.getChannelData(0).set(y);const s=src=a.createBufferSource();s.buffer=b;s.connect(a.destination);
@@ -265,6 +301,7 @@ function modelTune(){const t=S.t,L=t.n*C.HOP,y=new Float32Array(L);let ph=0,st=t
   for(let i=0;i<L;i++){const f=i/C.HOP|0;if(t.v[f])st+=(t.st[f]-st)*.006;am+=((t.v[f]?10**(t.db[f]/20):0)-am)*.004;ph+=110*2**(st/12)/C.SR;y[i]=.3*am*(Math.sin(6.2832*ph)+.25*Math.sin(12.5664*ph))}return y}
 const NOSOUND='音が止まってしまいました。\nもう一度押すと、つなぎ直します。';
 function voice(k){const s=k==='first'?S.snaps[0].s:k==='mid'?midSnap()?.s:S.score;return k==='model'?modelTune():s?C.sing(Float32Array.from(s),S.t.n,S.t.home):null}
+async function hearWord(id){const w=S&&id===S.id?S:get1(WK+id);if(!good(w))return;await play(C.sing(Float32Array.from(w.score),w.t.n,w.t.home),{k:'w'+id,bird:true})}
 async function hearOne(k){const x=voice(k);if(!x)return;if($('#say').textContent===NOSOUND)say('');const p=play(x,{k,bird:k!=='model'});p.catch(()=>{});await 0;$(`[data-p=${k}]`).classList.add('on');try{await p}finally{$(`[data-p=${k}]`).classList.remove('on')}}
 $$('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;if(!S||recState)return;const same=playing&&playing.k===k;cmp++;stop();ui();if(!same)hearOne(k).catch(()=>say(NOSOUND))});
 async function compare(){const me=++cmp;compare.on=me;ui();
@@ -321,16 +358,28 @@ function listen(st,rc){return new Promise(res=>{
     p.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);buf.push(new Float32Array(d));n+=d.length;let s=0;for(const v of d)s+=v*v;if(recState){recState.lv=Math.max(Math.sqrt(s/d.length)*6,recState.lv*.7);recState.prog=n/max}if(n>=max)done()};
     m.connect(p);p.connect(rc.destination)}catch(e){done()}})}
 let gen=0;
-function learn(t){if(t.err){say(WHY[t.err]);return}
-  start(t);say(t.voiced<t.n*.15?'覚えたけれど、高さがはっきりしない音かも。練習させてみて。':'覚えたよ。でも、まだうまく鳴けません。\n練習させてみて。')}
-function start(t){cmp++;stop();mode='rest';S={t,score:[...C.hatch(t,Math.random()*1e9|0)],count:0,kept:0,snaps:[],gen:++gen};load()}
+function learn(t,name){if(t.err){say(WHY[t.err]);return}
+  const raw=t.raw;delete t.raw;if(!add(t,raw,name||'声'+L.next))return;
+  say(t.voiced<t.n*.15?'覚えたけれど、高さがはっきりしない音かも。\n練習させてみて。':'覚えたよ。でも、まだうまく鳴けません。\n練習させてみて。');
+  if(!name)rename('何と教えた？',true)}
+function add(t,raw,name){if(L.list.length>=MAX){say('覚えられるのは'+MAX+'個まで。\nいらない言葉を消してから教えてね。');return false}
+  leave();const id=L.next++;L.list.push({id,name,count:0,like:0});
+  S={id,name,made:new Date().toISOString(),ver:'0.3',t,raw:raw||null,score:[...C.hatch(t,Math.random()*1e9|0)],count:0,kept:0,snaps:[],gen:++gen};load();return true}
+function leave(){cmp++;stop();if(S)save();mode='rest'}
+function pick(id){if(S&&S.id===id)return;const w=get1(WK+id);if(!good(w)){say('この言葉は、読み出せませんでした。');return}leave();S={...w,id,gen:++gen};load();say('「'+S.name+'」の続きから。')}
 function load(){W.postMessage({load:S})}
+function rename(q,fresh){const d=$('#nm'),i=$('#nmi');$('#nmt').textContent=q;i.value=fresh?'':S.name;i.placeholder=S.name;const used=L.list.map(x=>x.name);
+  $('#chips').replaceChildren(...(fresh?FIVE.filter(x=>!used.includes(x)):[]).map(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{i.value=x;d.close('ok')};return b}));
+  const id=S.id;d.returnValue='';d.onclose=()=>{const v=i.value.trim();if(d.returnValue==='ok'&&v&&S&&S.id===id){S.name=v;save();ui()}};d.showModal();if(fresh)$('#nmok').focus()}
+$('#ren').onclick=()=>S&&rename('この言葉の名前',false);
+$('#del').onclick=()=>{if(!S)return;ask('「'+S.name+'」を消します。練習した声も消えて、元に戻せません。','消す',()=>{const id=S.id,i=L.list.findIndex(x=>x.id===id);cmp++;stop();mode='rest';W.postMessage({mode:'rest'});S=null;gen++;L.list.splice(i,1);try{localStorage.removeItem(WK+id)}catch(e){}
+  const n=L.list[Math.min(i,L.list.length-1)];L.cur=n?n.id:null;put1(IDX,L);if(n)pick(n.id);say(n?'消しました。':'消しました。\n短い声を1つ教えてね。');ui()})};
 function uguisu(){const y=new Float32Array(C.SR*1.7);let ph=0;const seg=[[.05,.85,1050,1050],[.93,1.03,1500,1850],[1.05,1.15,2050,1500],[1.17,1.42,1750,1150]];
   for(let i=0;i<y.length;i++){const t=i/C.SR;for(const[a,b,f,g]of seg)if(t>=a&&t<b){const u=(t-a)/(b-a);ph+=(f+(g-f)*u)/C.SR;y[i]=.25*Math.min(1,(t-a)/(a<.1?.18:.02),(b-t)/.04)*Math.sin(6.2832*ph)}}return y}
-function ask(t,y,f){if(!S||S.count<1){f();return}$('#askt').textContent=t;$('#yes').textContent=y;$('#yes').onclick=()=>{$('#ask').close();f()};$('#ask').showModal()}
+function ask(t,y,f){$('#askt').textContent=t;$('#yes').textContent=y;$('#yes').onclick=()=>{$('#ask').close();f()};$('#ask').showModal()}
 $('#no').onclick=()=>$('#ask').close();
-const NEW='新しい声を教えると、今まで練習した声は忘れます。';
-const teach=()=>ask(NEW,'新しい声を教える',record),sample=()=>ask(NEW,'ホーホケキョ風を教える',()=>learn(C.lesson(uguisu())));
+const room=()=>L.list.length<MAX||(say('覚えられるのは'+MAX+'個まで。\nいらない言葉を消してから教えてね。'),false);
+const teach=()=>{if(room()){scrollTo({top:0,behavior:calm?'auto':'smooth'});record()}},sample=()=>{if(room()){scrollTo({top:0,behavior:calm?'auto':'smooth'});learn(C.lesson(uguisu()),'ホーホケキョ風')}};
 $('#teach2').onclick=teach;$('#sample2').onclick=sample;
 // 主役のボタン：教える → 練習させる → 止める → 聞き比べる
 function step(){if(recState)return'rec';if(!S)return'teach';if(mode!=='rest')return'stop';if(comparing())return'hush';return S.count?'compare':'train'}
@@ -339,22 +388,29 @@ $('#sub').onclick=()=>{const k=step();if(k==='teach')sample();else if(k==='compa
 $$('[data-v]').forEach(b=>b.onclick=()=>{speed=b.dataset.v;try{localStorage.setItem('mimic-bird-speed',speed)}catch(e){}if(mode!=='rest')setMode(speed);else ui()});
 $('#more2').ontoggle=()=>ui();
 $('#more').onclick=()=>$('#menu').showModal();$('#close').onclick=()=>$('#menu').close();
-$('#again').onclick=()=>{$('#menu').close();if(!S||recState)return;const t=S.t;start(t);say('同じお手本で、また最初から。前とちがう鳴き方から始まります。')};
+$('#again').onclick=()=>{if(!S||recState)return;const b=S.name.replace(/ \d+$/,''),t=S.t,raw=S.raw;let n=2;while(L.list.some(x=>x.name===b+' '+n))n++;if(add(t,raw,b+' '+n)){scrollTo({top:0,behavior:calm?'auto':'smooth'});say('同じお手本で、最初から。\n前の「'+b+'」は残してあります。')}};
 $('#upd').onclick=()=>{$('#menu').close();if(location.hostname!=='boonie-lab.github.io'){say('公開版（GitHub）で使えるボタンです。');return}if(navigator.onLine===false){say('ネットにつながってから押してね。');return}save();location.replace(location.pathname+'?v='+Date.now())};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();cmp++;dead=!!ac;if(recState&&recState.end)recState.end();if(mode!=='rest')setMode('rest');save()}ui()});
 
 /* 画面 */
+let wsig='';
+function words(){$('#wh').textContent='覚えた言葉（'+L.list.length+'/'+MAX+'）';
+  const rows=L.list.map(m=>m.id===S.id?{id:m.id,name:S.name,count:S.count,like:like(S)}:m),sig=rows.map(m=>m.id).join()+'|'+S.id;
+  if(sig!==wsig){wsig=sig;$('#words').replaceChildren(...rows.map(m=>{const li=document.createElement('li'),w=document.createElement('button'),p=document.createElement('button');li.dataset.id=m.id;w.className='w';w.append(document.createElement('span'),document.createElement('small'));p.className='p';
+    w.onclick=()=>{if(!recState){pick(m.id);ui()}};p.onclick=()=>{if(recState)return;const same=playing&&playing.k==='w'+m.id;cmp++;stop();ui();if(!same){const q=hearWord(m.id);p.classList.add('on');q.catch(()=>say(NOSOUND)).finally(()=>{if(!playing||playing.k!=='w'+m.id)p.classList.remove('on')})}};
+    li.append(w,p);if(m.id===S.id){li.className='cur';w.setAttribute('aria-current','true')}return li}))}
+  $$('#words li').forEach((li,i)=>{const m=rows[i];put(li.querySelector('span'),m.name);put(li.querySelector('small'),m.count?m.count.toLocaleString()+'回・'+m.like+'点':'まだ');li.querySelector('.p').setAttribute('aria-label',m.name+'の今の声を聞く')})}
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 function ui(){const r=recState,k=step(),has=!!(S&&S.parts);
   put($('#go'),{teach:'声を教える',train:'練習させる',stop:'練習を止める',compare:'聞き比べる',hush:'聞き比べを止める',rec:r&&r.wait?'許可を待っています（押すとやめる）':r&&r.ready?'ここを押して、話す':'聞いています（押すと終わる）'}[k]);
   $('#go').classList.toggle('stop',k==='stop'||k==='hush'||(k==='rec'&&!r.ready));
   put($('#sub'),{teach:'マイクなしで、ホーホケキョ風を教える',train:'今の声を聞く',stop:'今の声を聞く',compare:'もっと練習させる',hush:'もっと練習させる',rec:'　'}[k]);$('#sub').style.visibility=r?'hidden':'';
-  $('#again').hidden=!S;$('#after').hidden=!has||!!r;$('#mini').hidden=$('#cnt').hidden=!has||!!r;if(!has||r)return;
-  put($('#cnt'),S.count?S.count.toLocaleString()+'回鳴いて、'+S.kept.toLocaleString()+'回残した':'まだ練習していません');
+  $('#after').hidden=!has||!!r;$('#mini').hidden=$('#cnt').hidden=!has||!!r;if(!has||r)return;
+  words();put($('#cnt'),'「'+S.name+'」　'+(S.count?S.count.toLocaleString()+'回鳴いて、'+S.kept.toLocaleString()+'回残した':'まだ練習していません'));
   $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===speed));
   const m=midSnap();$('[data-p=mid]').disabled=!m;put($('[data-p=mid] small'),m?m.c.toLocaleString()+'回':'まだ');put($('[data-p=now] small'),S.count.toLocaleString()+'回');
   pitch($('#mini'),0);
-  if($('#more2').open){$$('.bar').forEach((b,i)=>{const v=S.first[i]>1e-6?Math.max(0,Math.min(100,100*(1-S.parts[i]/S.first[i]))):0;b.querySelector('b i').style.transform=`scaleX(${v/100})`;put(b.querySelector('em'),''+Math.round(v))});chart()}}
+  if($('#more2').open){$$('.bar').forEach((b,i)=>{const v=Math.max(0,Math.min(100,100*(1-S.parts[i]/(S.zero[i]||1))));b.querySelector('b i').style.transform=`scaleX(${v/100})`;put(b.querySelector('em'),''+Math.round(v))});chart()}}
 function fit(c){const d=Math.min(3,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
 function chart(){if(view&&S)pitch($('#chart'),150)}
 function pitch(cv,big){if(!view||!S)return;const[g,w,hh]=fit(cv),t=S.t,n=t.n,H=big||hh,X=f=>4+(w-8)*(f+.5)/n;
@@ -404,7 +460,9 @@ function draw(ts){requestAnimationFrame(draw);if(document.hidden)return;
   if(recState&&recState.end){const L=Math.min(1,recState.lv);g.strokeStyle='#c9562c';for(let i=0;i<3;i++){g.globalAlpha=Math.max(.12,Math.min(1,L*3-i*.6));g.lineWidth=4;g.beginPath();g.arc(cx-w*.36,by-96,10+i*12,-.8,.8);g.stroke()}g.globalAlpha=1;g.fillStyle='#c9562c';g.fillRect(cx-w*.43,h-5,w*.86*Math.min(1,recState.prog),4)}
 }
 addEventListener('resize',ui);
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.t&&s.t.sp.length===s.t.n*C.NB&&s.score.length===C.knots(s.t.n)*C.NK)S={...s,gen:++gen}}catch(e){}
+{const x=get1(IDX);if(x&&Array.isArray(x.list)){L=x;L.list=L.list.filter(m=>localStorage.getItem(WK+m.id))}
+  else{const o=get1(KEY);if(good(o)){L.list.push({id:1,name:'声1',count:o.count,like:0});L.next=2;S={...o,id:1,name:'声1',ver:'0.1',raw:null,gen:++gen};if(put1(WK+1,S)){L.cur=1;put1(IDX,L)}}} // v0.2 までの声は、そのまま1つ目にする
+  if(!S&&L.list.length){const w=get1(WK+(L.list.find(m=>m.id===L.cur)||L.list[0]).id);if(good(w))S={...w,gen:++gen}}}
 if(S){load();say('前に教わった声を、覚えています。')}else say('短い声を1つ教えると、鳥がまねを始めます。');
 ui();requestAnimationFrame(draw);
 </script></body></html>
